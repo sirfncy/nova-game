@@ -50,11 +50,26 @@ document.addEventListener('touchend', unlock, { capture: true });
 document.addEventListener('pointerdown', () => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }, { once: true });
 
 // Följ ett finger (pointerId) via window – tål att elementet flyttas eller byts ut
+// Håller man fingret nära skärmkanten panorerar gatan så man kan flytta saker längre
 function follow(e, move, end) {
   const pid = e.pointerId;
-  const mv = ev => { if (ev.pointerId === pid) move(ev); };
+  let last = e, raf = 0;
+  const tick = () => {
+    const zone = Math.max(vhPx(14), innerWidth * .08), x = last.clientX;
+    const v = x < zone ? -(zone - x) / zone : x > innerWidth - zone ? (x - (innerWidth - zone)) / zone : 0;
+    const sc = state === 'world' ? scroller : state === 'room' && roomEl.classList.contains('wide') ? roomEl : null;
+    if (v && sc) {
+      const before = sc.scrollLeft;
+      sc.scrollLeft += v * vhPx(1.4);
+      if (sc.scrollLeft !== before) move(last);
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  const mv = ev => { if (ev.pointerId === pid) { last = ev; move(ev); } };
   const up = ev => {
     if (ev.pointerId !== pid) return;
+    cancelAnimationFrame(raf);
     removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
     end(ev);
   };
@@ -277,10 +292,10 @@ street.addEventListener('pointerdown', e => {
     a.classList.remove('running');
     a._p = { x: cur.left - sr0.left, y: a._p.y }; setT(a, a._p); a._w.x = a._p.x;
   }
-  const sx = e.clientX, sy = e.clientY, o = { ...a._p };
+  const sx = e.clientX, sy = e.clientY, o = { ...a._p }, sl0 = scroller.scrollLeft;
   let moved = false;
   follow(e, ev => {
-    const dx = ev.clientX - sx, dy = ev.clientY - sy;
+    const dx = ev.clientX - sx + (scroller.scrollLeft - sl0), dy = ev.clientY - sy;
     if (!moved && Math.hypot(dx, dy) < 12) return;
     if (!moved) {
       moved = true; a.classList.add('lifted'); sfx.boing(1);
@@ -816,10 +831,10 @@ function makeFigDrag(f, room, getBed) {
   f.addEventListener('pointerdown', e => {
     if (f._drag || e.target.closest('.napp')) return;
     f._drag = true;
-    const sx = e.clientX, sy = e.clientY;
+    const sx = e.clientX, sy = e.clientY, sl0 = roomEl.scrollLeft;
     let moved = false, o;
     follow(e, ev => {
-      const dx = ev.clientX - sx, dy = ev.clientY - sy;
+      const dx = ev.clientX - sx + (roomEl.scrollLeft - sl0), dy = ev.clientY - sy;
       if (!moved && Math.hypot(dx, dy) < 12) return;
       if (!moved) {
         moved = true;
