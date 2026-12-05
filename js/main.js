@@ -198,6 +198,43 @@ street.addEventListener('pointerdown', e => {
   setTimeout(() => { g.style.display = ''; delete g.dataset.gone; }, 30000);
 });
 
+// ---------- Dra och flytta djuren ----------
+// Använder CSS 'translate' så att djurens egna animationer (transform) fortsätter fungera.
+street.addEventListener('pointerdown', e => {
+  const a = e.target.closest && e.target.closest('.cow, .pet');
+  if (!a || a.dataset.dragging) return;
+  const pid = e.pointerId, sx = e.clientX, sy = e.clientY;
+  const [ox, oy] = (a.style.translate || '0px 0px').split(' ').map(v => parseFloat(v) || 0);
+  let moved = false;
+  a.dataset.dragging = 1;
+  a.setPointerCapture(pid);
+  const mv = ev => {
+    if (ev.pointerId !== pid) return;
+    const dx = ev.clientX - sx, dy = ev.clientY - sy;
+    if (!moved && Math.hypot(dx, dy) < 12) return;
+    if (!moved) { moved = true; a.classList.add('lifted'); sfx.boing(1); }
+    const sr = street.getBoundingClientRect(), r0 = a.getBoundingClientRect();
+    let nx = ox + dx, ny = Math.min(0, oy + dy);
+    const left = r0.left - (parseFloat(a.style.translate) || 0) + nx; // håll djuret på gatan
+    if (left < sr.left) nx += sr.left - left;
+    if (left + r0.width > sr.right) nx -= left + r0.width - sr.right;
+    a.style.translate = `${nx}px ${ny}px`;
+  };
+  const up = ev => {
+    if (ev.pointerId !== pid) return;
+    a.removeEventListener('pointermove', mv); a.removeEventListener('pointerup', up); a.removeEventListener('pointercancel', up);
+    delete a.dataset.dragging;
+    if (!moved) return;
+    a.classList.remove('lifted');
+    const x = parseFloat(a.style.translate) || 0, y = parseFloat((a.style.translate || '').split(' ')[1]) || 0;
+    a.style.translate = `${x}px 0px`;
+    if (y < -5) a.animate([{ translate: `${x}px ${y}px` }, { translate: `${x}px 0px`, offset: .7 }, { translate: `${x}px -1.5vh`, offset: .85 }, { translate: `${x}px 0px` }],
+      { duration: 500, easing: 'ease-in' }).onfinish = () => sfx.bonk();
+    else sfx.bonk();
+  };
+  a.addEventListener('pointermove', mv); a.addEventListener('pointerup', up); a.addEventListener('pointercancel', up);
+});
+
 // ---------- Fler saker att trycka på utomhus ----------
 function shake(el, cls = 'shake') { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 function flyer(emoji, x, y, { dx = 0, dy = -60, dur = 2600, size = 5 } = {}) {

@@ -204,3 +204,6 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
   #rotate .phone { font-size: 22vw; animation: turn 2s ease-in-out infinite; }
 }
 @keyframes turn { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+
+.cow, .pet { touch-action: none; cursor: grab; }
+.cow.lifted, .pet.lifted { z-index: 15; cursor: grabbing; filter: drop-shadow(0 2vh 1vh rgba(0,0,0,.25)); }
