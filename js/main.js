@@ -360,10 +360,12 @@ function driveBy() {
   v.innerHTML = `<div class="dv-in">${who === 'tractor' ? art2.tractorSVG(p) : art2.excavatorSVG(p)}</div>`;
   const ltr = Math.random() < .5;
   if (!ltr) v.classList.add('flip');
-  world.append(v);
-  const w = v.offsetWidth, a = ltr ? -w : innerWidth, b = ltr ? innerWidth : -w;
+  street.append(v); // på gatan, så den följer med när man drar skärmen
+  // Kör över ca 2,5 skärmbredder med start vid skärmkanten, i samma fart som förut
+  const w = v.offsetWidth, sl = scroller.scrollLeft, dist = innerWidth * 2.5 + w;
+  const a = ltr ? sl - w : sl + innerWidth, b = ltr ? a + dist : a - dist;
   sfx.putt();
-  const anim = v.animate([{ translate: `${a}px 0px` }, { translate: `${b}px 0px` }], { duration: 13000, easing: 'linear' });
+  const anim = v.animate([{ translate: `${a}px 0px` }, { translate: `${b}px 0px` }], { duration: dist / innerWidth * 13000, easing: 'linear' });
   const putt = setInterval(() => state === 'world' && sfx.putt(), 3200);
   anim.onfinish = () => { clearInterval(putt); v.remove(); };
   v.addEventListener('tap', () => {
