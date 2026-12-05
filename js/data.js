@@ -68,16 +68,18 @@ export const HOUSES = [
         pants: '#574738', cargo: true, shoes: '#2b2622', size: 1.06, image: null }
     ]
   },
-  // ---------- Tyringe: My, Dennis och hunden Edie (utseenden kommer senare) ----------
+  // ---------- Tyringe: My, Dennis, hunden Edie (röd/vit) och två orange katter – efter foto ----------
   {
-    id: 'tyringe', place: 'Tyringe', style: 'gambrel', pet: { name: 'Edie', kind: 'dog', coat: '#d9b48a', ear: '#a8764c', blaze: '#fff6ec', chest: '#fff6ec', cheek: '#c9935f', brow: null, nose: '#3a2a22', size: 0.7 },
+    id: 'tyringe', place: 'Tyringe', style: 'gambrel', pet: { name: 'Edie', kind: 'dog', coat: '#9a4f2c', ear: '#7a3a1e', blaze: '#ffffff', chest: '#ffffff', cheek: '#b56a3e', brow: null, nose: '#5a3424', eyeColor: '#6a3b1f', size: 0.7 },
     poop: true, wall: '#f1e6b4', roof: '#3d2c27', door: '#fbfbf8',
     room: { wall: '#fff6dc', floor: '#d8b48c', theme: 'tyringe' },
     game: 'feed', image: null,
     family: [
-      { name: 'My', skin: '#f3cdb0', hair: '#7a5236', hairStyle: 'long', eyes: '#5a7a4a', lashes: true, outfit: 'tee', shirt: '#f4a6b8', legs: 'pants', pants: '#3d4a78', shoes: '#ffffff', size: 1, image: null },
-      { name: 'Dennis', skin: '#efc2a2', hair: '#4a3426', hairStyle: 'short', eyes: '#4f6f8f', stubble: true, shirt: '#5f8fb8', pants: '#2b2f3a', shoes: '#3a3330', size: 1.05, image: null },
-      { name: 'Edie', kind: 'dog', coat: '#d9b48a', ear: '#a8764c', blaze: '#fff6ec', chest: '#fff6ec', cheek: '#c9935f', brow: null, nose: '#3a2a22', size: 0.6, image: null }
+      { name: 'My', skin: '#f2c9ad', hair: '#5a3a26', hairStyle: 'long', wavy: true, eyes: '#6a7f6a', lashes: true, shirt: '#3d6f96', collar: true, sleeves: 'long', print: 'flowers', legs: 'pants', pants: '#1f1f24', shoes: '#26262c', size: 1, image: null },
+      { name: 'Dennis', skin: '#f0c2a4', hair: '#c0703a', hairStyle: 'bald', beard: true, eyes: '#5f7f9a', glasses: true, glassesStyle: 'square', glassesColor: '#1d1a1a', glassesWidth: 2, shirt: '#24242a', puffy: true, zip: '#c43b3b', sleeves: 'long', pants: '#7fa3c8', shoes: '#26262c', tattoo: 'right', size: 1.06, image: null },
+      { name: 'Edie', kind: 'dog', coat: '#9a4f2c', ear: '#7a3a1e', blaze: '#ffffff', chest: '#ffffff', cheek: '#b56a3e', brow: null, nose: '#5a3424', eyeColor: '#6a3b1f', size: 0.6, image: null },
+      { name: 'Sixten', kind: 'cat', coat: '#e8913a', stripe: '#c0661f', chest: '#fbe9d2', eyeColor: '#d9c24a', size: 0.46, image: null },
+      { name: 'Smilla', kind: 'cat', coat: '#f0a654', stripe: '#cf7a2c', chest: '#fff3e0', eyeColor: '#8fbf4a', size: 0.42, image: null }
     ]
   },
   // ---------- Tyringe: nytt hus, familj och utseende kommer senare ----------
@@ -87,17 +89,17 @@ export const HOUSES = [
     game: 'shapes', image: null,
     family: []
   },
-  // ---------- Göteborg: Hannah, Niklas, Oscar, Max och katten Elsie (utseenden kommer senare) ----------
+  // ---------- Göteborg: Hannah, Niklas, Oscar, Max och katten Elsie (efter foto) ----------
   {
     id: 'gbg', place: 'Göteborg', style: 'gbg', car: { kind: 'tesla', color: '#ece9e2', label: 'Bil' }, wall: '#c6cbd1', roof: '#b4483a', door: '#f7f2e4',
     room: { wall: '#f3f6fa', floor: '#c99a6e', theme: 'gbg' },
     game: 'count', image: null,
     family: [
-      { name: 'Hannah', skin: '#f3cdb0', hair: '#c89b5e', hairStyle: 'long', wavy: true, eyes: '#4f86b8', lashes: true, outfit: 'dress', shirt: '#7fb89a', shoes: '#e8d2c2', size: 1, image: null },
-      { name: 'Niklas', skin: '#f1c7a3', hair: '#6b4a2f', hairStyle: 'short', eyes: '#4f6f8f', beard: true, shirt: '#2f3d55', pants: '#4a5568', shoes: '#ffffff', size: 1.05, image: null },
-      { name: 'Oscar', kid: true, skin: '#f6d3b8', hair: '#d9b36a', hairStyle: 'short', eyes: '#4f86b8', cheeksStrong: true, shirt: '#ffb347', pants: '#3d4a78', shoes: '#4d96ff', size: 0.78, image: null },
-      { name: 'Max', kid: true, skin: '#f6d3b8', hair: '#c9a05a', hairStyle: 'short', eyes: '#4f86b8', cheeksStrong: true, shirt: '#6bcb77', legs: 'shorts', pants: '#3d4a78', shoes: '#ff6b6b', size: 0.66, image: null },
-      { name: 'Elsie', kind: 'cat', coat: '#9a9fa6', chest: '#f1f1f1', eyeColor: '#7fbf4a', size: 0.46, image: null }
+      { name: 'Hannah', skin: '#f3cdb0', hair: '#e2c27e', hairStyle: 'bun', eyes: '#6fa0c8', lashes: true, wreath: ['#4a5fd6', '#ff9ec4', '#4a5fd6', '#c56be0', '#ff8fb8', '#4a5fd6', '#7a8cf0', '#4a5fd6', '#c56be0'], outfit: 'tank', shirt: '#fbf5f0', print: 'flowers', necklace: true, legs: 'skirt', pleats: true, pants: '#1d1d22', shoes: '#c9a98a', size: 1, image: null },
+      { name: 'Niklas', skin: '#f2c3a2', hair: '#6b4a2f', hat: 'cap-back', hatColor: '#1f2a44', eyes: '#4f6f8f', smile: 'grin', shirt: '#2856b8', print: 'flowers', collar: true, pants: '#26262c', shoes: '#4a5562', size: 1.05, image: null },
+      { name: 'Oscar', kid: true, skin: '#f6d3b8', hair: '#f0dca0', hairStyle: 'short', eyes: '#4f86b8', shirt: '#fbfbf8', collar: true, legs: 'shorts', pants: '#1f2a44', shoes: '#f6d3b8', size: 0.8, image: null },
+      { name: 'Max', kid: true, skin: '#f6d3b8', hair: '#e6c98a', hairStyle: 'short', eyes: '#4f86b8', cheeksStrong: true, smile: 'grin', shirt: '#fbfbf8', collar: true, legs: 'shorts', pants: '#d9c4a0', shoes: '#3a4a3a', size: 0.72, image: null },
+      { name: 'Elsie', kind: 'cat', coat: '#9a9fa6', chest: '#dcdfe3', stripe: '#7d828a', eyeColor: '#7fbf4a', size: 0.46, image: null }
     ]
   }
 ];

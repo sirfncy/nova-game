@@ -93,6 +93,7 @@ function catSVG(p, head, attrs = '') {
 //  necklace (true | färg), pendant: 'ring', tattoo: 'right' | 'left', watch: färg, watchSide: 'left', smile: grin | tongue | smile
 //  kid: barnproportioner (stort huvud, kort kropp), cheeksStrong
 //  hat: 'beanie' (hatColor, hatBand) | 'headband' (hatColor, pannband över håret) · hairStyle 'shoulder' (vågigt axellångt)
+//  wreath (midsommarkrans, true eller lista med färger)
 //  fleece (lurvig jacka, zip = dragkedjefärg) · puffy (dunparkas med huva) · scarf (halsduk) · gloves (handskfärg) · cargo (benfickor) · broad (bredare kropp, t.ex. 1.1)
 function softPersonSVG(p, head, attrs) {
   const SK = p.skin || '#f1c7a3', SKS = darken(SK, 0.9), HR = p.hair || '#6b4a2f';
@@ -247,6 +248,14 @@ function softPersonSVG(p, head, attrs) {
       <path d="M42.5 32 L47 26.8 L49.4 29.4 L52.4 25.8 L57.5 32Z" fill="#eef3f2" opacity=".92"/><path d="M42 33.6 H58" stroke="#eef3f2" stroke-width="1.2" opacity=".8" stroke-linecap="round"/>`;
   if (band) front += `<path d="M25 50 Q22 28 50 27 Q78 28 75 50" stroke="${CAP}" stroke-width="9.5" fill="none" stroke-linecap="round"/>
       <path d="M25 50 Q22 28 50 27 Q78 28 75 50" stroke="${darken(CAP, 0.7)}" stroke-width="9.5" fill="none" stroke-dasharray="1 2.6" opacity=".35"/>`;
+  // Midsommarkrans: blåklint, prästkragar och rosa blommor runt huvudet
+  if (p.wreath) {
+    const cols = Array.isArray(p.wreath) ? p.wreath : ['#4a5fd6', '#c56be0', '#4a5fd6', '#ffffff', '#ff9ec4', '#4a5fd6', '#7a8cf0', '#4a5fd6', '#c56be0'];
+    front += `<path d="M24 32 Q24 15 50 14 Q76 15 76 32" stroke="#4f8a3c" stroke-width="3" fill="none"/>` + cols.map((c, i) => {
+      const a = Math.PI * (0.95 + 1.1 * i / (cols.length - 1)), x = 50 + 26.5 * Math.cos(a), y = 31 + 17 * Math.sin(a);
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i % 2 ? 4.6 : 5.2}" fill="${c}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.6" fill="${c === '#ffffff' ? '#ffd23f' : darken(c, 0.7)}"/>`;
+    }).join('');
+  }
   const shades = p.shades ? `<g stroke="${p.shades}" stroke-width="1.6" stroke-linejoin="round">
       <path d="M31.5 17 Q38.5 13.6 45.5 16.6 L44.6 23 Q38.6 26 32.6 23Z" fill="#26232a"/><path d="M68.5 17 Q61.5 13.6 54.5 16.6 L55.4 23 Q61.4 26 67.4 23Z" fill="#26232a"/>
       <path d="M45.5 17.5 Q50 15.5 54.5 17.5" fill="none"/></g>
