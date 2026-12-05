@@ -386,11 +386,31 @@ function planeBy() {
   world.append(pl);
   const w = pl.offsetWidth;
   sfx.plane();
-  pl.animate([{ translate: `${-w}px 0px` }, { translate: `${innerWidth * .5}px -2vh` }, { translate: `${innerWidth}px 0px` }], { duration: 16000, easing: 'linear' }).onfinish = () => pl.remove();
+  const fly = pl.animate([{ translate: `${-w}px 0px` }, { translate: `${innerWidth * .5}px -2vh` }, { translate: `${innerWidth}px 0px` }], { duration: 16000, easing: 'linear' });
+  fly.onfinish = () => pl.remove();
+  let crashed = false;
   pl.addEventListener('tap', () => {
-    sfx.boing(5); restart(pl.firstChild, 'loop');
-    const r = pl.getBoundingClientRect();
-    hearts(r.left + r.width * .7, r.top + r.height);
+    if (crashed) return;
+    crashed = true;
+    // Störtar: från där den är nu, nosen först ner i marken
+    const r = pl.getBoundingClientRect(), wr = world.getBoundingClientRect();
+    const x0 = r.left - wr.left, y0 = r.top - wr.top, gy = wr.height - vhPx(15) - r.height;
+    const x1 = x0 + vhPx(18), dur = 1500;
+    fly.cancel();
+    pl.style.top = '0px';
+    sfx.boing(0); sfx.plane();
+    pl.firstChild.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(75deg)' }], { duration: dur, easing: 'ease-in', fill: 'forwards' });
+    const fall = pl.animate([{ translate: `${x0}px ${y0}px` }, { translate: `${x1}px ${gy}px` }], { duration: dur, easing: 'cubic-bezier(.4,0,.9,.7)', fill: 'forwards' });
+    const smoke = setInterval(() => { const q = pl.getBoundingClientRect(); burst(q.left + q.width * .3, q.top + q.height * .5, { n: 3, r: 30, colors: ['#555', '#888', '#bbb'] }); }, 140);
+    fall.onfinish = () => {
+      clearInterval(smoke);
+      const q = pl.getBoundingClientRect(), cx = q.left + q.width * .7, cy = q.top + q.height * .6;
+      sfx.crash();
+      burst(cx, cy, { n: 24, r: 120, colors: ['#ffd23f', '#ff8a1e', '#ff5d3f', '#666'] });
+      flyer('💥', cx, cy, { dx: 1, dy: -8, size: 12, dur: 1200 });
+      pl.firstChild.style.visibility = 'hidden';
+      setTimeout(() => pl.remove(), 300);
+    };
   });
 }
 (function schedule() {
