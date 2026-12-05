@@ -138,8 +138,15 @@ function buildWorld() {
     if (h.id === 'nova') areaSign('Tyringe', 1);
     if (h.pool) item(art2.poolSVG(), '13vh', 'pool').classList.add('pool');
     if (h.pet) {
-      const pet = critter('pet', art.personSVG(h.pet), '15vh', h.pet.name);
-      pet.addEventListener('tap', () => critterSound(pet));
+      const pet = critter('pet', art.personSVG(h.pet), h.pet.kind === 'cat' ? '9vh' : '15vh', h.pet.name);
+      pet.addEventListener('tap', () => h.pet.kind === 'cat' ? (sfx.meow(), restart(pet, 'bark')) : critterSound(pet));
+      // Husdjuret står utanför dörren (precis till höger om den så dörren går att trycka på)
+      const dl = lot.querySelector('.door-leaf');
+      if (dl) {
+        const lr = lot.getBoundingClientRect(), dr = dl.getBoundingClientRect();
+        pet.style.cssText += `;position:absolute;margin:0;bottom:-1vh;left:${dr.right - lr.left + vhPx(.5)}px`;
+        lot.append(pet);
+      }
     }
     if (h.car) {
       const car = document.createElement('button');

@@ -95,6 +95,7 @@ export const HOUSES = [
     id: 'gbg', street: 'gbg', place: 'Göteborg', style: 'gbg', car: { kind: 'tesla', color: '#ece9e2', label: 'Bil' }, wall: '#c6cbd1', roof: '#b4483a', door: '#f7f2e4',
     room: { wall: '#f3f6fa', floor: '#c99a6e', theme: 'gbg' },
     game: 'xylophone', image: null,
+    pet: { name: 'Elsie', kind: 'cat', coat: '#9a9fa6', chest: '#dcdfe3', stripe: '#7d828a', eyeColor: '#7fbf4a', size: 0.5 },
     family: [
       { name: 'Hannah', skin: '#f3cdb0', hair: '#e2c27e', hairStyle: 'bun', eyes: '#6fa0c8', lashes: true, wreath: ['#4a5fd6', '#ff9ec4', '#4a5fd6', '#c56be0', '#ff8fb8', '#4a5fd6', '#7a8cf0', '#4a5fd6', '#c56be0'], outfit: 'tank', shirt: '#fbf5f0', print: 'flowers', necklace: true, legs: 'skirt', pleats: true, pants: '#1d1d22', shoes: '#c9a98a', size: 1, image: null },
       { name: 'Niklas', skin: '#f2c3a2', hair: '#6b4a2f', hat: 'cap-back', hatColor: '#1f2a44', eyes: '#4f6f8f', smile: 'grin', shirt: '#2856b8', print: 'flowers', collar: true, pants: '#26262c', shoes: '#4a5562', size: 1.05, image: null },
