@@ -1,0 +1,33 @@
+import { sfx } from '../audio.js';
+import { burst } from '../fx.js';
+
+export default function start(root, ctx) {
+  root.style.setProperty('--bg', 'linear-gradient(#d9f0ff, #fff0f8)');
+  root.style.background = 'linear-gradient(#d9f0ff, #fff0f8)';
+  let pops = 0;
+  const spawn = () => {
+    if (root.querySelectorAll('.bubble').length >= 9) return;
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = Math.max(90, Math.min(innerWidth, innerHeight) * (0.14 + Math.random() * 0.1));
+    const hue = Math.random() * 360;
+    b.style.cssText = `width:${size}px;height:${size}px;left:${Math.random() * (innerWidth - size)}px;--t:${8 + Math.random() * 5}s;background:radial-gradient(circle at 35% 30%, hsla(${hue},90%,92%,.9), hsla(${hue},85%,72%,.75));`;
+    b.dataset.hue = hue;
+    b.addEventListener('animationend', () => b.remove());
+    b.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      if (b.dataset.popped) return;
+      b.dataset.popped = 1;
+      const r = b.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      burst(cx, cy, { n: 12, r: r.width * 0.7, colors: [`hsl(${hue},90%,70%)`, '#fff', `hsl(${hue + 40},90%,75%)`] });
+      sfx.pop();
+      b.animate([{ transform: getComputedStyle(b).transform + ' scale(1)', opacity: 1 }, { transform: getComputedStyle(b).transform + ' scale(1.5)', opacity: 0 }], { duration: 160 }).onfinish = () => b.remove();
+      if (++pops % 10 === 0) ctx.win({ exit: false });
+    });
+    root.append(b);
+  };
+  spawn(); spawn();
+  const t = setInterval(spawn, 750);
+  return () => clearInterval(t);
+}

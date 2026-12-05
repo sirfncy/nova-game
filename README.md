@@ -1,0 +1,32 @@
+# Novas by
+
+Mjukt 2D-spel för en 2,5-åring. En svepbar gata med hus; knacka på ett hus, gå in, träffa familjen och spela.
+Ren HTML/JS (inga byggsteg, inga beroenden). Fungerar offline när den sparats på hemskärmen.
+
+## Köra lokalt
+```bash
+cd "/Users/emilseres/Claude Code/Nova" && python3 -m http.server 5173
+```
+Öppna http://localhost:5173. (Service workern cachar: efter ändringar, ladda om två gånger.)
+
+## Hosta
+Det är bara statiska filer. Dra hela mappen till Netlify Drop, Cloudflare Pages, GitHub Pages eller valfri webbserver. Kräver HTTPS för att kunna installeras.
+
+## Spara på iPad
+Safari → öppna adressen → Dela → **Lägg till på hemskärmen**. Då startar den i helskärm.
+Tips: **Guidad åtkomst** (Inställningar → Hjälpmedel) låser iPaden i appen så dottern inte hamnar på hemskärmen. Ljud: ringreglaget/tyst läge på iPad kan stänga av webbljud.
+
+## Lägga in egna bilder (`js/data.js`)
+| Fält | Vad | Exempel |
+|---|---|---|
+| `house.image` | foto/illustration av huset | `assets/houses/mormor.png` |
+| `person.image` | person, genomskinlig PNG (stående, ca 100×168-proportion) | `assets/people/mormor.png` |
+| `house.photo` | foto till pusslet | `assets/photos/mormor.jpg` |
+| `game` | `puzzle`, `bubbles`, `xylophone`, `shapes` | |
+| `puzzle: {cols, rows}` | pusslets storlek, standard 2×2 | |
+
+Lägg även nya filer i `FILES` i `sw.js` och höj `CACHE`-versionen, så de funkar offline.
+
+## Struktur
+- `js/main.js` gata, knackning, rum, spelstart · `js/art.js` all SVG-grafik (byts senare) · `js/audio.js` syntade ljud
+- `js/games/*.js` ett minispel per fil: `export default function start(root, ctx)`; `ctx.win({exit})` ger konfetti/stjärna

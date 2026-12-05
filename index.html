@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nova">
+<meta name="theme-color" content="#8fd3ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Novas by</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="sky"></div>
+<div id="sun"></div>
+<div class="par" id="clouds" data-f="0.15"></div>
+<div class="par" id="hills-far" data-f="0.35"></div>
+<div class="par" id="hills-near" data-f="0.6"></div>
+
+<section class="screen" id="world">
+  <div id="scroller"><div id="street"></div></div>
+  <div id="hint">👆</div>
+</section>
+<section class="screen" id="room" hidden></section>
+<section class="screen" id="game" hidden></section>
+
+<button id="back" hidden aria-label="Tillbaka">
+  <svg viewBox="0 0 100 100"><path d="M18 50 L50 20 L82 50 V84 H60 V60 H40 V84 H18 Z" fill="#ff8fab" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg>
+</button>
+<div id="iris"></div>
+<div id="fx"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

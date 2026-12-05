@@ -1,0 +1,14 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><title>Figurgalleri</title>
+<style>body{margin:0;padding:16px;background:#fbf6ee;font-family:ui-rounded,system-ui,sans-serif;color:#3a2f2a}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
+.f{background:#fff;border-radius:14px;padding:8px;text-align:center;font-size:12px}
+.f svg{height:230px;width:auto;display:block}.h svg{height:70px;width:70px}
+.house svg{height:230px;width:auto;display:block}</style></head><body>
+<div class="row" id="figs"></div><div class="row" id="heads"></div><div class="row" id="houses"></div>
+<script type="module">
+import * as art from '../js/art.js'; import { CHARACTERS, HOUSES } from '../js/data.js';
+const all=[...Object.values(CHARACTERS), ...HOUSES.slice(1).flatMap(h=>h.family)];
+figs.innerHTML=all.map(p=>`<div class="f">${art.personSVG(p)}${p.name}</div>`).join('');
+heads.innerHTML=all.map(p=>`<div class="f h">${art.personSVG(p,{head:true})}</div>`).join('');
+houses.innerHTML=HOUSES.slice(0,2).map(h=>`<div class="f house">${art.houseSVG(h)}</div>`).join('');
+</script></body></html>

@@ -1,0 +1,259 @@
+import { HOUSES } from './data.js';
+import * as art from './art.js';
+import { unlock, sfx } from './audio.js';
+import { confetti, hearts } from './fx.js';
+import puzzle from './games/puzzle.js';
+import bubbles from './games/bubbles.js';
+import xylophone from './games/xylophone.js';
+import shapes from './games/shapes.js';
+
+const GAMES = { puzzle, bubbles, xylophone, shapes };
+const $ = s => document.querySelector(s);
+const world = $('#world'), scroller = $('#scroller'), street = $('#street');
+const roomEl = $('#room'), gameEl = $('#game'), back = $('#back'), irisEl = $('#iris'), hint = $('#hint');
+
+// Lås zoom/gester och lås upp ljud vid första tryck
+['gesturestart', 'gesturechange', 'contextmenu'].forEach(ev => document.addEventListener(ev, e => e.preventDefault()));
+document.addEventListener('pointerdown', unlock, { capture: true });
+document.addEventListener('touchend', unlock, { capture: true });
+
+// ---------- Framsteg ----------
+const stars = (() => { try { return JSON.parse(localStorage.getItem('nova.stars') || '{}'); } catch (e) { return {}; } })();
+const addStar = id => { stars[id] = (stars[id] || 0) + 1; try { localStorage.setItem('nova.stars', JSON.stringify(stars)); } catch (e) {} };
+
+// ---------- Gatan ----------
+const decor = [() => art.treeSVG(0), art.bushSVG, art.flowersSVG, art.lampSVG, () => art.treeSVG(1), art.bushSVG, () => art.treeSVG(3), art.flowersSVG];
+const decorH = ['34vh', '9vh', '8vh', '24vh', '30vh', '10vh', '30vh', '8vh'];
+
+function item(html, h) {
+  const d = document.createElement('div');
+  d.className = 'item';
+  d.style.height = h;
+  d.innerHTML = html;
+  return d;
+}
+
+function buildWorld() {
+  const ground = document.createElement('div');
+  ground.className = 'ground';
+  ground.innerHTML = '<div class="road"></div>';
+  street.append(ground);
+  street.append(item(art.treeSVG(2), '38vh'));
+  street.append(item(art.flowersSVG(), '8vh'));
+  HOUSES.forEach((h, i) => {
+    const lot = document.createElement('div');
+    lot.className = 'lot';
+    lot.dataset.id = h.id;
+    const btn = document.createElement('button');
+    btn.className = 'house';
+    btn.style.setProperty('--d', i * 1.3 + 's');
+    btn.setAttribute('aria-label', h.family.map(p => p.name).join(' & '));
+    btn.innerHTML = h.image ? `<img src="${h.image}" alt="" draggable="false">` : art.houseSVG(h);
+    btn.addEventListener('click', () => knock(h, lot, btn));
+    lot.append(btn);
+    const sign = document.createElement('div');
+    sign.className = 'sign';
+    sign.innerHTML = h.family.map(p => `<div class="head">${art.personSVG(p, { head: true })}</div>`).join('');
+    lot.append(sign);
+    street.append(lot);
+    street.append(item(decor[i % decor.length](), decorH[i % decor.length]));
+    if (i % 2 === 0) street.append(item(art.bushSVG(), '9vh'));
+  });
+  street.append(item(art.treeSVG(0), '36vh'));
+  street.append(item(art.flowersSVG(), '8vh'));
+  street.append(item(art.treeSVG(2), '30vh'));
+}
+
+// ---------- Bakgrund med parallax ----------
+const layers = [...document.querySelectorAll('.par')];
+function buildBackdrop() {
+  $('#hills-far').innerHTML = art.hillsSVG('#a9dfb0', 70, 5, 0.5);
+  $('#hills-near').innerHTML = art.hillsSVG('#86d395', 55, 7, 2);
+  const c = $('#clouds');
+  c.innerHTML = '';
+  for (let i = 0; i < 9; i++) {
+    const d = document.createElement('div');
+    d.className = 'cloud';
+    d.style.cssText = `left:${i * 12 + (i % 3) * 3}%;top:${(i * 37) % 60}%;width:${18 + (i % 4) * 5}vh;animation-delay:${-i * 1.3}s`;
+    d.innerHTML = art.cloudSVG();
+    c.append(d);
+  }
+}
+function sizeLayers() {
+  const extra = scroller.scrollWidth - innerWidth;
+  layers.forEach(l => { l.style.width = innerWidth + extra * parseFloat(l.dataset.f) + 'px'; });
+  onScroll();
+}
+function onScroll() {
+  const sl = scroller.scrollLeft;
+  layers.forEach(l => { l.style.transform = `translate3d(${-sl * parseFloat(l.dataset.f)}px,0,0)`; });
+  if (sl > 20) hint.classList.add('gone');
+}
+scroller.addEventListener('scroll', onScroll, { passive: true });
+
+// ---------- Övergång (iris) ----------
+async function iris(x, y, mid) {
+  irisEl.getAnimations().forEach(a => a.cancel());
+  irisEl.style.pointerEvents = 'auto';
+  const none = `circle(0px at ${x}px ${y}px)`, full = `circle(${Math.hypot(innerWidth, innerHeight)}px at ${x}px ${y}px)`;
+  await irisEl.animate({ clipPath: [none, full] }, { duration: 420, easing: 'ease-in', fill: 'forwards' }).finished;
+  mid();
+  await irisEl.animate({ clipPath: [full, none] }, { duration: 420, easing: 'ease-out', fill: 'forwards' }).finished;
+  irisEl.style.pointerEvents = 'none';
+}
+
+// ---------- Knacka och gå in ----------
+let busy = false, state = 'world', current = null;
+let lastKnocks = 0;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+// Slumpar 1–5 knack, aldrig samma antal två gånger i rad
+function pickKnocks() {
+  let n;
+  do { n = 1 + Math.floor(Math.random() * 5); } while (n === lastKnocks);
+  return (lastKnocks = n);
+}
+
+async function knock(h, lot, btn) {
+  if (busy) return;
+  busy = true;
+  hint.classList.add('gone');
+  const n = pickKnocks();
+  const hasDoor = !!lot.querySelector('.door-leaf');
+  lot.classList.add('knocking'); // stoppar husets vickning – bara dörren rör sig
+  for (let i = 0; i < n; i++) {
+    sfx.knock();
+    const target = hasDoor ? lot.querySelector('.door-leaf') : btn; // husbilder utan dörr: liten knuff på huset
+    target.classList.remove('rap'); void target.getBoundingClientRect(); target.classList.add('rap');
+    await wait(560);
+  }
+  await wait(250);
+  lot.classList.add('open');
+  sfx.open();
+  await wait(700);
+  const r = btn.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height * 0.8;
+  await iris(x, y, () => {
+    lot.classList.remove('open', 'knocking');
+    openRoom(h);
+  });
+  busy = false;
+  greet();
+}
+
+function setState(s) {
+  state = s;
+  world.hidden = s !== 'world';
+  roomEl.hidden = s !== 'room';
+  gameEl.hidden = s !== 'game';
+  back.hidden = s === 'world';
+}
+
+function openRoom(h) {
+  current = h;
+  roomEl.innerHTML = '';
+  const room = document.createElement('div');
+  room.className = 'room';
+  room.style.setProperty('--wall', h.room.wall);
+  room.style.setProperty('--floor', h.room.floor);
+  if (h.family.length > 3) room.classList.add('many');
+  room.innerHTML = `<div class="floor"></div><div class="rug"></div>
+    <svg class="bunting" viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 4 Q200 44 400 4" stroke="#fff" stroke-width="2" fill="none"/>${Array.from({ length: 12 }, (_, i) => { const x = 16 + i * 32, y = 4 + 32 * Math.sin(Math.PI * x / 400) * 0.92 + 0; return `<path d="M${x - 9} ${y} L${x + 9} ${y} L${x} ${y + 22}Z" fill="${['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#c77dff'][i % 5]}"/>`; }).join('')}</svg>
+    <svg class="window" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="10" fill="#fff"/><rect x="11" y="11" width="78" height="78" rx="6" fill="#bfe6ff"/><circle cx="68" cy="34" r="12" fill="#ffe066"/><path d="M11 89 Q35 62 55 80 T89 74 V89Z" fill="#7ccf8a"/><path d="M50 11V89M11 50H89" stroke="#fff" stroke-width="5"/></svg>
+    <svg class="frame" viewBox="0 0 100 80"><rect x="3" y="3" width="94" height="74" rx="6" fill="#fff"/><rect x="10" y="10" width="80" height="60" rx="3" fill="#ffe0f0"/><path d="M10 70 L38 38 L58 58 L72 44 L90 70Z" fill="#8fd7a0"/><circle cx="70" cy="26" r="7" fill="#ffd93d"/></svg>`;
+  const fam = document.createElement('div');
+  fam.className = 'fam has-toy';
+  h.family.forEach((p, i) => {
+    const f = document.createElement('div');
+    f.className = 'fig';
+    f.style.setProperty('--s', p.size || 1);
+    f.style.setProperty('--d', i * 0.4 + 's');
+    f.innerHTML = art.personSVG(p);
+    f.addEventListener('click', e => {
+      f.classList.remove('jump'); void f.offsetWidth; f.classList.add('jump');
+      sfx.boing(i * 2);
+      const r = f.getBoundingClientRect();
+      hearts(r.left + r.width / 2, r.top + r.height * 0.2);
+    });
+    fam.append(f);
+  });
+  room.append(fam);
+  const toy = document.createElement('button');
+  toy.className = 'toy';
+  toy.setAttribute('aria-label', 'Lek');
+  toy.innerHTML = art.gameIcon(h.game);
+  toy.addEventListener('click', () => { sfx.hello(); startGame(); });
+  room.append(toy);
+  roomEl.append(room);
+  setState('room');
+  // Lämna plats åt leksaken (liggande): mät dess verkliga bredd
+  requestAnimationFrame(() => {
+    if (innerWidth > innerHeight) fam.style.paddingRight = toy.offsetWidth + innerWidth * 0.09 + 'px';
+  });
+}
+
+function greet() {
+  roomEl.querySelectorAll('.fig').forEach(f => f.classList.add('wave'));
+  sfx.hello();
+  setTimeout(() => roomEl.querySelectorAll('.fig').forEach(f => f.classList.remove('wave')), 2200);
+}
+
+// ---------- Spel ----------
+let cleanup = null, exitTimer = null;
+function startGame() {
+  stopGame();
+  gameEl.innerHTML = '';
+  const root = document.createElement('div');
+  root.className = 'gameroot';
+  gameEl.append(root);
+  setState('game');
+  const ctx = {
+    house: current,
+    win({ exit }) {
+      confetti(); sfx.win();
+      if (exit) { addStar(current.id); exitTimer = setTimeout(() => leaveGame(true), 2600); }
+    }
+  };
+  cleanup = GAMES[current.game](root, ctx) || null;
+}
+function stopGame() {
+  clearTimeout(exitTimer);
+  if (typeof cleanup === 'function') cleanup();
+  cleanup = null;
+}
+function leaveGame(celebrate) {
+  stopGame();
+  gameEl.innerHTML = '';
+  setState('room');
+  if (celebrate) {
+    roomEl.querySelectorAll('.fig').forEach((f, i) => setTimeout(() => { f.classList.add('jump'); sfx.boing(i * 2); }, i * 150));
+  }
+}
+
+back.addEventListener('click', () => {
+  if (busy) return;
+  const r = back.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  if (state === 'game') { leaveGame(false); return; }
+  if (state === 'room') {
+    busy = true;
+    iris(x, y, () => {
+      setState('world');
+      roomEl.innerHTML = '';
+    }).then(() => { busy = false; });
+  }
+});
+
+// Starta om pågående spel om skärmen vrids
+let rt;
+addEventListener('resize', () => {
+  clearTimeout(rt);
+  rt = setTimeout(() => { sizeLayers(); if (state === 'game') startGame(); }, 250);
+});
+
+buildWorld();
+buildBackdrop();
+requestAnimationFrame(sizeLayers);
+addEventListener('load', sizeLayers);
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
