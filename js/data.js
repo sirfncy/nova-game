@@ -35,7 +35,7 @@ export const HOUSES = [
   {
     id: 'mormor', style: 'tower', wall: '#b23a2e', roof: '#5b2a24', door: '#3f5f73',
     room: { wall: '#fbeee6', floor: '#c9a582' },
-    game: 'puzzle', picture: 'meadow', photo: null, image: null,
+    game: 'bubbles', photo: null, image: null,
     family: [
       { name: 'Mormor', skin: '#f1c3a3', hair: '#a8603c', hairStyle: 'pixie', eyes: '#6f9fc8', lashes: true, smile: 'grin',
         glasses: true, glassesStyle: 'square', glassesColor: '#1d1a1a', glassesWidth: 2.4,
