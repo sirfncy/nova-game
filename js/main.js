@@ -868,7 +868,7 @@ roomEl.addEventListener('wheel', e => { if (roomEl.classList.contains('wide') &&
 function layoutFamily(room, fam, people) {
   const W = room.classList.contains('wide') ? roomEl.clientWidth : room.clientWidth, H = room.clientHeight;
   const bed = room.querySelector('.bed'), toy = room.querySelector('.toy'), st = room.querySelector('.stairs');
-  const padL = Math.max(bed ? bed.offsetLeft + bed.offsetWidth * .3 : 0, st ? st.offsetLeft + st.offsetWidth * .8 : 0, W * .03);
+  const padL = Math.max(bed ? bed.offsetLeft + bed.offsetWidth * 1.02 : 0, st ? st.offsetLeft + st.offsetWidth * .8 : 0, W * .03);
   const padR = toy ? W - toy.offsetLeft + W * .02 : W * .03;
   fam.style.paddingLeft = padL + 'px'; fam.style.paddingRight = padR + 'px';
   const sum = people.reduce((a, p) => a + (p.size || 1), 0) || 1, gap = H * .02;
