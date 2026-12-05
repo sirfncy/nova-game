@@ -324,7 +324,7 @@ street.addEventListener('pointerdown', e => {
   });
 });
 // ---------- Gungan: släpp ett djur på sitsen så gungar det ----------
-const SWINGERS = '.cow, .pet, .horse, .dragon';
+const SWINGERS = '.cow, .pet, .horse, .dragon, .runner';
 function swingGeom(it) {
   const r = it.getBoundingClientRect(), k = r.height / 190;
   return { px: r.left + 80 * k, py: r.top + 22 * k, L: 104 * k, k };
