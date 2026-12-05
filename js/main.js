@@ -428,10 +428,10 @@ function driveBy() {
   const kinds = ['tractor', 'truck', 'digger'].filter(k => k !== lastDriver);
   const who = kinds[(Math.random() * kinds.length) | 0];
   lastDriver = who;
-  const p = who === 'digger' ? FAMILY.Farfar : FAMILY.Morfar; // Morfar kör traktor och lastbil
+  const p = who === 'truck' ? FAMILY.Morfar : FAMILY.Farfar; // Farfar kör traktor och grävmaskin, Morfar lastbil
   const v = document.createElement('button');
   v.className = 'driveby ' + who;
-  v.setAttribute('aria-label', who === 'tractor' ? 'Morfar i traktorn' : who === 'truck' ? 'Morfar i lastbilen' : 'Farfar i grävmaskinen');
+  v.setAttribute('aria-label', who === 'truck' ? 'Morfar i lastbilen' : who === 'tractor' ? 'Farfar i traktorn' : 'Farfar i grävmaskinen');
   v.innerHTML = `<div class="dv-in">${{ tractor: art2.tractorSVG, truck: art2.truckSVG, digger: art2.excavatorSVG }[who](p)}</div>`;
   const ltr = Math.random() < .5;
   if (!ltr) v.classList.add('flip');
