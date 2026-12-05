@@ -368,7 +368,7 @@ html, body { background: #5fc16f; }
 .room .toy { position: fixed; right: max(2.5vw, env(safe-area-inset-right)); bottom: 3vh; width: min(19.5vh, 22vw); height: min(19.5vh, 22vw); padding: 0; box-sizing: border-box; }
 
 /* ============ Bolibompa-draken ============ */
-.dragon { position: absolute; left: 0; bottom: 19vh; height: 15vh; z-index: 5; touch-action: none; }
+.dragon { position: absolute; left: 0; bottom: 13.5vh; height: 15vh; z-index: 6; touch-action: none; }
 .dragon .rn-in.roar { animation: roar .8s ease-in-out; }
 @keyframes roar { 15% { transform: scale(1.12, .9); } 35% { transform: scale(.94, 1.12) rotate(-3deg); } 60% { transform: scale(1.06, .96) rotate(2deg); } 100% { transform: none; } }
 
