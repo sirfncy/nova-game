@@ -26,15 +26,16 @@ export const CHARACTERS = {
     cheek: '#c9935f', brow: null, nose: '#8a4f3a', eyeColor: '#4a2a18', patchEye: true, tongue: false, size: 0.55, image: null }
 };
 
+// street: vilken gata huset ligger på ('home' | 'tyringe' | 'gbg'). Hus utan street visas inte (mormor, farmor).
 export const HOUSES = [
   {
-    id: 'nova', style: 'villa', pet: CHARACTERS.kada, wall: '#cdd6e8', roof: '#2b2d33', door: '#fbfbf8',
+    id: 'nova', street: 'home', style: 'villa', pet: CHARACTERS.kada, wall: '#cdd6e8', roof: '#2b2d33', door: '#fbfbf8',
     room: { wall: '#fff0f3', floor: '#e3b490', theme: 'nova' },
     game: 'puzzle', photos: ['assets/photos/nova1.jpg', 'assets/photos/nova2.jpg', 'assets/photos/nova3.jpg'], image: null,
     family: [CHARACTERS.mamma, CHARACTERS.nova, CHARACTERS.pappa, CHARACTERS.kada, CHARACTERS.echo]
   },
   {
-    id: 'mormor', style: 'redhouse', car: { kind: 'suv', color: '#fbfbf8', label: 'Volvo' }, wall: '#b23a2e', roof: '#5a2a24', door: '#f4efe4',
+    id: 'mormor', street: 'gbg', style: 'redhouse', car: { kind: 'suv', color: '#fbfbf8', label: 'Volvo' }, wall: '#b23a2e', roof: '#5a2a24', door: '#f4efe4',
     room: { wall: '#fbeee6', floor: '#c9a582', theme: 'mormor' },
     game: 'bubbles', photo: null, image: null, tractor: true,
     family: [
@@ -48,7 +49,7 @@ export const HOUSES = [
     ]
   },
   {
-    id: 'farmor', style: 'bungalow', pool: true, car: { kind: 'tesla', color: '#d8232a', label: 'Tesla' }, wall: '#4a5566', roof: '#2b2f36', door: '#fbfbf8',
+    id: 'farmor', street: 'tyringe', style: 'bungalow', pool: true, car: { kind: 'tesla', color: '#d8232a', label: 'Tesla' }, wall: '#4a5566', roof: '#2b2f36', door: '#fbfbf8',
     room: { wall: '#ffd9d3', floor: '#d9a27a', theme: 'farmor' },
     game: 'digger', photo: null, image: null,
     family: [
@@ -70,7 +71,7 @@ export const HOUSES = [
   },
   // ---------- Tyringe: My, Dennis, hunden Edie (röd/vit) och två orange katter – efter foto ----------
   {
-    id: 'tyringe', place: 'Tyringe', style: 'gambrel', pet: { name: 'Edie', kind: 'dog', coat: '#9a4f2c', ear: '#7a3a1e', blaze: '#ffffff', chest: '#ffffff', cheek: '#b56a3e', brow: null, nose: '#5a3424', eyeColor: '#6a3b1f', size: 0.7 },
+    id: 'tyringe', street: 'tyringe', place: 'Tyringe', style: 'gambrel', pet: { name: 'Edie', kind: 'dog', coat: '#9a4f2c', ear: '#7a3a1e', blaze: '#ffffff', chest: '#ffffff', cheek: '#b56a3e', brow: null, nose: '#5a3424', eyeColor: '#6a3b1f', size: 0.7 },
     poop: true, wall: '#f1e6b4', roof: '#3d2c27', door: '#fbfbf8',
     room: { wall: '#fff6dc', floor: '#d8b48c', theme: 'tyringe' },
     game: 'feed', image: null,
@@ -84,16 +85,16 @@ export const HOUSES = [
   },
   // ---------- Tyringe: nytt hus, familj och utseende kommer senare ----------
   {
-    id: 'tyringe2', style: 'cottage', wall: '#cfe3c6', roof: '#7a5a48', door: '#fff3e0',
+    id: 'tyringe2', street: 'tyringe', style: 'cottage', wall: '#cfe3c6', roof: '#7a5a48', door: '#fff3e0',
     room: { wall: '#eef6ff', floor: '#cfa77f', theme: 'tyringe2' },
     game: 'shapes', image: null,
     family: []
   },
   // ---------- Göteborg: Hannah, Niklas, Oscar, Max och katten Elsie (efter foto) ----------
   {
-    id: 'gbg', place: 'Göteborg', style: 'gbg', car: { kind: 'tesla', color: '#ece9e2', label: 'Bil' }, wall: '#c6cbd1', roof: '#b4483a', door: '#f7f2e4',
+    id: 'gbg', street: 'gbg', place: 'Göteborg', style: 'gbg', car: { kind: 'tesla', color: '#ece9e2', label: 'Bil' }, wall: '#c6cbd1', roof: '#b4483a', door: '#f7f2e4',
     room: { wall: '#f3f6fa', floor: '#c99a6e', theme: 'gbg' },
-    game: 'count', image: null,
+    game: 'xylophone', image: null,
     family: [
       { name: 'Hannah', skin: '#f3cdb0', hair: '#e2c27e', hairStyle: 'bun', eyes: '#6fa0c8', lashes: true, wreath: ['#4a5fd6', '#ff9ec4', '#4a5fd6', '#c56be0', '#ff8fb8', '#4a5fd6', '#7a8cf0', '#4a5fd6', '#c56be0'], outfit: 'tank', shirt: '#fbf5f0', print: 'flowers', necklace: true, legs: 'skirt', pleats: true, pants: '#1d1d22', shoes: '#c9a98a', size: 1, image: null },
       { name: 'Niklas', skin: '#f2c3a2', hair: '#6b4a2f', hat: 'cap-back', hatColor: '#1f2a44', eyes: '#4f6f8f', smile: 'grin', shirt: '#2856b8', print: 'flowers', collar: true, pants: '#26262c', shoes: '#4a5562', size: 1.05, image: null },

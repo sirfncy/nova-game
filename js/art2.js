@@ -388,3 +388,31 @@ export function gameIcon2(g) {
   }[g];
   return i ? `<svg viewBox="0 0 100 100">${i}</svg>` : null;
 }
+
+
+// ---------- Mat på hyllan: olika i olika hus ----------
+const fsvg = (vb, body) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+const FOOD = {
+  hotdog: ['Korv med bröd', HOTDOG],
+  banana: ['Banan', fsvg('0 0 80 40', '<path d="M8 12 Q20 36 52 32 Q68 30 74 14 Q76 10 70 12 Q62 24 48 26 Q26 28 14 8Z" fill="#ffd94a" stroke="#d9a91e" stroke-width="2" stroke-linejoin="round"/><rect x="68" y="8" width="7" height="6" rx="2" fill="#7a5a2a"/>')],
+  strawberry: ['Jordgubbe', fsvg('0 0 80 40', '<path d="M40 36 Q16 30 18 18 Q20 8 40 10 Q60 8 62 18 Q64 30 40 36Z" fill="#e5384a"/><path d="M28 6 L36 12 L40 4 L44 12 L52 6 L48 14 H32Z" fill="#4caf50"/>' + [[28,18],[40,24],[52,18],[34,28],[46,28]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="1.6" ry="2.2" fill="#ffe08a"/>`).join(''))],
+  pancake: ['Pannkaka', fsvg('0 0 80 40', '<ellipse cx="40" cy="28" rx="34" ry="9" fill="#d9a05a"/><ellipse cx="40" cy="24" rx="34" ry="9" fill="#f2c27a"/><ellipse cx="40" cy="20" rx="30" ry="8" fill="#f7d28f"/><path d="M26 18 Q40 26 54 18 Q50 12 40 14 Q30 12 26 18Z" fill="#c9573a"/><rect x="34" y="8" width="12" height="7" rx="1.5" fill="#fff3a8"/>')],
+  cookie: ['Kaka', fsvg('0 0 80 40', '<ellipse cx="40" cy="22" rx="30" ry="15" fill="#d9a05a" stroke="#b07a3a" stroke-width="2"/>' + [[28,18],[44,14],[52,25],[36,28],[24,26]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#5a3424"/>`).join(''))],
+  sandwich: ['Smörgås', fsvg('0 0 80 40', '<path d="M8 32 V14 Q8 6 20 6 H60 Q72 6 72 14 V32Z" fill="#f2c47e" stroke="#d9a05a" stroke-width="2"/><rect x="12" y="16" width="56" height="5" rx="2.5" fill="#6fbf5a"/><rect x="12" y="21" width="56" height="5" rx="2.5" fill="#ffd23f"/><rect x="8" y="28" width="64" height="6" rx="3" fill="#f2c47e" stroke="#d9a05a" stroke-width="2"/>')],
+  apple: ['Äpple', fsvg('0 0 80 40', '<path d="M40 12 Q22 4 20 22 Q22 38 40 34 Q58 38 60 22 Q58 4 40 12Z" fill="#e5384a"/><path d="M40 12 Q40 6 44 2" stroke="#7a5a2a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M44 8 Q52 2 56 8 Q50 12 44 8Z" fill="#4caf50"/>')],
+  cheese: ['Ost', fsvg('0 0 80 40', '<path d="M6 30 L74 30 L74 18 L10 6Z" fill="#ffd23f" stroke="#d9a91e" stroke-width="2" stroke-linejoin="round"/><circle cx="30" cy="22" r="3.5" fill="#f0b81f"/><circle cx="52" cy="24" r="4.5" fill="#f0b81f"/><circle cx="64" cy="22" r="2.5" fill="#f0b81f"/>')],
+  carrot: ['Morot', fsvg('0 0 80 40', '<path d="M10 14 Q8 24 14 28 L58 22 Q70 20 70 18 Q70 14 58 12 L18 8Q10 8 10 14Z" fill="#ff8a1e"/><path d="M60 14 L74 6 M60 18 L76 18 M60 22 L74 30" stroke="#4caf50" stroke-width="4" stroke-linecap="round"/>')]
+};
+const HOUSE_FOOD = { nova: ['strawberry', 'banana', 'cookie'], mormor: ['pancake', 'apple', 'cookie'], farmor: ['hotdog', 'carrot', 'cheese'], tyringe: ['sandwich', 'apple', 'banana'], tyringe2: ['cheese', 'strawberry', 'pancake'], gbg: ['banana', 'sandwich', 'carrot'] };
+export const foodFor = id => (HOUSE_FOOD[id] || ['hotdog', 'apple', 'banana']).map(k => FOOD[k]);
+
+// ---------- Vägskylt med pil som man trycker på för att åka till en annan gata ----------
+export function dirSignSVG(name, dir) {
+  const w = Math.max(150, name.length * 16 + 70), arrow = dir > 0
+    ? `<path d="M${w - 34} 18 l18 11 -18 11z" fill="#fff"/>` : `<path d="M34 18 l-18 11 18 11z" fill="#fff"/>`;
+  const tx = w / 2 + (dir > 0 ? -10 : 10);
+  return `<svg viewBox="0 0 ${w} 170" xmlns="http://www.w3.org/2000/svg"><ellipse cx="${w / 2}" cy="166" rx="26" ry="4" fill="rgba(0,0,0,.14)"/>
+    <rect x="${w / 2 - 5}" y="50" width="10" height="116" rx="4" fill="#8a8f98"/>
+    <path d="M${dir > 0 ? 6 : 22} 8 H${dir > 0 ? w - 22 : w - 6} ${dir > 0 ? `L${w - 4} 29 L${w - 22} 50 H6` : `V50 H22 L4 29 L22 8`}Z" fill="#2f6fb8" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+    ${arrow}<text x="${tx}" y="38" text-anchor="middle" font-family="ui-rounded, system-ui, sans-serif" font-weight="800" font-size="24" fill="#fff">${name}</text></svg>`;
+}

@@ -1,4 +1,5 @@
 import { HOUSES } from './data.js';
+
 import * as art from './art.js';
 import * as art2 from './art2.js';
 import { unlock, sfx } from './audio.js';
@@ -95,15 +96,23 @@ function critterSound(c) {
 
 const FAMILY = Object.fromEntries(HOUSES.flatMap(h => [...h.family, ...(h.upstairs || [])]).map(p => [p.name, p]));
 
+function areaSign(name, dir) {
+  const d = item(art2.dirSignSVG(name, dir), '19vh', 'sign');
+  d.setAttribute('aria-label', name);
+}
+
+// En gata: Göteborgshusen till vänster om Novas hus, Tyringehusen till höger
 function buildWorld() {
+  street.innerHTML = '';
   const ground = document.createElement('div');
   ground.className = 'ground';
   ground.innerHTML = '<div class="road"></div>';
   street.append(ground);
   item(art.treeSVG(2), '38vh', 'tree');
   item(art.flowersSVG(), '8vh', 'flowers');
-  HOUSES.forEach((h, i) => {
-    if (h.place && h.place !== HOUSES[i - 1]?.place) item(art2.placeSignSVG(h.place), '17vh', 'sign');
+  const houses = ['gbg', 'home', 'tyringe'].flatMap(g => HOUSES.filter(h => h.street === g));
+  houses.forEach((h, i) => {
+    if (h.id === 'nova') areaSign('Göteborg', -1);
     if (h.id === 'mormor') item(art.treeSVG(5), '36vh', 'tree');
     const lot = document.createElement('div');
     lot.className = 'lot';
@@ -114,10 +123,19 @@ function buildWorld() {
     if (h.scale) btn.style.height = `calc(var(--hh) * ${h.scale})`;
     btn.setAttribute('aria-label', h.family.map(p => p.name).join(' & ') || 'Hus');
     btn.innerHTML = h.image ? `<img src="${h.image}" alt="" draggable="false">` : NEW_STYLES.has(h.style) ? art2.houseSVG(h) : art.houseSVG(h);
-    btn.addEventListener('tap', () => knock(h, lot, btn));
+    btn.addEventListener('tap', e => {
+      // Bara dörren öppnar huset (lite generös träffyta runt dörren)
+      const dl = lot.querySelector('.door-leaf');
+      if (dl) {
+        const r = dl.getBoundingClientRect(), m = vhPx(2.5), { x, y } = e.detail || {};
+        if (!(x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m)) return;
+      }
+      knock(h, lot, btn);
+    });
     lot.append(btn);
     if (h.poop) [18, 52, 86].forEach(x => makePoop(lot, x));
     street.append(lot);
+    if (h.id === 'nova') areaSign('Tyringe', 1);
     if (h.pool) item(art2.poolSVG(), '13vh', 'pool').classList.add('pool');
     if (h.pet) {
       const pet = critter('pet', art.personSVG(h.pet), '15vh', h.pet.name);
@@ -134,11 +152,10 @@ function buildWorld() {
     }
     const [svg, hh, kind] = decor[i % decor.length];
     item(svg(), hh, kind);
-    if (h.id === 'mormor' || h.id === 'farmor' || h.id === 'gbg') item(art2.tomatoSVG(), '16vh', 'tomato');
-    if (i % 2 === 0) item(art.bushSVG(), '9vh', 'bush');
+    if (h.id === 'gbg' || h.id === 'mormor' || h.id === 'farmor') item(art2.tomatoSVG(), '16vh', 'tomato');
     item(art.treeSVG(i % 2 ? 4 : 1), '32vh', 'tree');
-    if (i < 2) {
-      const cow = critter('cow' + (i === 1 ? ' flip' : ''), art.cowSVG(), '15vh', 'Ko');
+    if (h.id === 'nova') {
+      const cow = critter('cow', art.cowSVG(), '15vh', 'Ko');
       cow.addEventListener('tap', () => critterSound(cow));
     }
     if (h.id === 'mormor') {
@@ -149,6 +166,11 @@ function buildWorld() {
   item(art.treeSVG(0), '36vh', 'tree');
   item(art.flowersSVG(), '8vh', 'flowers');
   item(art.treeSVG(2), '30vh', 'tree');
+}
+
+function centerNova() {
+  const l = street.querySelector('.lot[data-id=nova]');
+  if (l) { scroller.scrollLeft = Math.max(0, l.offsetLeft + l.offsetWidth / 2 - innerWidth / 2); sizeLayers(); }
 }
 
 // ---------- Hundbajs (tryck så försvinner det) ----------
@@ -241,6 +263,12 @@ street.addEventListener('pointerdown', e => {
   if (!a || a._drag) return;
   e.stopPropagation(); // inte scrolla gatan med musen samtidigt
   a._drag = true;
+  if (a === runner) { // Pippi: fånga var hon är just nu och pausa springandet
+    const cur = a.getBoundingClientRect(), sr0 = street.getBoundingClientRect();
+    runAnim && runAnim.cancel(); clearTimeout(runTimer);
+    a.classList.remove('running');
+    a._p = { x: cur.left - sr0.left, y: a._p.y }; setT(a, a._p); runX = a._p.x;
+  }
   const sx = e.clientX, sy = e.clientY, o = { ...a._p };
   let moved = false;
   follow(e, ev => {
@@ -258,9 +286,10 @@ street.addEventListener('pointerdown', e => {
     a._p = p; setT(a, p);
   }, () => {
     a._drag = false;
+    if (a === runner) { runX = a._p.x; clearTimeout(runTimer); runTimer = setTimeout(runLoop, rnd(6000, 10000)); }
     if (!moved) return;
     a.classList.remove('lifted');
-    if (tryBathe(a)) return;
+    if (tryBathe(a)) { if (a === runner) runX = a._p.x; return; }
     const y = a._p.y;
     a._p = { x: a._p.x, y: 0 }; setT(a, a._p);
     if (y < -5) a.animate([{ translate: `${a._p.x}px ${y}px` }, { translate: `${a._p.x}px 0px`, offset: .7 }, { translate: `${a._p.x}px ${-vhPx(1.5)}px`, offset: .85 }, { translate: `${a._p.x}px 0px` }],
@@ -296,12 +325,12 @@ function driveCar(car) {
   car.dataset.away = 1;
   sfx.honk();
   restart(car, 'honk');
-  const r = car.getBoundingClientRect(), out = innerWidth - r.left + vhPx(12);
+  const r = car.getBoundingClientRect(), out = -(r.right + vhPx(12));
   setTimeout(() => { sfx.vroom(); car.classList.add('driving'); }, 350);
   const go = car.animate([{ translate: '0px 0px' }, { translate: `${out}px 0px` }], { duration: 1800, delay: 350, easing: 'cubic-bezier(.55,0,.9,.7)', fill: 'forwards' });
   go.onfinish = () => setTimeout(() => {
     const r2 = car.getBoundingClientRect(), base = r2.left - out;
-    const from = -(base + r2.width + vhPx(12));
+    const from = innerWidth - base + vhPx(12);
     go.cancel();
     sfx.vroom();
     car.animate([{ translate: `${from}px 0px` }, { translate: '0px 0px' }], { duration: 2400, easing: 'cubic-bezier(.15,.6,.35,1)' }).onfinish = () => {
@@ -341,7 +370,7 @@ function planeBy() {
   pl.className = 'plane';
   pl.setAttribute('aria-label', 'Flygplan');
   pl.innerHTML = `<div class="pl-in">${art2.planeSVG()}</div>`;
-  pl.style.top = rnd(3, 11) + 'vh';
+  pl.style.top = rnd(16, 26) + 'vh';
   world.append(pl);
   const w = pl.offsetWidth;
   sfx.plane();
@@ -365,27 +394,28 @@ setTimeout(planeBy, 17000);
 let runner, runX = 0, runAnim = null, runTimer = 0;
 function makeRunner() {
   runner = document.createElement('button');
-  runner.className = 'runner';
+  runner.className = 'runner critter';
+  runner._p = { x: 0, y: 0 };
   runner.setAttribute('aria-label', 'Flickan med flätorna');
   runner.innerHTML = `<div class="rn-in">${art2.runnerSVG()}</div>`;
   street.append(runner);
   runX = vhPx(110);
+  runner._p = { x: runX, y: 0 };
   runner.style.translate = `${runX}px 0px`;
   runner.addEventListener('tap', () => { sfx.giggle(); runnerJump(); });
-  runTimer = setTimeout(runLoop, 2500);
+  runTimer = setTimeout(runLoop, 6000);
 }
 function runLoop() {
   clearTimeout(runTimer);
-  if (state !== 'world') { runTimer = setTimeout(runLoop, 2000); return; }
+  if (state !== 'world' || runner._drag || runner.classList.contains('swim')) { runTimer = setTimeout(runLoop, 3000); return; }
   const w = runner.offsetWidth, max = street.scrollWidth - w;
-  let to = clamp(scroller.scrollLeft + innerWidth * rnd(.08, .85), 0, max);
-  if (Math.abs(to - runX) < vhPx(15)) to = clamp(runX + (Math.random() < .5 ? -1 : 1) * vhPx(30), 0, max);
+  let to = clamp(runX + (Math.random() < .5 ? -1 : 1) * vhPx(rnd(15, 40)), 0, max);
   runner.classList.toggle('left', to < runX);
   runner.classList.add('running');
   const from = runX;
   runAnim = runner.animate([{ translate: `${from}px 0px` }, { translate: `${to}px 0px` }], { duration: Math.abs(to - from) / vhPx(38) * 1000 + 300, easing: 'ease-in-out' });
   runX = to; runner.style.translate = `${to}px 0px`;
-  runAnim.onfinish = () => { runner.classList.remove('running'); runTimer = setTimeout(runLoop, rnd(1200, 4000)); };
+  runAnim.onfinish = () => { runner.classList.remove('running'); runTimer = setTimeout(runLoop, rnd(9000, 18000)); };
 }
 function runnerJump() {
   restart(runner.firstChild, 'flipjump');
@@ -559,7 +589,10 @@ function openRoom(h, up) {
   current = h; upstairs = up;
   roomEl.innerHTML = '';
   const theme = up ? 'attic' : (h.room.theme || h.id);
-  const room = el('room t-' + theme);
+  const wide = h.id === 'nova' && !up;
+  roomEl.classList.toggle('wide', wide);
+  roomEl.scrollLeft = 0;
+  const room = el('room t-' + theme + (wide ? ' wide' : ''));
   room.style.setProperty('--wall', up ? '#efe2c9' : h.room.wall);
   room.style.setProperty('--floor', up ? '#c9a27a' : h.room.floor);
   room.innerHTML = `<div class="floor"></div><div class="rug"></div>${up ? art2.atticHTML() : art.roomHTML(theme)}`;
@@ -585,10 +618,11 @@ function openRoom(h, up) {
   // Hylla med korv med bröd (och Novas napp)
   const shelf = el('shelf', art2.shelfSVG());
   [10, 30, 50].forEach((x, i) => {
-    const f = el('food', art2.HOTDOG, 'button');
+    const [fname, fsvg] = art2.foodFor(h.id)[i];
+    const f = el('food', fsvg, 'button');
     f.style.left = x + '%'; f.style.bottom = 30 + i % 2 * 6 + '%';
-    f.setAttribute('aria-label', 'Korv med bröd');
-    f.addEventListener('pointerdown', e => carry(e, art2.HOTDOG, 'carry-food', p => eat(p)));
+    f.setAttribute('aria-label', fname);
+    f.addEventListener('pointerdown', e => carry(e, fsvg, 'carry-food', p => eat(p)));
     shelf.append(f);
   });
   if (h.id === 'nova' && !up) {
@@ -604,6 +638,7 @@ function openRoom(h, up) {
     shelf.append(napp);
   }
   room.append(shelf);
+  if (wide) addLivingCorner(room);
 
   // Familjen
   const fam = el('fam has-toy');
@@ -668,9 +703,37 @@ function openRoom(h, up) {
   }, 1700));
 }
 
+// TV-hörnan på Novas andra skärm: TV med kanaler, soffa och en studsboll
+const CHANNELS = [['#bfe9ff', '🌈', '☀️'], ['#0b4a86', '🐠', '🐟'], ['#1b1440', '🚀', '⭐'], ['#c9f0c0', '🐑', '🌼'], ['#ffe0f0', '🦄', '💖']];
+function addLivingCorner(room) {
+  room.insertAdjacentHTML('beforeend', `<div class="sofa"><svg viewBox="0 0 240 110"><rect x="10" y="30" width="220" height="64" rx="22" fill="#8fb4d9"/><rect x="0" y="48" width="46" height="56" rx="18" fill="#7aa3cc"/><rect x="194" y="48" width="46" height="56" rx="18" fill="#7aa3cc"/><rect x="40" y="50" width="160" height="44" rx="14" fill="#a9c8e6"/><rect x="26" y="102" width="14" height="8" rx="3" fill="#5a4a3a"/><rect x="200" y="102" width="14" height="8" rx="3" fill="#5a4a3a"/><circle cx="64" cy="48" r="16" fill="#ffd93d"/><circle cx="176" cy="48" r="16" fill="#ff8fab"/></svg></div>`);
+  const tv = el('tvset', '<div class="tv-body"><div class="tv-screen"></div><i class="tv-led"></i></div><div class="tv-stand"></div><div class="tv-table"></div>', 'button');
+  tv.setAttribute('aria-label', 'TV');
+  const screen = tv.querySelector('.tv-screen');
+  let ch = -1;
+  tv.addEventListener('tap', e => {
+    ch = (ch + 1) % (CHANNELS.length + 1);
+    if (ch === CHANNELS.length) { ch = -1; tv.classList.remove('on'); screen.style.background = ''; screen.innerHTML = ''; sfx.click(); return; }
+    const [bg, a, b] = CHANNELS[ch];
+    tv.classList.add('on'); screen.style.background = bg;
+    screen.innerHTML = `<span class="e1">${a}</span><span class="e2">${b}</span>`;
+    sfx.pling(ch * 2); setTimeout(() => sfx.pling(ch * 2 + 3), 140);
+    hearts(e.detail.x, e.detail.y);
+  });
+  const ball = el('ballx', '🏀', 'button');
+  ball.setAttribute('aria-label', 'Boll');
+  ball.addEventListener('tap', () => { restart(ball, 'bounce'); sfx.boing(3); setTimeout(() => sfx.bonk(), 230); setTimeout(() => sfx.bonk(), 520); });
+  room.append(tv, ball);
+  const nudge = el('nudge-r', '›');
+  roomEl.append(nudge);
+  const onScr = () => { if (roomEl.scrollLeft > 30) { nudge.remove(); roomEl.removeEventListener('scroll', onScr); } };
+  roomEl.addEventListener('scroll', onScr, { passive: true });
+}
+roomEl.addEventListener('wheel', e => { if (roomEl.classList.contains('wide') && Math.abs(e.deltaY) > Math.abs(e.deltaX)) roomEl.scrollLeft += e.deltaY; }, { passive: true });
+
 // Storlek så att alla får plats mellan säng och leksak
 function layoutFamily(room, fam, people) {
-  const W = room.clientWidth, H = room.clientHeight;
+  const W = room.classList.contains('wide') ? roomEl.clientWidth : room.clientWidth, H = room.clientHeight;
   const bed = room.querySelector('.bed'), toy = room.querySelector('.toy'), st = room.querySelector('.stairs');
   const padL = Math.max(bed ? bed.offsetLeft + bed.offsetWidth * .3 : 0, st ? st.offsetLeft + st.offsetWidth * .8 : 0, W * .03);
   const padR = toy ? W - toy.offsetLeft + W * .02 : W * .03;
@@ -950,6 +1013,8 @@ addEventListener('resize', () => {
 
 buildWorld();
 makeRunner();
+centerNova();
+addEventListener('load', centerNova, { once: true });
 buildBackdrop();
 requestAnimationFrame(sizeLayers);
 addEventListener('load', sizeLayers);

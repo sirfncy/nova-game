@@ -19,14 +19,14 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
 .screen { position: fixed; inset: 0; }
 #scroller { position: absolute; inset: 0; overflow-x: scroll; overflow-y: hidden; -webkit-overflow-scrolling: touch; touch-action: pan-x; scrollbar-width: none; }
 #scroller::-webkit-scrollbar { display: none; }
-#street { position: relative; display: flex; align-items: flex-end; gap: 5vh; height: 100%; width: max-content; padding: 0 12vh 17vh; }
+#street { position: relative; display: flex; align-items: flex-end; gap: 2vh; height: 100%; width: max-content; padding: 0 12vh 17vh; }
 .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 28vh; background: #5fc16f; border-top: 1vh solid #7ccf8a; }
 .road { position: absolute; left: 0; right: 0; bottom: 3vh; height: 11vh; background: #8f9bb3; border-top: 1vh solid #c9d1e0; }
 .road::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1vh; background: repeating-linear-gradient(90deg, #fff 0 6vh, transparent 6vh 12vh); }
 .item { position: relative; z-index: 1; flex: none; }
 .item svg { display: block; height: 100%; width: auto; }
 
-.lot { position: relative; z-index: 1; flex: none; margin: 0 2vh; }
+.lot { position: relative; z-index: 1; flex: none; margin: 0 .5vh; }
 .house { display: block; height: var(--hh); touch-action: manipulation; transform-origin: 50% 100%; animation: wiggle 6s ease-in-out infinite; animation-delay: var(--d, 0s); }
 .house svg { display: block; height: 100%; width: auto; }
 .house img { display: block; height: 100%; width: auto; }
@@ -125,7 +125,7 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
 #scroller.grabbing { cursor: grabbing; scroll-snap-type: none; }
 
 .car { position: relative; z-index: 2; flex: none; margin-left: -13vh; transform: translateY(7vh); touch-action: manipulation; }
-.car svg { display: block; height: 100%; width: auto; }
+.car svg { display: block; height: 100%; width: auto; transform: scaleX(-1); }
 .car.honk { animation: honk .45s ease-out; }
 @keyframes honk { 20% { transform: translateY(7vh) scale(1.08) rotate(-2deg); } 50% { transform: translateY(7vh) scale(1.04) rotate(1.5deg); } }
 .lvl { position: fixed; top: max(2vh, env(safe-area-inset-top)); right: max(2vh, env(safe-area-inset-right)); z-index: 30; display: flex; gap: 1vh; padding: 1.4vh 2vh; background: #fff; border-radius: 4vh; box-shadow: 0 .8vh 0 rgba(0,0,0,.15); font-size: 4vh; line-height: 1; pointer-events: none; }
@@ -231,6 +231,7 @@ html, body { background: #5fc16f; }
 
 .car { transition: none; }
 .car.driving .wh, .driveby .wh { animation: spin .35s linear infinite; }
+.car.driving .wh { animation-direction: reverse; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .car.driving { pointer-events: none; }
 
@@ -255,7 +256,7 @@ html, body { background: #5fc16f; }
 .plane .pl-in.loop { animation: loop 1.1s ease-in-out; transform-origin: 70% 50%; }
 @keyframes loop { 50% { transform: translateY(-6vh) rotate(-180deg); } 100% { transform: rotate(-360deg); } }
 
-.runner { position: absolute; left: 0; bottom: 11.5vh; height: 15vh; z-index: 5; touch-action: manipulation; }
+.runner { position: absolute; left: 0; bottom: 11.5vh; height: 15vh; z-index: 5; touch-action: none; }
 .runner .rn-in { height: 100%; transform-origin: 50% 70%; }
 .runner svg { height: 100%; width: auto; display: block; overflow: visible; }
 .runner.left svg { transform: scaleX(-1); }
@@ -329,3 +330,37 @@ html, body { background: #5fc16f; }
 .hammer-arm { rotate: 10deg; }
 .toolbox.shake2 { animation: shake .4s ease-in-out; }
 .t-attic .shelf { top: auto; bottom: 6%; right: 21%; width: min(26vh, 20vw); }
+
+.travel { position: relative; z-index: 2; flex: none; height: 19vh; touch-action: manipulation; transform-origin: 50% 100%; }
+.travel svg { display: block; height: 100%; width: auto; }
+.travel:active { transform: scale(.94); }
+
+/* Novas hus: dubbelt så brett rum (scrolla i sidled). Allt gammalt ligger kvar på första skärmen, TV-hörnan på andra. */
+#room.wide { overflow-x: auto; overflow-y: hidden; touch-action: pan-x; scrollbar-width: none; }
+#room.wide::-webkit-scrollbar { display: none; }
+.room.wide { right: auto; width: 200vw; }
+.room.wide .fam { right: auto; width: 100vw; }
+.room.wide .shelf { right: 102.5vw; }
+.room.wide .toy { right: 105vw; }
+.room.wide .bunting { width: 100vw; }
+.room.wide .frame { right: 4%; }
+.nudge-r { position: fixed; right: 2vh; top: 50%; z-index: 20; font-size: 8vh; color: #fff; text-shadow: 0 .6vh 0 rgba(0,0,0,.2); pointer-events: none; animation: nudge-r 1.4s ease-in-out infinite; }
+@keyframes nudge-r { 50% { transform: translateX(1.6vh); } }
+.tvset { position: absolute; left: 118vw; bottom: 19%; width: min(52vh, 40vw); z-index: 2; touch-action: manipulation; }
+.tvset .tv-body { position: relative; aspect-ratio: 16 / 10; background: #2a2730; border-radius: 2vh; padding: 1.6vh; box-shadow: 0 1vh 0 rgba(0,0,0,.18); }
+.tvset .tv-screen { position: relative; width: 100%; height: 100%; border-radius: 1.2vh; background: #15141a; overflow: hidden; display: grid; place-items: center; font-size: min(11vh, 9vw); transition: background .25s; }
+.tvset .tv-screen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.22) 0 18%, transparent 19%); pointer-events: none; }
+.tvset .tv-screen .e1 { animation: tvb 1.2s ease-in-out infinite alternate; }
+.tvset .tv-screen .e2 { position: absolute; right: 12%; top: 10%; font-size: .5em; animation: tvb 1.7s ease-in-out infinite alternate-reverse; }
+@keyframes tvb { from { transform: translateY(1vh) rotate(-8deg); } to { transform: translateY(-1.6vh) rotate(8deg); } }
+.tvset.on .tv-body { box-shadow: 0 0 5vh rgba(255,255,255,.6), 0 1vh 0 rgba(0,0,0,.18); }
+.tvset .tv-led { position: absolute; right: 2.4vh; bottom: .5vh; width: 1vh; height: 1vh; border-radius: 50%; background: #e0453a; }
+.tvset.on .tv-led { background: #5be07a; }
+.tvset .tv-stand { height: 2vh; width: 40%; margin: 0 auto; background: #3a3640; border-radius: 0 0 1vh 1vh; }
+.tvset .tv-table { height: 11vh; margin-top: 0; background: #b9814f; border-radius: 1.4vh; box-shadow: inset 0 1vh 0 rgba(255,255,255,.2); }
+.tvset:active .tv-body { transform: scale(.985); }
+.sofa { position: absolute; left: 156vw; bottom: 17%; width: min(60vh, 38vw); z-index: 1; pointer-events: none; }
+.sofa svg { display: block; width: 100%; height: auto; }
+.ballx { position: absolute; left: 106vw; bottom: 17%; font-size: 9vh; line-height: 1; z-index: 6; touch-action: manipulation; transform-origin: 50% 100%; }
+.ballx.bounce { animation: ballb .9s cubic-bezier(.3,.7,.4,1); }
+@keyframes ballb { 0% { transform: translateY(0); } 25% { transform: translateY(-26vh); } 45% { transform: translateY(0); } 60% { transform: translateY(-11vh); } 75% { transform: translateY(0); } 87% { transform: translateY(-4vh); } 100% { transform: translateY(0); } }
