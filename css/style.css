@@ -38,7 +38,7 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
 @keyframes rap { 0%, 100% { transform: scaleX(1); } 30% { transform: scaleX(.9) translateX(.3px); } 60% { transform: scaleX(.97); } }
 .house.rap { animation: nudge .26s ease-out; }
 @keyframes nudge { 30% { transform: translateX(-.6vh); } 60% { transform: translateX(.3vh); } }
-.sign { position: absolute; left: 50%; bottom: 100%; margin-bottom: 1.2vh; transform: translateX(-50%); display: flex; gap: .6vh; padding: .8vh 1.4vh; background: #fff; border-radius: 3vh; box-shadow: 0 .6vh 0 rgba(0,0,0,.15); pointer-events: none; }
+.sign { position: absolute; left: var(--sx, 50%); bottom: 100%; margin-bottom: 1.2vh; transform: translateX(-50%); display: flex; gap: .6vh; padding: .8vh 1.4vh; background: #fff; border-radius: 3vh; box-shadow: 0 .6vh 0 rgba(0,0,0,.15); pointer-events: none; }
 .sign .head { height: 7.5vh; width: 7.5vh; }
 .sign .head svg, .sign .head img { height: 100%; width: 100%; object-fit: contain; }
 .stars { position: absolute; top: -2vh; left: 50%; transform: translateX(-50%); font-size: 5vh; pointer-events: none; filter: drop-shadow(0 .4vh 0 rgba(0,0,0,.15)); animation: bob 3s ease-in-out infinite; }
@@ -81,8 +81,11 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
 .fig { height: calc(var(--fh) * var(--s)); aspect-ratio: 100 / 168; flex: none; touch-action: manipulation; transform-origin: 50% 100%; animation: idle 3s ease-in-out infinite; animation-delay: var(--d); }
 .fig svg, .fig img { width: 100%; height: 100%; object-fit: contain; display: block; overflow: visible; }
 .fig .arm-r { transform-origin: 74px 82px; }
-.fig.wave .arm-r { animation: wave 2.1s ease-in-out 1; }
-@keyframes wave { 0%, 100% { transform: rotate(0); } 14% { transform: rotate(-142deg); } 26% { transform: rotate(-118deg); } 38% { transform: rotate(-158deg); } 50% { transform: rotate(-118deg); } 62% { transform: rotate(-158deg); } 74% { transform: rotate(-118deg); } 86% { transform: rotate(-146deg); } }
+.arm-wave { display: none; }
+.fig.wave .arm-r { display: none; }
+.fig.wave .arm-wave { display: inline; }
+.fig.wave .fore { transform-origin: 88px 77px; animation: wavefore .32s ease-in-out 7 alternate; }
+@keyframes wavefore { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
 @keyframes idle { 50% { transform: scaleY(1.025) scaleX(.985); } }
 .fig.jump { animation: jump .6s ease-out; }
 @keyframes jump { 30% { transform: translateY(-9vh) scaleY(1.08); } 60% { transform: translateY(0) scaleY(.92); } 80% { transform: translateY(-2vh); } }
@@ -95,7 +98,7 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
 .gameroot { position: absolute; inset: 0; overflow: hidden; background: var(--bg, #fff4d6); touch-action: none; }
 .piece { position: absolute; border-radius: 12px; box-shadow: 0 6px 14px rgba(0,0,0,.28), inset 0 0 0 3px rgba(255,255,255,.9); background-repeat: no-repeat; }
 .piece.drag { box-shadow: 0 14px 26px rgba(0,0,0,.3), inset 0 0 0 3px #fff; transform: scale(1.06); }
-.piece.snap, .shape.snap { transition: left .2s ease-out, top .2s ease-out, transform .2s; }
+.piece.snap, .jp.snap, .shape.snap { transition: left .2s ease-out, top .2s ease-out, transform .2s; }
 .piece.placed { box-shadow: none; border-radius: 0; pointer-events: none; }
 .slot { position: absolute; border: 3px dashed rgba(0,0,0,.25); border-radius: 12px; background-repeat: no-repeat; opacity: .28; filter: grayscale(1); }
 .board { position: absolute; border-radius: 18px; background: rgba(255,255,255,.7); box-shadow: 0 0 0 10px #fff, 0 10px 30px rgba(0,0,0,.18); }
@@ -150,3 +153,39 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
 .apple { position: absolute; z-index: 3; width: 5.4vh; height: 5.4vh; touch-action: none; cursor: grab; }
 .apple svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 .5vh 0 rgba(0,0,0,.18)); }
 .apple.drag { z-index: 20; transform: scale(1.2); cursor: grabbing; }
+
+.cow { position: relative; z-index: 2; flex: none; touch-action: manipulation; transform-origin: 50% 100%; }
+.cow svg { display: block; height: 100%; width: auto; }
+.cow.flip svg { transform: scaleX(-1); }
+.cow.munch { animation: munch .9s ease-in-out; }
+@keyframes munch { 15%, 45%, 75% { transform: translateY(-1vh) rotate(-2deg); } 30%, 60%, 90% { transform: translateY(0) rotate(1.5deg); } }
+.pet { position: relative; z-index: 2; flex: none; margin-left: -16vh; transform: translateY(1vh); touch-action: manipulation; }
+.pet svg { display: block; height: 100%; width: auto; }
+.pet .tail { transform-origin: 84px 132px; animation: wag .45s ease-in-out infinite alternate; }
+.pet.bark { animation: honk .35s ease-out; }
+.fig.bark { animation: jump .45s ease-out; }
+/* Jigsaw */
+.jp { position: absolute; filter: drop-shadow(0 6px 7px rgba(0,0,0,.3)); }
+.jp.drag { transform: scale(1.06); filter: drop-shadow(0 14px 14px rgba(0,0,0,.3)); }
+.jp.placed { filter: none; pointer-events: none; }
+.jp .pimg { position: absolute; inset: 0; background-repeat: no-repeat; }
+.jp svg, .js svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.js { position: absolute; pointer-events: none; }
+.js .pimg { position: absolute; inset: 0; background-repeat: no-repeat; opacity: .22; filter: grayscale(1); }
+/* Rum */
+.room .bookshelf { position: absolute; left: 5%; top: 9%; width: min(24vh, 24vw); }
+.room .window.w-mormor { left: 34%; top: 14%; width: min(21vh, 22vw); }
+.room .clock { right: 8%; top: 10%; width: min(16vh, 18vw); }
+.room .plant { position: absolute; left: 31%; bottom: 20%; width: min(11vh, 12vw); }
+.room.t-mormor .floor { background: repeating-linear-gradient(90deg, var(--floor) 0 7vw, rgba(0,0,0,.09) 7vw 7.3vw); }
+.room.t-mormor::before { content: ""; position: absolute; left: 0; right: 0; bottom: 30%; height: 16%; background: rgba(169,117,74,.22); border-top: .8vh solid rgba(255,255,255,.7); pointer-events: none; }
+.room.t-mormor .rug { background: radial-gradient(#fff6 0 30%, #c9473d44 31% 55%, #e8b84a44 56%); }
+.room.t-farmor { background: repeating-linear-gradient(90deg, rgba(255,255,255,.4) 0 3vw, transparent 3vw 6vw), var(--wall); }
+.room.t-farmor .floor { background: repeating-conic-gradient(var(--floor) 0 25%, rgba(255,255,255,.28) 0 50%) 0 0 / 9vh 9vh; }
+.room.t-farmor .rug { background: radial-gradient(#fff6 0 30%, #6fa4d655 31% 55%, #fff6 56%); }
+.room .window.w-farmor { right: 6%; left: auto; top: 12%; width: min(26vh, 28vw); }
+.room .lamp-f { position: absolute; left: 4%; bottom: 20%; height: min(36vh, 40%); }
+.room .frame.f1 { left: 14%; right: auto; top: 12%; width: min(18vh, 20vw); }
+.room .frame.f2 { left: 31%; right: auto; top: 17%; width: min(12vh, 14vw); }
+.room .vase { position: absolute; left: 60%; bottom: 20%; width: min(10vh, 11vw); }
+.room .star-l { position: absolute; left: 44%; top: 15%; width: min(9vh, 10vw); animation: bob 4s ease-in-out infinite; }

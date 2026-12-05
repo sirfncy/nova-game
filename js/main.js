@@ -34,6 +34,17 @@ function item(html, h) {
   return d;
 }
 
+function makeCow(flip) {
+  const cow = document.createElement('button');
+  cow.className = 'cow' + (flip ? ' flip' : '');
+  cow.style.height = '15vh';
+  cow.setAttribute('aria-label', 'Ko');
+  cow.innerHTML = art.cowSVG();
+  cow.addEventListener('click', () => { sfx.moo(); wiggle(cow); });
+  return cow;
+}
+function wiggle(el) { el.classList.remove('munch'); void el.offsetWidth; el.classList.add('munch'); }
+
 function buildWorld() {
   const ground = document.createElement('div');
   ground.className = 'ground';
@@ -55,9 +66,22 @@ function buildWorld() {
     lot.append(btn);
     const sign = document.createElement('div');
     sign.className = 'sign';
+    if (h.signX) sign.style.setProperty('--sx', h.signX * 100 + '%');
     sign.innerHTML = h.family.map(p => `<div class="head">${art.personSVG(p, { head: true })}</div>`).join('');
     lot.append(sign);
     street.append(lot);
+    if (h.pet) {
+      const pet = document.createElement('button');
+      pet.className = 'pet';
+      pet.style.height = '15vh';
+      pet.setAttribute('aria-label', h.pet.name);
+      pet.innerHTML = art.personSVG(h.pet);
+      pet.addEventListener('click', () => {
+        sfx.bark();
+        pet.classList.remove('bark'); void pet.offsetWidth; pet.classList.add('bark');
+      });
+      street.append(pet);
+    }
     if (h.car) {
       const car = document.createElement('button');
       car.className = 'car';
@@ -73,6 +97,7 @@ function buildWorld() {
     street.append(item(decor[i % decor.length](), decorH[i % decor.length]));
     if (i % 2 === 0) street.append(item(art.bushSVG(), '9vh'));
     street.append(item(art.treeSVG(i % 2 ? 4 : 1), '32vh'));
+    if (i < 2) street.append(makeCow(i === 1));
   });
   street.append(item(art.treeSVG(0), '36vh'));
   street.append(item(art.flowersSVG(), '8vh'));
@@ -115,6 +140,15 @@ function makeApple(x, y) {
     const up = () => {
       el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
       el.classList.remove('drag');
+      const ar = el.getBoundingClientRect(), ax = ar.left + ar.width / 2, ay = ar.top + ar.height / 2;
+      const cow = [...street.querySelectorAll('.cow')].find(c => { const r = c.getBoundingClientRect(); return ax > r.left && ax < r.right && ay > r.top && ay < r.bottom + vhPx(4); });
+      if (cow) {
+        const r = cow.getBoundingClientRect();
+        el.remove();
+        sfx.munch(); setTimeout(sfx.moo, 450);
+        wiggle(cow); hearts(r.left + r.width / 2, r.top + r.height * 0.2);
+        return;
+      }
       dropApple(el);
     };
     el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
@@ -245,10 +279,8 @@ function openRoom(h) {
   room.style.setProperty('--wall', h.room.wall);
   room.style.setProperty('--floor', h.room.floor);
   if (h.family.length > 3) room.classList.add('many');
-  room.innerHTML = `<div class="floor"></div><div class="rug"></div>
-    <svg class="bunting" viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 4 Q200 44 400 4" stroke="#fff" stroke-width="2" fill="none"/>${Array.from({ length: 12 }, (_, i) => { const x = 16 + i * 32, y = 4 + 32 * Math.sin(Math.PI * x / 400) * 0.92 + 0; return `<path d="M${x - 9} ${y} L${x + 9} ${y} L${x} ${y + 22}Z" fill="${['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#c77dff'][i % 5]}"/>`; }).join('')}</svg>
-    <svg class="window" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="10" fill="#fff"/><rect x="11" y="11" width="78" height="78" rx="6" fill="#bfe6ff"/><circle cx="68" cy="34" r="12" fill="#ffe066"/><path d="M11 89 Q35 62 55 80 T89 74 V89Z" fill="#7ccf8a"/><path d="M50 11V89M11 50H89" stroke="#fff" stroke-width="5"/></svg>
-    <svg class="frame" viewBox="0 0 100 80"><rect x="3" y="3" width="94" height="74" rx="6" fill="#fff"/><rect x="10" y="10" width="80" height="60" rx="3" fill="#ffe0f0"/><path d="M10 70 L38 38 L58 58 L72 44 L90 70Z" fill="#8fd7a0"/><circle cx="70" cy="26" r="7" fill="#ffd93d"/></svg>`;
+  room.classList.add('t-' + (h.room.theme || h.id));
+  room.innerHTML = `<div class="floor"></div><div class="rug"></div>${art.roomHTML(h.room.theme || h.id)}`;
   const fam = document.createElement('div');
   fam.className = 'fam has-toy';
   h.family.forEach((p, i) => {
@@ -258,8 +290,10 @@ function openRoom(h) {
     f.style.setProperty('--d', i * 0.4 + 's');
     f.innerHTML = art.personSVG(p);
     f.addEventListener('click', e => {
-      f.classList.remove('jump'); void f.offsetWidth; f.classList.add('jump');
-      sfx.boing(i * 2);
+      if (p.kind !== 'dog') { f.classList.remove('jump'); void f.offsetWidth; f.classList.add('jump'); }
+      if (p.kind === 'dog') { sfx.bark(); f.classList.remove('bark'); void f.offsetWidth; f.classList.add('bark'); }
+      else if (p.kind === 'cat') sfx.meow();
+      else sfx.boing(i * 2);
       const r = f.getBoundingClientRect();
       hearts(r.left + r.width / 2, r.top + r.height * 0.2);
     });

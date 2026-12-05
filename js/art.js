@@ -190,6 +190,8 @@ function softPersonSVG(p, head, attrs) {
     <circle cx="21.5" cy="117" r="${p.gloves ? 6.4 : 5.6}" fill="${HAND}"/>
     <g class="arm-r"><path d="M71 82 Q81 98 79 115" stroke="${armC}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>${sleeveStripe('M71 82 Q81 98 79 115')}
       ${p.tattoo === 'right' || p.tattoo === true ? (p.tattooDesign === 'compass' ? tatCompassR : tatR) : ''}${watchR}<circle cx="78.6" cy="117" r="${p.gloves ? 6.4 : 5.6}" fill="${HAND}"/></g>
+    <g class="arm-wave"><path d="M71 83 Q83 86 88 77" stroke="${armC}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>
+      <g class="fore"><path d="M88 77 L90 53" stroke="${armC}" stroke-width="${aw}" fill="none" stroke-linecap="round"/><circle cx="90" cy="48.5" r="${p.gloves ? 6.4 : 5.8}" fill="${HAND}"/></g></g>
     ${hood}${topSVG}
     <path d="M44 63 H56 V74 Q50 78 44 74Z" fill="${SKS}"/>${neckline}${jacket}${collar}${necklace}${scarf}
   </g>`;
@@ -514,4 +516,50 @@ export function carSVG(kind, color) {
     <path d="M26 50 Q110 44 196 50" stroke="rgba(255,255,255,.3)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
     <path d="M204 46 Q213 47 214 53 L200 52Z" fill="#fff6c0"/><rect x="5" y="49" width="8" height="9" rx="4" fill="#ff8a8a"/>
     <path d="M30 70 Q30 42 54 42 Q78 42 78 70Z M142 70 Q142 42 166 42 Q190 42 190 70Z" fill="#2b2d33" opacity=".92"/>${wheel(54, 67, 19)}${wheel(166, 67, 19)}</svg>`;
+}
+
+// ---------- Ko (sedd från sidan, vänd åt höger) ----------
+export function cowSVG() {
+  return `<svg viewBox="0 0 170 116" xmlns="http://www.w3.org/2000/svg"><ellipse cx="82" cy="112" rx="62" ry="4" fill="rgba(0,0,0,.14)"/>
+    <path d="M34 62 Q18 60 16 80" stroke="#2b2b30" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="16" cy="82" r="6" fill="#2b2b30"/>
+    <g fill="#fff" stroke="#e1e3e8" stroke-width="2"><rect x="38" y="72" width="16" height="36" rx="7"/><rect x="58" y="74" width="16" height="34" rx="7"/><rect x="100" y="74" width="16" height="34" rx="7"/><rect x="118" y="72" width="16" height="36" rx="7"/></g>
+    <g fill="#3a3a40"><rect x="38" y="101" width="16" height="8" rx="4"/><rect x="58" y="101" width="16" height="8" rx="4"/><rect x="100" y="101" width="16" height="8" rx="4"/><rect x="118" y="101" width="16" height="8" rx="4"/></g>
+    <rect x="22" y="34" width="120" height="52" rx="26" fill="#fff" stroke="#e1e3e8" stroke-width="2"/>
+    <path d="M48 36 Q70 30 78 46 Q70 62 52 58 Q40 50 48 36Z M102 52 Q124 44 136 60 Q130 80 110 82 Q94 70 102 52Z" fill="#3a3a40"/>
+    <ellipse cx="96" cy="86" rx="9" ry="6" fill="#ffb3c2"/>
+    <path d="M128 52 L152 32" stroke="#fff" stroke-width="26" stroke-linecap="round"/><path d="M128 52 L152 32" stroke="#e1e3e8" stroke-width="2" opacity="0"/>
+    <ellipse cx="150" cy="44" rx="19" ry="16" fill="#fff" stroke="#e1e3e8" stroke-width="2"/>
+    <path d="M140 33 Q146 20 156 26" fill="none" stroke="#3a3a40" stroke-width="0"/><path d="M136 30 Q140 18 146 22 Q144 28 142 32Z" fill="#e8d3a8"/>
+    <ellipse cx="136" cy="44" rx="7" ry="11" fill="#3a3a40" transform="rotate(20 136 44)"/>
+    <ellipse cx="158" cy="53" rx="12" ry="9.5" fill="#ffb3c2"/><circle cx="154" cy="53" r="1.8" fill="#c76a82"/><circle cx="162" cy="53" r="1.8" fill="#c76a82"/>
+    <circle cx="150" cy="38" r="2.8" fill="#1d1b1f"/><circle cx="151" cy="37" r="1" fill="#fff"/>
+    <ellipse cx="146" cy="28" rx="5" ry="3" fill="#ffb3c2" transform="rotate(-30 146 28)"/></svg>`;
+}
+
+// ---------- Rum: olika inredning per hus ----------
+const curtain = (c, w, h) => `<path d="M0 0 H${w} Q${w * 0.7} ${h * 0.5} ${w * 0.9} ${h} H0Z" fill="${c}"/>`;
+export function roomHTML(theme) {
+  const winSVG = (cls, curtains) => `<svg class="${cls}" viewBox="0 0 100 100" overflow="visible"><rect x="4" y="4" width="92" height="92" rx="10" fill="#fff"/><rect x="11" y="11" width="78" height="78" rx="6" fill="#bfe6ff"/><circle cx="68" cy="34" r="12" fill="#ffe066"/><path d="M11 89 Q35 62 55 80 T89 74 V89Z" fill="#7ccf8a"/><path d="M50 11V89M11 50H89" stroke="#fff" stroke-width="5"/>${curtains || ''}</svg>`;
+  if (theme === 'mormor') {
+    const books = [['#c0392b', 9], ['#2f6f8f', 7], ['#e8b84a', 8], ['#4a7c59', 7], ['#8e5a9b', 9], ['#d96c4a', 7]];
+    const shelfRow = y => { let x = 12; return books.map(([c, w], i) => { const h = 22 + (i * 5) % 9, r = `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" rx="1.5" fill="${c}"/>`; x += w + 1; return r; }).join(''); };
+    return `<svg class="bookshelf" viewBox="0 0 100 130"><rect x="4" y="4" width="92" height="122" rx="6" fill="#a9754a"/><rect x="10" y="10" width="80" height="110" rx="3" fill="#c99467"/>
+        <rect x="10" y="40" width="80" height="4" fill="#a9754a"/><rect x="10" y="78" width="80" height="4" fill="#a9754a"/>${shelfRow(40)}${shelfRow(78)}${shelfRow(118)}
+        <circle cx="78" cy="62" r="6" fill="#f2c94c"/><rect x="14" y="100" width="10" height="18" rx="3" fill="#e8dcc8"/><circle cx="19" cy="97" r="6" fill="#6fae7a"/></svg>
+      ${winSVG('window w-mormor', `<g transform="translate(-6 -2)">${curtain('#c9473d', 36, 96)}</g><g transform="translate(106 -2) scale(-1 1)">${curtain('#c9473d', 36, 96)}</g>`)}
+      <svg class="frame clock" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#fff" stroke="#a9754a" stroke-width="8"/><g stroke="#4a3b30" stroke-width="3" stroke-linecap="round"><path d="M50 14V22M50 78V86M14 50H22M78 50H86"/></g><path d="M50 50 L50 28 M50 50 L66 58" stroke="#2b2430" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#c9473d"/></svg>
+      <svg class="plant" viewBox="0 0 60 90"><path d="M30 60 Q8 40 14 12 Q28 30 30 60Z M30 60 Q52 38 46 8 Q32 28 30 60Z M30 60 Q30 30 30 4 Q40 30 30 60Z" fill="#5fae6c"/><path d="M12 62 H48 L43 88 H17Z" fill="#c9784f"/></svg>`;
+  }
+  if (theme === 'farmor') {
+    return `${winSVG('window w-farmor', `<g transform="translate(-4 -2)">${curtain('#6fa4d6', 30, 98)}</g><g transform="translate(104 -2) scale(-1 1)">${curtain('#6fa4d6', 30, 98)}</g>`)}
+      <svg class="lamp-f" viewBox="0 0 60 200"><path d="M10 14 H50 L44 52 H16Z" fill="#ffe08a" stroke="#d9a63d" stroke-width="3" stroke-linejoin="round"/><rect x="28" y="52" width="4" height="130" fill="#8f8a85"/><ellipse cx="30" cy="186" rx="20" ry="7" fill="#8f8a85"/></svg>
+      <svg class="frame f1" viewBox="0 0 100 80"><rect x="3" y="3" width="94" height="74" rx="6" fill="#fff"/><rect x="10" y="10" width="80" height="60" rx="3" fill="#cfe9ff"/><path d="M10 70 L30 40 L48 60 L66 36 L90 70Z" fill="#8fb4d9"/><circle cx="72" cy="24" r="7" fill="#fff"/></svg>
+      <svg class="frame f2" viewBox="0 0 70 90"><rect x="3" y="3" width="64" height="84" rx="6" fill="#fff"/><rect x="10" y="10" width="50" height="70" rx="3" fill="#ffe3e0"/><circle cx="35" cy="38" r="12" fill="#f3cdb3"/><path d="M14 80 Q35 50 56 80Z" fill="#6d7558"/></svg>
+      <svg class="vase" viewBox="0 0 60 90"><path d="M20 50 Q10 70 20 86 H40 Q50 70 40 50Z" fill="#7fb8e0"/><path d="M30 50 V20 M30 50 Q18 30 12 22 M30 50 Q42 30 50 24" stroke="#4f9a5f" stroke-width="3" fill="none"/><circle cx="30" cy="16" r="8" fill="#ff7aa2"/><circle cx="12" cy="20" r="7" fill="#ffd23f"/><circle cx="50" cy="22" r="7" fill="#fff"/></svg>`;
+  }
+  // nova (standard): vimplar, fönster, tavla
+  return `<svg class="bunting" viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 4 Q200 44 400 4" stroke="#fff" stroke-width="2" fill="none"/>${Array.from({ length: 12 }, (_, i) => { const x = 16 + i * 32, y = 4 + 32 * Math.sin(Math.PI * x / 400) * 0.92; return `<path d="M${x - 9} ${y} L${x + 9} ${y} L${x} ${y + 22}Z" fill="${['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#c77dff'][i % 5]}"/>`; }).join('')}</svg>
+    ${winSVG('window')}
+    <svg class="frame" viewBox="0 0 100 80"><rect x="3" y="3" width="94" height="74" rx="6" fill="#fff"/><rect x="10" y="10" width="80" height="60" rx="3" fill="#ffe0f0"/><path d="M10 70 L38 38 L58 58 L72 44 L90 70Z" fill="#8fd7a0"/><circle cx="70" cy="26" r="7" fill="#ffd93d"/></svg>
+    <svg class="star-l" viewBox="0 0 60 60"><path d="M30 4 L37 22 L56 22 L41 34 L47 54 L30 42 L13 54 L19 34 L4 22 L23 22Z" fill="#ffd93d" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>`;
 }

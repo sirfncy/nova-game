@@ -1,5 +1,5 @@
 // Offline-cache: visar cache direkt och uppdaterar i bakgrunden (ladda om två gånger efter ändring).
-const CACHE = 'nova-v21';
+const CACHE = 'nova-v22';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/main.js', 'js/data.js', 'js/art.js', 'js/audio.js', 'js/fx.js', 'js/drag.js',

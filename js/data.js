@@ -27,14 +27,14 @@ export const CHARACTERS = {
 
 export const HOUSES = [
   {
-    id: 'nova', style: 'villa', wall: '#cdd6e8', roof: '#2b2d33', door: '#fbfbf8',
-    room: { wall: '#fff0f3', floor: '#e3b490' },
+    id: 'nova', style: 'villa', pet: CHARACTERS.kada, wall: '#cdd6e8', roof: '#2b2d33', door: '#fbfbf8',
+    room: { wall: '#fff0f3', floor: '#e3b490', theme: 'nova' },
     game: 'puzzle', photos: ['assets/photos/nova1.jpg', 'assets/photos/nova2.jpg', 'assets/photos/nova3.jpg'], image: null,
     family: [CHARACTERS.mamma, CHARACTERS.nova, CHARACTERS.pappa, CHARACTERS.kada, CHARACTERS.echo]
   },
   {
     id: 'mormor', style: 'tower', car: { kind: 'suv', color: '#fbfbf8', label: 'Volvo' }, wall: '#b23a2e', roof: '#5b2a24', door: '#f4efe4',
-    room: { wall: '#fbeee6', floor: '#c9a582' },
+    room: { wall: '#fbeee6', floor: '#c9a582', theme: 'mormor' },
     game: 'bubbles', photo: null, image: null,
     family: [
       { name: 'Mormor', skin: '#f1c3a3', hair: '#a8603c', hairStyle: 'bob', eyes: '#6f9fc8', lashes: true, smile: 'grin',
@@ -47,8 +47,8 @@ export const HOUSES = [
     ]
   },
   {
-    id: 'farmor', style: 'pool', scale: 0.78, car: { kind: 'tesla', color: '#d8232a', label: 'Tesla' }, wall: '#c3c7ce', roof: '#4a4d56', door: '#fff3e0',
-    room: { wall: '#ffd9d3', floor: '#d9a27a' },
+    id: 'farmor', style: 'pool', scale: 0.78, signX: 0.375, car: { kind: 'tesla', color: '#d8232a', label: 'Tesla' }, wall: '#c3c7ce', roof: '#4a4d56', door: '#fff3e0',
+    room: { wall: '#ffd9d3', floor: '#d9a27a', theme: 'farmor' },
     game: 'shapes', photo: null, image: null,
     family: [
       // Efter referensfoto: vinterkläder, hon med pannband/glasögon/stor glad min, han med mössa och stort grått skägg.
