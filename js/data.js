@@ -34,6 +34,20 @@ export const HOUSES = [
     game: 'puzzle', photos: ['assets/photos/nova1.jpg', 'assets/photos/nova2.jpg', 'assets/photos/nova3.jpg'], image: null,
     family: [CHARACTERS.mamma, CHARACTERS.nova, CHARACTERS.pappa, CHARACTERS.kada, CHARACTERS.echo]
   },
+  // ---------- Göteborg: Hannah, Niklas, Oscar, Max och katten Elsie (efter foto) ----------
+  {
+    id: 'gbg', street: 'gbg', place: 'Göteborg', style: 'gbg', car: { kind: 'tesla', color: '#ece9e2', label: 'Bil' }, wall: '#c6cbd1', roof: '#b4483a', door: '#f7f2e4',
+    room: { wall: '#f3f6fa', floor: '#c99a6e', theme: 'gbg' },
+    game: 'xylophone', image: null,
+    pet: { name: 'Elsie', kind: 'cat', coat: '#9a9fa6', chest: '#dcdfe3', stripe: '#7d828a', eyeColor: '#7fbf4a', size: 0.5 },
+    family: [
+      { name: 'Hannah', skin: '#f3cdb0', hair: '#e2c27e', hairStyle: 'bun', eyes: '#6fa0c8', lashes: true, wreath: ['#4a5fd6', '#ff9ec4', '#4a5fd6', '#c56be0', '#ff8fb8', '#4a5fd6', '#7a8cf0', '#4a5fd6', '#c56be0'], outfit: 'tank', shirt: '#fbf5f0', print: 'flowers', necklace: true, legs: 'skirt', pleats: true, pants: '#1d1d22', shoes: '#c9a98a', size: 1, image: null },
+      { name: 'Niklas', skin: '#f2c3a2', hair: '#6b4a2f', hat: 'cap-back', hatColor: '#1f2a44', eyes: '#4f6f8f', smile: 'grin', shirt: '#2856b8', print: 'flowers', collar: true, pants: '#26262c', shoes: '#4a5562', size: 1.05, image: null },
+      { name: 'Oscar', kid: true, skin: '#f6d3b8', hair: '#f0dca0', hairStyle: 'short', eyes: '#4f86b8', shirt: '#fbfbf8', collar: true, legs: 'shorts', pants: '#1f2a44', shoes: '#f6d3b8', size: 0.8, image: null },
+      { name: 'Max', kid: true, skin: '#f6d3b8', hair: '#e6c98a', hairStyle: 'short', eyes: '#4f86b8', cheeksStrong: true, smile: 'grin', shirt: '#fbfbf8', collar: true, legs: 'shorts', pants: '#d9c4a0', shoes: '#3a4a3a', size: 0.72, image: null },
+      { name: 'Elsie', kind: 'cat', coat: '#9a9fa6', chest: '#dcdfe3', stripe: '#7d828a', eyeColor: '#7fbf4a', size: 0.46, image: null }
+    ]
+  },
   {
     id: 'mormor', street: 'gbg', style: 'redhouse', car: { kind: 'suv', color: '#fbfbf8', label: 'Volvo' }, wall: '#b23a2e', roof: '#5a2a24', door: '#f4efe4',
     room: { wall: '#fbeee6', floor: '#c9a582', theme: 'mormor' },
@@ -100,19 +114,5 @@ export const HOUSES = [
     ],
     // Källaren: datorer, sällskapsspel och godis
     basement: []
-  },
-  // ---------- Göteborg: Hannah, Niklas, Oscar, Max och katten Elsie (efter foto) ----------
-  {
-    id: 'gbg', street: 'gbg', place: 'Göteborg', style: 'gbg', car: { kind: 'tesla', color: '#ece9e2', label: 'Bil' }, wall: '#c6cbd1', roof: '#b4483a', door: '#f7f2e4',
-    room: { wall: '#f3f6fa', floor: '#c99a6e', theme: 'gbg' },
-    game: 'xylophone', image: null,
-    pet: { name: 'Elsie', kind: 'cat', coat: '#9a9fa6', chest: '#dcdfe3', stripe: '#7d828a', eyeColor: '#7fbf4a', size: 0.5 },
-    family: [
-      { name: 'Hannah', skin: '#f3cdb0', hair: '#e2c27e', hairStyle: 'bun', eyes: '#6fa0c8', lashes: true, wreath: ['#4a5fd6', '#ff9ec4', '#4a5fd6', '#c56be0', '#ff8fb8', '#4a5fd6', '#7a8cf0', '#4a5fd6', '#c56be0'], outfit: 'tank', shirt: '#fbf5f0', print: 'flowers', necklace: true, legs: 'skirt', pleats: true, pants: '#1d1d22', shoes: '#c9a98a', size: 1, image: null },
-      { name: 'Niklas', skin: '#f2c3a2', hair: '#6b4a2f', hat: 'cap-back', hatColor: '#1f2a44', eyes: '#4f6f8f', smile: 'grin', shirt: '#2856b8', print: 'flowers', collar: true, pants: '#26262c', shoes: '#4a5562', size: 1.05, image: null },
-      { name: 'Oscar', kid: true, skin: '#f6d3b8', hair: '#f0dca0', hairStyle: 'short', eyes: '#4f86b8', shirt: '#fbfbf8', collar: true, legs: 'shorts', pants: '#1f2a44', shoes: '#f6d3b8', size: 0.8, image: null },
-      { name: 'Max', kid: true, skin: '#f6d3b8', hair: '#e6c98a', hairStyle: 'short', eyes: '#4f86b8', cheeksStrong: true, smile: 'grin', shirt: '#fbfbf8', collar: true, legs: 'shorts', pants: '#d9c4a0', shoes: '#3a4a3a', size: 0.72, image: null },
-      { name: 'Elsie', kind: 'cat', coat: '#9a9fa6', chest: '#dcdfe3', stripe: '#7d828a', eyeColor: '#7fbf4a', size: 0.46, image: null }
-    ]
   }
 ];

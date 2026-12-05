@@ -182,6 +182,7 @@ function buildWorld() {
       cow.addEventListener('tap', () => critterSound(cow));
     }
     if (h.id === 'mormor') {
+      item(art2.swingSVG(), '19vh', 'swing');
       const horse = critter('horse', art2.horseSVG(), '19vh', 'Häst');
       horse.addEventListener('tap', () => critterSound(horse));
     }
@@ -292,6 +293,7 @@ street.addEventListener('pointerdown', e => {
     a.classList.remove('running');
     a._p = { x: cur.left - sr0.left, y: a._p.y }; setT(a, a._p); a._w.x = a._p.x;
   }
+  if (a._swing) leaveSwing(a);
   const sx = e.clientX, sy = e.clientY, o = { ...a._p }, sl0 = scroller.scrollLeft;
   let moved = false;
   follow(e, ev => {
@@ -313,6 +315,7 @@ street.addEventListener('pointerdown', e => {
     if (!moved) return;
     a.classList.remove('lifted');
     if (tryBathe(a)) { if (a._w) a._w.x = a._p.x; return; }
+    if (trySwing(a)) return;
     const y = a._p.y;
     a._p = { x: a._p.x, y: 0 }; setT(a, a._p);
     if (y < -5) a.animate([{ translate: `${a._p.x}px ${y}px` }, { translate: `${a._p.x}px 0px`, offset: .7 }, { translate: `${a._p.x}px ${-vhPx(1.5)}px`, offset: .85 }, { translate: `${a._p.x}px 0px` }],
@@ -320,6 +323,60 @@ street.addEventListener('pointerdown', e => {
     else sfx.bonk();
   });
 });
+// ---------- Gungan: släpp ett djur på sitsen så gungar det ----------
+const SWINGERS = '.cow, .pet, .horse, .dragon';
+function swingGeom(it) {
+  const r = it.getBoundingClientRect(), k = r.height / 190;
+  return { px: r.left + 80 * k, py: r.top + 22 * k, L: 104 * k, k };
+}
+function trySwing(a) {
+  if (!a.matches(SWINGERS)) return false;
+  const r = a.getBoundingClientRect(), bx = r.left + r.width / 2, by = r.bottom;
+  const it = [...street.querySelectorAll('.item[data-kind=swing]')].find(s => {
+    const g = swingGeom(s), sx = g.px, sy = g.py + g.L;
+    return Math.abs(bx - sx) < vhPx(11) && Math.abs(by - sy) < vhPx(9);
+  });
+  if (!it) return false;
+  const sr = street.getBoundingClientRect();
+  a._swing = it; a._swingBase = { x: bx - sr.left - a._p.x, y: by - sr.top - a._p.y };
+  if (a._w) { a._w.anim && a._w.anim.cancel(); clearTimeout(a._w.timer); a.classList.remove('running'); }
+  (it._riders = it._riders || new Set()).add(a);
+  sfx.pop(3);
+  swingLoop(it);
+  return true;
+}
+function leaveSwing(a) {
+  const it = a._swing; a._swing = null; a.style.rotate = '';
+  it && it._riders && it._riders.delete(a);
+  if (a._w) { clearTimeout(a._w.timer); a._w.timer = setTimeout(a._w.loop, rnd(6000, 10000)); }
+}
+function swingLoop(it) {
+  if (it._raf) return;
+  const seat = it.querySelector('.sw-seat');
+  let phase = 0, last = performance.now(), amp = 0, side = 0;
+  it._amp0 = true;
+  const tick = now => {
+    const dt = Math.min(50, now - last); last = now;
+    const active = (it._riders && it._riders.size) || now < (it._until || 0);
+    amp += ((active ? 26 : 0) - amp) * Math.min(1, dt / 400);
+    phase += dt / 1600 * 2 * Math.PI;
+    const th = amp * Math.sin(phase);
+    seat.style.transform = `rotate(${th}deg)`;
+    const s = Math.sign(Math.cos(phase));
+    if (it._riders && it._riders.size && s !== side) { side = s; sfx.pop(side > 0 ? 2 : 5); }
+    if (it._riders) {
+      const g = swingGeom(it), a1 = th * Math.PI / 180, sr = street.getBoundingClientRect();
+      const sx = g.px - g.L * Math.sin(a1), sy = g.py + g.L * Math.cos(a1);
+      it._riders.forEach(a => {
+        const p = { x: sx - (sr.left + a._swingBase.x), y: sy - (sr.top + a._swingBase.y) };
+        a._p = p; setT(a, p); a.style.rotate = th * .8 + 'deg';
+      });
+    }
+    if (!active && amp < .4) { seat.style.transform = ''; it._raf = 0; return; }
+    it._raf = requestAnimationFrame(tick);
+  };
+  it._raf = requestAnimationFrame(tick);
+}
 function tryBathe(a) {
   const pool = [...street.querySelectorAll('.pool')].find(pl => {
     const pr = pl.getBoundingClientRect(), r = a.getBoundingClientRect(), cx = r.left + r.width / 2;
@@ -368,13 +425,14 @@ function driveCar(car) {
 let lastDriver = '';
 function driveBy() {
   if (state !== 'world' || document.hidden) return;
-  const who = lastDriver === 'tractor' ? 'digger' : lastDriver === 'digger' ? 'tractor' : (Math.random() < .5 ? 'tractor' : 'digger');
+  const kinds = ['tractor', 'truck', 'digger'].filter(k => k !== lastDriver);
+  const who = kinds[(Math.random() * kinds.length) | 0];
   lastDriver = who;
-  const p = who === 'tractor' ? FAMILY.Morfar : FAMILY.Farfar;
+  const p = who === 'digger' ? FAMILY.Farfar : FAMILY.Morfar; // Morfar kör traktor och lastbil
   const v = document.createElement('button');
   v.className = 'driveby ' + who;
-  v.setAttribute('aria-label', who === 'tractor' ? 'Morfar i traktorn' : 'Farfar i grävmaskinen');
-  v.innerHTML = `<div class="dv-in">${who === 'tractor' ? art2.tractorSVG(p) : art2.excavatorSVG(p)}</div>`;
+  v.setAttribute('aria-label', who === 'tractor' ? 'Morfar i traktorn' : who === 'truck' ? 'Morfar i lastbilen' : 'Farfar i grävmaskinen');
+  v.innerHTML = `<div class="dv-in">${{ tractor: art2.tractorSVG, truck: art2.truckSVG, digger: art2.excavatorSVG }[who](p)}</div>`;
   const ltr = Math.random() < .5;
   if (!ltr) v.classList.add('flip');
   street.append(v); // på gatan, så den följer med när man drar skärmen
@@ -452,7 +510,7 @@ function makeWalker(cls, label, svg, x0, { speed, wait, first, onTap }) {
   a.addEventListener('tap', onTap);
   w.loop = () => {
     clearTimeout(w.timer);
-    if (state !== 'world' || a._drag || a.classList.contains('swim')) { w.timer = setTimeout(w.loop, 3000); return; }
+    if (state !== 'world' || a._drag || a._swing || a.classList.contains('swim')) { w.timer = setTimeout(w.loop, 3000); return; }
     const max = street.scrollWidth - a.offsetWidth;
     const to = clamp(w.x + (Math.random() < .5 ? -1 : 1) * vhPx(rnd(15, 40)), 0, max), from = w.x;
     a.classList.toggle('left', to < from);
@@ -523,6 +581,10 @@ street.addEventListener('tap', e => {
       break;
     case 'lamp':
       it.classList.toggle('on'); sfx.pling(it.classList.contains('on') ? 4 : 0);
+      break;
+    case 'swing':
+      sfx.boing(2); setTimeout(() => sfx.pling(4), 250);
+      it._until = performance.now() + 7000; swingLoop(it);
       break;
     case 'pool':
       sfx.splash(); burst(e.detail.x, e.detail.y, { n: 12, r: 60, colors: ['#7fd9f3', '#fff', '#46bfe8'] });
@@ -650,7 +712,7 @@ function openRoom(h, up) {
   // up: false (nedervåningen) | 'up' (vinden/övervåningen) | 'down' (källaren)
   const cellar = up === 'down';
   const theme = cellar ? 'cellar' : up ? 'attic' : (h.room.theme || h.id);
-  const wide = h.id === 'nova' && !up;
+  const wide = false; // inget sidled i rummen längre
   roomEl.classList.toggle('wide', wide);
   roomEl.scrollLeft = 0;
   const room = el('room t-' + theme + (wide ? ' wide' : ''));
@@ -699,7 +761,7 @@ function openRoom(h, up) {
     shelf.append(napp);
   }
   room.append(shelf);
-  if (wide) addLivingCorner(room);
+  if (h.id === 'nova' && !up) addLivingCorner(room);
 
   // Familjen
   const fam = el('fam has-toy');
@@ -799,10 +861,6 @@ function addLivingCorner(room) {
   ball.setAttribute('aria-label', 'Boll');
   ball.addEventListener('tap', () => { restart(ball, 'bounce'); sfx.boing(3); setTimeout(() => sfx.bonk(), 230); setTimeout(() => sfx.bonk(), 520); });
   room.append(tv, ball);
-  const nudge = el('nudge-r', '›');
-  roomEl.append(nudge);
-  const onScr = () => { if (roomEl.scrollLeft > 30) { nudge.remove(); roomEl.removeEventListener('scroll', onScr); } };
-  roomEl.addEventListener('scroll', onScr, { passive: true });
 }
 roomEl.addEventListener('wheel', e => { if (roomEl.classList.contains('wide') && Math.abs(e.deltaY) > Math.abs(e.deltaX)) roomEl.scrollLeft += e.deltaY; }, { passive: true });
 

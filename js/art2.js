@@ -288,6 +288,19 @@ export function tractorSVG(p) {
     ${wheel(64, 111, 33, '#ffd23f')}${wheel(170, 124, 20, '#ffd23f')}
     <path d="M150 104 Q170 94 190 104" fill="none" stroke="#2f8f3f" stroke-width="7"/></svg>`;
 }
+export function truckSVG(p) {
+  return `<svg viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" overflow="visible"><ellipse cx="130" cy="146" rx="118" ry="4" fill="rgba(0,0,0,.15)"/>
+    <rect x="6" y="28" width="144" height="84" rx="7" fill="#e8503a"/><rect x="6" y="56" width="144" height="10" fill="#fff" opacity=".85"/>
+    <path d="M20 28 V112 M50 28 V112 M80 28 V112 M110 28 V112 M140 28 V112" stroke="#c43e2b" stroke-width="3" opacity=".6"/>
+    <rect x="6" y="108" width="236" height="12" rx="4" fill="#3a3d45"/>
+    <rect x="212" y="-6" width="7" height="34" rx="3" fill="#8b909a"/>
+    <path d="M152 112 V32 Q152 14 168 14 H206 Q220 14 226 28 L244 86 V112Z" fill="#3f7fd0"/>
+    <path d="M160 24 H206 L228 82 H160Z" fill="#cfeaf7" opacity=".7"/>
+    ${driver(p, 166, 24, 40, p.skin)}
+    <path d="M152 82 H244 V112 H152Z" fill="#3f7fd0"/><path d="M160 88 H200" stroke="#fff" stroke-width="3" opacity=".4" stroke-linecap="round"/>
+    <rect x="236" y="92" width="14" height="10" rx="3" fill="#fff3a0"/><rect x="238" y="106" width="16" height="9" rx="3" fill="#2b2d33"/>
+    ${wheel(48, 116, 22, '#d9dde3')}${wheel(92, 116, 22, '#d9dde3')}${wheel(200, 116, 22, '#d9dde3')}</svg>`;
+}
 export function excavatorSVG(p) {
   return `<svg viewBox="0 0 250 160" xmlns="http://www.w3.org/2000/svg" overflow="visible"><ellipse cx="110" cy="156" rx="100" ry="4" fill="rgba(0,0,0,.15)"/>
     <rect x="18" y="118" width="170" height="34" rx="17" fill="#3a3d45"/>
@@ -470,4 +483,15 @@ export function dragonSVG() {
     <path d="M152 36 Q146 22 156 14 Q162 26 160 38Z" fill="${PL}"/>
     <g class="rarm ra-b" style="transform-origin:150px 98px"><path d="M150 98 Q172 112 168 132" stroke="${G}" stroke-width="16" fill="none" stroke-linecap="round"/><circle cx="168" cy="134" r="9" fill="${G}"/></g>
   </svg>`;
+}
+
+// ---------- Gunga ----------
+export function swingSVG() {
+  return `<svg viewBox="0 0 160 190" xmlns="http://www.w3.org/2000/svg" overflow="visible"><ellipse cx="80" cy="184" rx="66" ry="5" fill="rgba(0,0,0,.14)"/>
+    <path d="M20 182 L66 12 M140 182 L94 12" stroke="#a9754a" stroke-width="10" stroke-linecap="round"/>
+    <rect x="52" y="8" width="56" height="12" rx="6" fill="#8e5f3a"/>
+    <path d="M30 150 L44 66 M130 150 L116 66" stroke="#c99467" stroke-width="5" stroke-linecap="round" opacity="0"/>
+    <g class="sw-seat"><path d="M66 22 L56 128 M94 22 L104 128" stroke="#555a63" stroke-width="3.5" stroke-linecap="round"/>
+      <rect x="48" y="126" width="64" height="12" rx="6" fill="#ff8fab"/><rect x="48" y="126" width="64" height="5" rx="2.5" fill="#ffb3c6"/></g>
+    <circle cx="66" cy="20" r="4" fill="#3a3d45"/><circle cx="94" cy="20" r="4" fill="#3a3d45"/></svg>`;
 }

@@ -27,7 +27,7 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
 .item svg { display: block; height: 100%; width: auto; }
 
 .lot { position: relative; z-index: 1; flex: none; margin: 0 .5vh; }
-.house { display: block; height: var(--hh); touch-action: manipulation; transform-origin: 50% 100%; animation: wiggle 6s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.house { display: block; height: var(--hh); touch-action: manipulation; transform-origin: 50% 100%; }
 .house svg { display: block; height: 100%; width: auto; }
 .house img { display: block; height: 100%; width: auto; }
 @keyframes wiggle { 0%, 88%, 100% { transform: rotate(0); } 91% { transform: rotate(-1.6deg); } 94% { transform: rotate(1.6deg); } 97% { transform: rotate(-.8deg); } }
@@ -405,3 +405,18 @@ html, body { background: #5fc16f; }
 .t-cellar .fam { justify-content: center; }
 .down.hatch { left: 40%; bottom: 1.5%; }
 .t-cellar { --lx: 50%; }
+
+/* Pippi och draken går bakom allt som kör på vägen */
+.runner, .dragon { z-index: 1; }
+.driveby { z-index: 4; }
+.driveby.truck { height: 20vh; }
+/* Gungan utanför mormors hus */
+.item[data-kind=swing] { margin: 0 2vh; }
+.item[data-kind=swing] .sw-seat { transform-origin: 80px 22px; }
+@keyframes swingy { 0%, 100% { transform: rotate(-26deg); } 50% { transform: rotate(26deg); } }
+
+/* Novas rum: TV på väggen och bollen på golvet, allt på en skärm (ingen bläddring i sidled) */
+.t-nova .tvset { left: 44%; bottom: auto; top: 9%; width: min(30vh, 22vw); }
+.t-nova .tvset .tv-stand, .t-nova .tvset .tv-table { display: none; }
+.t-nova .sofa { display: none; }
+.t-nova .ballx { left: 68%; bottom: 13%; }
