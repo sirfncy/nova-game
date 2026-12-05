@@ -47,31 +47,21 @@ export const HOUSES = [
     ]
   },
   {
-    id: 'moster', style: 'tall', wall: '#cde9f7', roof: '#5b7fd1', door: '#f4a261',
-    room: { wall: '#dff2fb', floor: '#c9a27a' },
-    game: 'bubbles', photo: null, image: null,
-    family: [
-      { name: 'Moster', skin: '#e9b98f', hair: '#6b4328', hairStyle: 'curly', shirt: '#ffd23f', pants: '#5b6fa8', lashes: true, size: 1, image: null },
-      { name: 'Kusinen', kid: true, skin: '#e9b98f', hair: '#6b4328', hairStyle: 'pigtails', outfit: 'dress', shirt: '#ff8fab', shoes: '#ff8fab', size: 0.65, image: null }
-    ]
-  },
-  {
-    id: 'alma', style: 'flat', wall: '#d6f0c8', roof: '#4aa37a', door: '#ef6f8e',
-    room: { wall: '#e6f7da', floor: '#d9b48a' },
-    game: 'xylophone', photo: null, image: null,
-    family: [
-      { name: 'Mamma', skin: '#f3cfb0', hair: '#c98b4a', hairStyle: 'long', shirt: '#4d96ff', pants: '#3d4a78', lashes: true, size: 1, image: null },
-      { name: 'Pappa', skin: '#f3cfb0', hair: '#4a3426', hairStyle: 'short', sideburns: true, shirt: '#e86a5c', pants: '#3d4a78', size: 1.05, image: null },
-      { name: 'Alma', kid: true, skin: '#f3cfb0', hair: '#c98b4a', hairStyle: 'bun', outfit: 'dress', shirt: '#ffb347', shoes: '#ff8fab', smile: 'tongue', cheeksStrong: true, size: 0.62, image: null }
-    ]
-  },
-  {
-    id: 'farmor', style: 'barn', wall: '#f7a8a0', roof: '#8c5a3c', door: '#fff3e0',
+    id: 'farmor', style: 'pool', wall: '#f7a8a0', roof: '#8c5a3c', door: '#fff3e0',
     room: { wall: '#ffd9d3', floor: '#d9a27a' },
     game: 'shapes', photo: null, image: null,
     family: [
-      { name: 'Farmor', skin: '#f3cfb0', hair: '#bdbdc9', hairStyle: 'bun', outfit: 'dress', shirt: '#ef6f8e', glasses: true, lashes: true, size: 1, image: null },
-      { name: 'Farfar', skin: '#efc29c', hair: '#e5e5ea', hairStyle: 'short', sideburns: true, stubble: true, shirt: '#4aa3c9', pants: '#6b5a48', sleeves: 'long', size: 1.04, image: null }
+      // Efter referensfoto: vinterkläder, hon med pannband/glasögon/stor glad min, han med mössa och stort grått skägg.
+      { name: 'Farmor', skin: '#f3cdb3', hair: '#b88f63', hairStyle: 'shoulder', wavy: true, hat: 'headband', hatColor: '#a9abb0',
+        eyes: '#7b9bb0', lashes: true, smile: 'grin', cheeksStrong: true,
+        glasses: true, glassesColor: '#b8a47e', glassesWidth: 1.3,
+        shirt: '#243449', puffy: true, sleeves: 'long', scarf: '#bcbfc5', gloves: '#2a2a2f',
+        pants: '#6d7558', shoes: '#3a3532', size: 1, image: null },
+      { name: 'Farfar', skin: '#f0c4a2', hair: '#dcdce1', hat: 'beanie', hatColor: '#1f3338', hatBand: '#9a9b94', beard: true,
+        eyes: '#6c9bc4', smile: 'smile',
+        shirt: '#7d5a34', fleece: true, zip: '#f28a1e', sleeves: 'long', broad: 1.08,
+        pants: '#574738', cargo: true, shoes: '#2b2622', size: 1.06, image: null },
+      { name: 'Spöket', kind: 'cat', coat: '#8e949d', stripe: '#6f7580', chest: '#dde0e5', eyeColor: '#d9c24a', size: 0.5, image: null }
     ]
   }
 ];

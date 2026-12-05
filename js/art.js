@@ -54,6 +54,36 @@ function dogSVG(p, head, attrs = '') {
   </svg>`;
 }
 
+// ---------- Katt (sittande, framifrån) ----------
+// coat, stripe (ränder), chest, ear (insida), eyeColor, nose
+function catSVG(p, head, attrs = '') {
+  const c = p.coat || '#8e949d', st = p.stripe || darken(c, 0.78), ch = p.chest || '#dde0e5';
+  const inner = p.ear || '#f2a9b6', iris = p.eyeColor || '#d9c24a', nose = p.nose || '#e98c9d';
+  const vb = head ? '12 54 76 66' : '0 0 100 168';
+  const eye = x => `<ellipse cx="${x}" cy="95" rx="5.6" ry="6" fill="${iris}"/><ellipse cx="${x}" cy="95.2" rx="2" ry="4.6" fill="#1b1a1d"/><circle cx="${x + 1.7}" cy="92.6" r="1.5" fill="#fff"/>`;
+  return `<svg class="fig-svg" ${attrs} viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">
+    <g class="tail"><path d="M78 150 Q95 150 92 122 Q90 108 82 108" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M93 128 Q92 118 87 112 M92 142 Q94 138 93 134" stroke="${st}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="82" cy="108" r="5" fill="${st}"/></g>
+    <ellipse cx="50" cy="139" rx="30" ry="26" fill="${c}"/>
+    <ellipse cx="27" cy="148" rx="12" ry="14" fill="${darken(c, 0.93)}"/><ellipse cx="73" cy="148" rx="12" ry="14" fill="${darken(c, 0.93)}"/>
+    <path d="M22 134 Q27 137 29 143 M20 143 Q25 146 27 152 M78 134 Q73 137 71 143 M80 143 Q75 146 73 152" stroke="${st}" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7"/>
+    <ellipse cx="50" cy="136" rx="15" ry="22" fill="${ch}"/>
+    <rect x="35" y="138" width="12" height="24" rx="6" fill="${c}"/><rect x="53" y="138" width="12" height="24" rx="6" fill="${c}"/>
+    <path d="M36 146 H44 M36 151 H44 M56 146 H64 M56 151 H64" stroke="${st}" stroke-width="1.8" stroke-linecap="round" opacity=".6"/>
+    <ellipse cx="41" cy="161" rx="8" ry="5" fill="${ch}"/><ellipse cx="59" cy="161" rx="8" ry="5" fill="${ch}"/>
+    <path d="M38 159.5 V163 M43.5 159.5 V163 M56.5 159.5 V163 M62 159.5 V163" stroke="#b9bdc4" stroke-width="1" stroke-linecap="round"/>
+    <path d="M27 88 L23 59 Q37 60 45 75Z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/><path d="M73 88 L77 59 Q63 60 55 75Z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M29.5 80 L27.5 66.5 Q35.5 68 40.5 76Z" fill="${inner}"/><path d="M70.5 80 L72.5 66.5 Q64.5 68 59.5 76Z" fill="${inner}"/>
+    <ellipse cx="50" cy="96" rx="28" ry="22.5" fill="${c}"/>
+    <path d="M50 75 V84 M43.5 76.5 L44.8 84 M56.5 76.5 L55.2 84 M24 92 Q29 93 31 97 M76 92 Q71 93 69 97" stroke="${st}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".75"/>
+    <ellipse cx="50" cy="106" rx="12" ry="8.5" fill="${ch}"/>
+    <ellipse cx="32.5" cy="104" rx="4.4" ry="2.8" fill="#ff9aa8" opacity=".35"/><ellipse cx="67.5" cy="104" rx="4.4" ry="2.8" fill="#ff9aa8" opacity=".35"/>
+    ${eye(38.5)}${eye(61.5)}
+    <path d="M46.2 100 Q50 98.4 53.8 100 Q52.4 104 50 105 Q47.6 104 46.2 100Z" fill="${nose}"/>
+    <path d="M50 105 V107.4 M50 107.4 Q46.4 111 42.8 108 M50 107.4 Q53.6 111 57.2 108" stroke="#5a4048" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+    <path d="M30 104 L14 100.5 M30 107 L14 108.5 M70 104 L86 100.5 M70 107 L86 108.5" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".85"/>
+  </svg>`;
+}
+
 // ---------- Personer ----------
 // Egenskaper (alla valfria):
 //  skin, hair, eyes, hairStyle: short | long | bob | bun | bald | curly | pigtails | pixie, wavy, hat: 'cap-back', hatColor
@@ -62,6 +92,8 @@ function dogSVG(p, head, attrs = '') {
 //  stubble, beard, sideburns, brows, lashes, freckles, glasses, glassesStyle: 'square', glassesColor, glassesWidth, shades (bågfärg, solglasögon på huvudet)
 //  necklace (true | färg), pendant: 'ring', tattoo: 'right' | 'left', watch: färg, watchSide: 'left', smile: grin | tongue | smile
 //  kid: barnproportioner (stort huvud, kort kropp), cheeksStrong
+//  hat: 'beanie' (hatColor, hatBand) | 'headband' (hatColor, pannband över håret) · hairStyle 'shoulder' (vågigt axellångt)
+//  fleece (lurvig jacka, zip = dragkedjefärg) · puffy (dunparkas med huva) · scarf (halsduk) · gloves (handskfärg) · cargo (benfickor) · broad (bredare kropp, t.ex. 1.1)
 function softPersonSVG(p, head, attrs) {
   const SK = p.skin || '#f1c7a3', SKS = darken(SK, 0.9), HR = p.hair || '#6b4a2f';
   const HRL = darken(HR, HR > '#a' ? 1.12 : 1.45), BRW = p.brows || darken(HR, 0.72);
@@ -259,6 +291,7 @@ function softPersonSVG(p, head, attrs) {
 export function personSVG(p, { head = false, attrs = '' } = {}) {
   if (p.image) return `<img class="fig-img" src="${p.image}" alt="" draggable="false">`;
   if (p.kind === 'dog') return dogSVG(p, head, attrs);
+  if (p.kind === 'cat') return catSVG(p, head, attrs);
   return softPersonSVG(p, head, attrs);
 }
 
@@ -274,7 +307,7 @@ const door = (x, y, w, h, c, extra = '') => {
 
 export function houseSVG(h) {
   const { wall, roof, door: dc } = h;
-  const W = h.style === 'villa' ? 480 : h.style === 'tower' ? 400 : 360;
+  const W = h.style === 'pool' ? 600 : h.style === 'villa' ? 480 : h.style === 'tower' ? 400 : 360;
   const shadow = `<ellipse cx="${W / 2}" cy="334" rx="${W / 2 - 8}" ry="10" fill="rgba(0,0,0,.14)"/>`;
   let inner = '';
   switch (h.style) {
@@ -336,6 +369,38 @@ export function houseSVG(h) {
         <circle cx="178" cy="304" r="5" fill="#d96c9a"/><circle cx="283" cy="304" r="5" fill="#e48aa8"/>
         <g fill="#fff">${[444, 454, 464, 474].map(x => `<path d="M${x} 330 V300 l3 -4 l3 4 V330Z"/>`).join('')}<rect x="440" y="306" width="40" height="4"/><rect x="440" y="320" width="40" height="4"/></g>
         ${stones}`; break;
+    }
+    case 'pool': { // tvåvånings trähus med balkong, och en pool bredvid (farmor & farfar)
+      const trim = '#fbfaf6', wood = '#e6b878', woodD = '#c98f52';
+      const boards = Array.from({ length: 28 }, (_, i) => `<path d="M${36 + i * 11.4} 112 V332" stroke="#000" stroke-width="1.1" opacity=".07"/>`).join('');
+      const tw = (x, y, w, h) => `<rect x="${x - 4}" y="${y - 4}" width="${w + 8}" height="${h + 8}" rx="4" fill="${trim}"/>${win(x, y, w, h, false)}`;
+      const balusters = Array.from({ length: 11 }, (_, i) => `<path d="M${137 + i * 11.6} 192 V212" stroke="${wood}" stroke-width="3.4" stroke-linecap="round"/>`).join('');
+      const ripples = `<path d="M412 308 q8 -4 16 0 t16 0 t16 0 M470 322 q10 -4 20 0 t20 0 t20 0 M404 322 q8 -3 16 0 t16 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>`;
+      inner = `<rect x="270" y="40" width="28" height="64" fill="#b8644c"/><rect x="264" y="34" width="40" height="12" rx="4" fill="#8f4a38"/>
+        <rect x="30" y="112" width="320" height="220" rx="4" fill="${wall}"/>${boards}
+        <path d="M30 112 L190 40 L350 112Z" fill="${wall}"/>
+        <path d="M14 122 L190 32 L366 122" stroke="${roof}" stroke-width="18" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M24 128 L190 43 L356 128" stroke="${trim}" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        <rect x="24" y="118" width="12" height="214" rx="3" fill="${trim}"/><rect x="344" y="118" width="12" height="214" rx="3" fill="${trim}"/>
+        <rect x="30" y="218" width="320" height="7" fill="${trim}"/>
+        <circle cx="190" cy="82" r="16" fill="${trim}"/><circle cx="190" cy="82" r="11" fill="#bfe6ff"/><path d="M190 71 V93 M179 82 H201" stroke="${trim}" stroke-width="3"/>
+        ${tw(56, 138, 60, 54)}${tw(264, 138, 60, 54)}${tw(56, 254, 64, 46)}${tw(262, 254, 64, 46)}
+        <rect x="156" y="130" width="68" height="90" rx="4" fill="${trim}"/><rect x="162" y="136" width="56" height="78" rx="3" fill="#bfe6ff"/>
+        <path d="M190 136 V214 M162 172 H218" stroke="${trim}" stroke-width="3.5"/>
+        ${door(162, 246, 56, 86, dc, `<rect x="172" y="256" width="36" height="22" rx="4" fill="#bfe6ff" opacity=".9"/>`)}
+        <rect x="130" y="224" width="6" height="108" rx="2" fill="${trim}"/><rect x="244" y="224" width="6" height="108" rx="2" fill="${trim}"/>
+        <rect x="124" y="212" width="132" height="14" rx="4" fill="${wood}"/><rect x="124" y="222" width="132" height="4" rx="2" fill="${woodD}" opacity=".5"/>
+        ${balusters}<rect x="130" y="186" width="120" height="7" rx="3.5" fill="${wood}"/><rect x="128" y="182" width="7" height="32" rx="3" fill="${wood}"/><rect x="245" y="182" width="7" height="32" rx="3" fill="${wood}"/>
+        <rect x="150" y="326" width="80" height="8" rx="3" fill="#9a9ea6"/>
+        <rect x="88" y="308" width="22" height="20" rx="4" fill="#b9714a"/><circle cx="99" cy="302" r="9" fill="#ff7aa2"/><circle cx="92" cy="298" r="6" fill="#ffd23f"/><circle cx="106" cy="298" r="6" fill="#fff"/>
+        <rect x="278" y="308" width="22" height="20" rx="4" fill="#b9714a"/><circle cx="289" cy="302" r="9" fill="#ffd23f"/><circle cx="283" cy="298" r="6" fill="#ff7aa2"/><circle cx="296" cy="298" r="6" fill="#fff"/>
+        <path d="M398 292 H548 L586 334 H360Z" fill="#efe9dd" stroke="#efe9dd" stroke-width="8" stroke-linejoin="round"/>
+        <path d="M398 292 H548 L586 334 H360Z" fill="none" stroke="#d6cfbf" stroke-width="2" stroke-linejoin="round" transform="translate(0 4)" opacity=".7"/>
+        <path d="M406 300 H540 L568 327 H380Z" fill="#46bfe8"/><path d="M406 300 H540 L546 306 H400Z" fill="#7fd9f3"/>
+        <path d="M406 300 H540 L568 327 H380Z" fill="none" stroke="#2fa7d2" stroke-width="2.5" stroke-linejoin="round"/>
+        ${ripples}
+        <ellipse cx="478" cy="314" rx="15" ry="6" fill="none" stroke="#ff6b8b" stroke-width="7"/><ellipse cx="478" cy="314" rx="15" ry="6" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="7 8.7"/>
+        <path d="M557 300 Q551 288 559 288 Q564 290 562 300 M567 303 Q561 291 569 291 Q574 293 572 303 M555 297 H575" stroke="#c9ced6" stroke-width="2.6" fill="none" stroke-linecap="round"/>`; break;
     }
     default: // cottage
       inner = `<rect x="252" y="52" width="34" height="76" fill="#c9735c"/><rect x="246" y="46" width="46" height="14" rx="5" fill="#a8553f"/>

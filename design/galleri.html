@@ -10,5 +10,5 @@ import * as art from '../js/art.js'; import { CHARACTERS, HOUSES } from '../js/d
 const all=[...Object.values(CHARACTERS), ...HOUSES.slice(1).flatMap(h=>h.family)];
 figs.innerHTML=all.map(p=>`<div class="f">${art.personSVG(p)}${p.name}</div>`).join('');
 heads.innerHTML=all.map(p=>`<div class="f h">${art.personSVG(p,{head:true})}</div>`).join('');
-houses.innerHTML=HOUSES.slice(0,2).map(h=>`<div class="f house">${art.houseSVG(h)}</div>`).join('');
+houses.innerHTML=[...HOUSES.slice(0,2), HOUSES.find(h=>h.id==='farmor')].map(h=>`<div class="f house">${art.houseSVG(h)}</div>`).join('');
 </script></body></html>
