@@ -134,3 +134,11 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
 .smoke circle { animation: puff 4s ease-out infinite; transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; }
 .smoke circle:nth-child(2) { animation-delay: 1.2s; } .smoke circle:nth-child(3) { animation-delay: 2.4s; }
 @keyframes puff { 0% { opacity: 0; transform: translateY(8px) scale(.5); } 25% { opacity: .85; } 100% { opacity: 0; transform: translateY(-26px) scale(1.4); } }
+
+#splash { position: fixed; inset: 0; z-index: 100; background: linear-gradient(#8fd3ff, #e6f7ff); display: flex; align-items: center; justify-content: center; transition: opacity .4s; }
+#splash.out { opacity: 0; pointer-events: none; }
+.sp-in { text-align: center; color: #fff; font-weight: 800; font-size: 4vh; text-shadow: 0 .4vh 0 rgba(0,0,0,.12); }
+.sp-dots { display: flex; gap: 2vh; justify-content: center; margin-bottom: 2.5vh; }
+.sp-dots i { width: 5vh; height: 5vh; border-radius: 50%; background: #ff8fab; box-shadow: 0 .8vh 0 rgba(0,0,0,.12); animation: spdot .9s ease-in-out infinite; }
+.sp-dots i:nth-child(2) { background: #ffd23f; animation-delay: .15s; } .sp-dots i:nth-child(3) { background: #6bcb77; animation-delay: .3s; }
+@keyframes spdot { 50% { transform: translateY(-3vh); } }

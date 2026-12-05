@@ -298,4 +298,29 @@ buildBackdrop();
 requestAnimationFrame(sizeLayers);
 addEventListener('load', sizeLayers);
 
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+// ---------- Uppstart & automatisk uppdatering ----------
+const splash = $('#splash');
+const hideSplash = () => { if (!splash.isConnected) return; splash.classList.add('out'); setTimeout(() => splash.remove(), 450); };
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  const had = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!had || reloading) return;
+    const last = +sessionStorage.getItem('nova.reload') || 0; // skydd mot omladdningsloop
+    if (Date.now() - last < 15000) return;
+    reloading = true;
+    sessionStorage.setItem('nova.reload', Date.now());
+    location.reload();
+  });
+  const t0 = performance.now();
+  const done = () => setTimeout(hideSplash, Math.max(0, 700 - (performance.now() - t0)));
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    if (!had) return done();
+    const failsafe = setTimeout(done, 8000);
+    return reg.update().then(() => {
+      if (reg.installing || reg.waiting) { $('.sp-txt').textContent = 'Uppdaterar…'; } // sidan laddas om när nya versionen tagit över
+      else { clearTimeout(failsafe); done(); }
+    });
+  }).catch(done);
+} else setTimeout(hideSplash, 600);
+
