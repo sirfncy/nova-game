@@ -333,15 +333,17 @@ function driveCar(car) {
   car.dataset.away = 1;
   sfx.honk();
   restart(car, 'honk');
-  const r = car.getBoundingClientRect(), out = -(r.right + vhPx(12));
+  // Kör ut ur hela gatan (inte bara skärmen) åt vänster och kommer tillbaka från gatans högra ände
+  const r = car.getBoundingClientRect(), sr = street.getBoundingClientRect();
+  const baseX = r.left - sr.left, out = -(baseX + r.width + vhPx(12));
+  const ms = d => Math.min(10000, Math.max(1800, Math.abs(d) / vhPx(45) * 1000));
   setTimeout(() => { sfx.vroom(); car.classList.add('driving'); }, 350);
-  const go = car.animate([{ translate: '0px 0px' }, { translate: `${out}px 0px` }], { duration: 1800, delay: 350, easing: 'cubic-bezier(.55,0,.9,.7)', fill: 'forwards' });
+  const go = car.animate([{ translate: '0px 0px' }, { translate: `${out}px 0px` }], { duration: ms(out), delay: 350, easing: 'cubic-bezier(.55,0,.9,.7)', fill: 'forwards' });
   go.onfinish = () => setTimeout(() => {
-    const r2 = car.getBoundingClientRect(), base = r2.left - out;
-    const from = innerWidth - base + vhPx(12);
+    const from = street.scrollWidth - baseX + vhPx(12);
     go.cancel();
     sfx.vroom();
-    car.animate([{ translate: `${from}px 0px` }, { translate: '0px 0px' }], { duration: 2400, easing: 'cubic-bezier(.15,.6,.35,1)' }).onfinish = () => {
+    car.animate([{ translate: `${from}px 0px` }, { translate: '0px 0px' }], { duration: ms(from) * 1.3, easing: 'cubic-bezier(.15,.6,.35,1)' }).onfinish = () => {
       car.classList.remove('driving'); delete car.dataset.away; sfx.honk();
     };
   }, rnd(2500, 4500));
