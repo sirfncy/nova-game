@@ -29,7 +29,7 @@ export const HOUSES = [
   {
     id: 'nova', style: 'villa', wall: '#cdd6e8', roof: '#2b2d33', door: '#fbfbf8',
     room: { wall: '#fff0f3', floor: '#e3b490' },
-    game: 'puzzle', pictures: ['family', 'echo', 'kada'], image: null,
+    game: 'puzzle', photos: ['assets/photos/nova1.jpg', 'assets/photos/nova2.jpg', 'assets/photos/nova3.jpg'], image: null,
     family: [CHARACTERS.mamma, CHARACTERS.nova, CHARACTERS.pappa, CHARACTERS.kada, CHARACTERS.echo]
   },
   {
@@ -47,7 +47,7 @@ export const HOUSES = [
     ]
   },
   {
-    id: 'farmor', style: 'pool', wall: '#f7a8a0', roof: '#8c5a3c', door: '#fff3e0',
+    id: 'farmor', style: 'pool', wall: '#c3c7ce', roof: '#4a4d56', door: '#fff3e0',
     room: { wall: '#ffd9d3', floor: '#d9a27a' },
     game: 'shapes', photo: null, image: null,
     family: [

@@ -307,7 +307,7 @@ const door = (x, y, w, h, c, extra = '') => {
 
 export function houseSVG(h) {
   const { wall, roof, door: dc } = h;
-  const W = h.style === 'pool' ? 600 : h.style === 'villa' ? 480 : h.style === 'tower' ? 400 : 360;
+  const W = h.style === 'pool' ? 880 : h.style === 'villa' ? 480 : h.style === 'tower' ? 520 : 360;
   const shadow = `<ellipse cx="${W / 2}" cy="334" rx="${W / 2 - 8}" ry="10" fill="rgba(0,0,0,.14)"/>`;
   let inner = '';
   switch (h.style) {
@@ -327,24 +327,25 @@ export function houseSVG(h) {
         <rect x="150" y="76" width="60" height="44" rx="6" fill="#fff"/><path d="M150 76L210 120M210 76L150 120" stroke="${roof}" stroke-width="5"/>
         ${win(62, 190, 44, 44)}${win(254, 190, 44, 44)}
         ${door(120, 222, 120, 110, dc, `<path d="M120 222L240 332M240 222L120 332" stroke="${roof}" stroke-width="6" opacity=".7"/>`)}`; break;
-    case 'tower': { // stort trevåningshus i rött trä med vita knutar (mormor & morfar)
-      const boards = Array.from({ length: 27 }, (_, i) => `<path d="M${50 + i * 11} 96 V330" stroke="#000" stroke-width="1.2" opacity=".1"/>`).join('');
+    case 'tower': { // stort trevåningshus i rött trä med vita knutar (mormor & morfar), bredare version
+      const dx = 120, cx = 200 + dx / 2, R = 356 + dx;
+      const boards = Array.from({ length: 39 }, (_, i) => `<path d="M${50 + i * 11} 96 V330" stroke="#000" stroke-width="1.2" opacity=".1"/>`).join('');
       const tw = (x, y, w, h) => `<rect x="${x - 4}" y="${y - 4}" width="${w + 8}" height="${h + 8}" rx="4" fill="#fbfaf6"/>${win(x, y, w, h, false)}`;
-      const cols = [74, 168, 262];
-      inner = `<rect x="262" y="22" width="28" height="58" fill="#8f3a2f"/><rect x="256" y="16" width="40" height="11" rx="4" fill="#6f2b23"/>
-        <rect x="44" y="92" width="312" height="240" rx="4" fill="${wall}"/>${boards}
-        <path d="M44 92 L200 30 L356 92Z" fill="${wall}"/>
-        <path d="M28 100 L200 24 L372 100" stroke="${roof}" stroke-width="18" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-        <path d="M36 106 L200 34 L364 106" stroke="#fbfaf6" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-        <rect x="38" y="98" width="12" height="234" rx="3" fill="#fbfaf6"/><rect x="350" y="98" width="12" height="234" rx="3" fill="#fbfaf6"/>
-        <rect x="44" y="168" width="312" height="6" fill="#fbfaf6"/><rect x="44" y="244" width="312" height="6" fill="#fbfaf6"/>
-        <circle cx="200" cy="70" r="15" fill="#fbfaf6"/><circle cx="200" cy="70" r="10" fill="#bfe6ff"/><path d="M200 60 V80 M190 70 H210" stroke="#fbfaf6" stroke-width="3"/>
+      const cols = [87, 181, 275, 369];
+      inner = `<rect x="${cx + 62}" y="22" width="28" height="58" fill="#8f3a2f"/><rect x="${cx + 56}" y="16" width="40" height="11" rx="4" fill="#6f2b23"/>
+        <rect x="44" y="92" width="${R - 44}" height="240" rx="4" fill="${wall}"/>${boards}
+        <path d="M44 92 L${cx} 30 L${R} 92Z" fill="${wall}"/>
+        <path d="M28 100 L${cx} 24 L${R + 16} 100" stroke="${roof}" stroke-width="18" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M36 106 L${cx} 34 L${R + 8} 106" stroke="#fbfaf6" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        <rect x="38" y="98" width="12" height="234" rx="3" fill="#fbfaf6"/><rect x="${R - 6}" y="98" width="12" height="234" rx="3" fill="#fbfaf6"/>
+        <rect x="44" y="168" width="${R - 44}" height="6" fill="#fbfaf6"/><rect x="44" y="244" width="${R - 44}" height="6" fill="#fbfaf6"/>
+        <circle cx="${cx}" cy="70" r="15" fill="#fbfaf6"/><circle cx="${cx}" cy="70" r="10" fill="#bfe6ff"/><path d="M${cx} 60 V80 M${cx - 10} 70 H${cx + 10}" stroke="#fbfaf6" stroke-width="3"/>
         ${cols.map(x => tw(x, 110, 64, 44)).join('')}
         ${cols.map(x => tw(x, 186, 64, 44)).join('')}
-        ${tw(70, 262, 64, 40)}${tw(266, 262, 64, 40)}
-        <rect x="166" y="248" width="68" height="84" rx="4" fill="#fbfaf6"/>
-        ${door(172, 256, 56, 76, dc, `<rect x="182" y="266" width="36" height="22" rx="4" fill="#bfe6ff" opacity=".9"/>`)}
-        <rect x="160" y="326" width="80" height="8" rx="3" fill="#9a9ea6"/>`; break;
+        ${[62, 146].map(x => tw(x, 262, 64, 40) + tw(2 * cx - x - 64, 262, 64, 40)).join('')}
+        <rect x="${cx - 34}" y="248" width="68" height="84" rx="4" fill="#fbfaf6"/>
+        ${door(cx - 28, 256, 56, 76, dc, `<rect x="${cx - 18}" y="266" width="36" height="22" rx="4" fill="#bfe6ff" opacity=".9"/>`)}
+        <rect x="${cx - 40}" y="326" width="80" height="8" rx="3" fill="#9a9ea6"/>`; break;
     }
     case 'villa': { // långt enplanshus med solceller (familjen Seres)
       const panels = [0, 1].map(r => Array.from({ length: 10 }, (_, i) => {
@@ -370,37 +371,40 @@ export function houseSVG(h) {
         <g fill="#fff">${[444, 454, 464, 474].map(x => `<path d="M${x} 330 V300 l3 -4 l3 4 V330Z"/>`).join('')}<rect x="440" y="306" width="40" height="4"/><rect x="440" y="320" width="40" height="4"/></g>
         ${stones}`; break;
     }
-    case 'pool': { // tvåvånings trähus med balkong, och en pool bredvid (farmor & farfar)
-      const trim = '#fbfaf6', wood = '#e6b878', woodD = '#c98f52';
-      const boards = Array.from({ length: 28 }, (_, i) => `<path d="M${36 + i * 11.4} 112 V332" stroke="#000" stroke-width="1.1" opacity=".07"/>`).join('');
+    case 'pool': { // lågt, brett tvåvånings hus i grått med balkong, och en pool bredvid (farmor & farfar)
+      const trim = '#fbfaf6', wood = '#e6b878', woodD = '#c98f52', cx = 330;
+      const boards = Array.from({ length: 53 }, (_, i) => `<path d="M${36 + i * 11.4} 152 V332" stroke="#000" stroke-width="1.1" opacity=".07"/>`).join('');
       const tw = (x, y, w, h) => `<rect x="${x - 4}" y="${y - 4}" width="${w + 8}" height="${h + 8}" rx="4" fill="${trim}"/>${win(x, y, w, h, false)}`;
-      const balusters = Array.from({ length: 11 }, (_, i) => `<path d="M${137 + i * 11.6} 192 V212" stroke="${wood}" stroke-width="3.4" stroke-linecap="round"/>`).join('');
+      const row = (y, h) => [50, 126, 202].map(x => tw(x, y, 54, h) + tw(2 * cx - x - 54, y, 54, h)).join('');
+      const balusters = Array.from({ length: 9 }, (_, i) => `<path d="M${285 + i * 11.4} 219 V236" stroke="${wood}" stroke-width="3.4" stroke-linecap="round"/>`).join('');
       const ripples = `<path d="M412 308 q8 -4 16 0 t16 0 t16 0 M470 322 q10 -4 20 0 t20 0 t20 0 M404 322 q8 -3 16 0 t16 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>`;
-      inner = `<rect x="270" y="40" width="28" height="64" fill="#b8644c"/><rect x="264" y="34" width="40" height="12" rx="4" fill="#8f4a38"/>
-        <rect x="30" y="112" width="320" height="220" rx="4" fill="${wall}"/>${boards}
-        <path d="M30 112 L190 40 L350 112Z" fill="${wall}"/>
-        <path d="M14 122 L190 32 L366 122" stroke="${roof}" stroke-width="18" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-        <path d="M24 128 L190 43 L356 128" stroke="${trim}" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-        <rect x="24" y="118" width="12" height="214" rx="3" fill="${trim}"/><rect x="344" y="118" width="12" height="214" rx="3" fill="${trim}"/>
-        <rect x="30" y="218" width="320" height="7" fill="${trim}"/>
-        <circle cx="190" cy="82" r="16" fill="${trim}"/><circle cx="190" cy="82" r="11" fill="#bfe6ff"/><path d="M190 71 V93 M179 82 H201" stroke="${trim}" stroke-width="3"/>
-        ${tw(56, 138, 60, 54)}${tw(264, 138, 60, 54)}${tw(56, 254, 64, 46)}${tw(262, 254, 64, 46)}
-        <rect x="156" y="130" width="68" height="90" rx="4" fill="${trim}"/><rect x="162" y="136" width="56" height="78" rx="3" fill="#bfe6ff"/>
-        <path d="M190 136 V214 M162 172 H218" stroke="${trim}" stroke-width="3.5"/>
-        ${door(162, 246, 56, 86, dc, `<rect x="172" y="256" width="36" height="22" rx="4" fill="#bfe6ff" opacity=".9"/>`)}
-        <rect x="130" y="224" width="6" height="108" rx="2" fill="${trim}"/><rect x="244" y="224" width="6" height="108" rx="2" fill="${trim}"/>
-        <rect x="124" y="212" width="132" height="14" rx="4" fill="${wood}"/><rect x="124" y="222" width="132" height="4" rx="2" fill="${woodD}" opacity=".5"/>
-        ${balusters}<rect x="130" y="186" width="120" height="7" rx="3.5" fill="${wood}"/><rect x="128" y="182" width="7" height="32" rx="3" fill="${wood}"/><rect x="245" y="182" width="7" height="32" rx="3" fill="${wood}"/>
-        <rect x="150" y="326" width="80" height="8" rx="3" fill="#9a9ea6"/>
-        <rect x="88" y="308" width="22" height="20" rx="4" fill="#b9714a"/><circle cx="99" cy="302" r="9" fill="#ff7aa2"/><circle cx="92" cy="298" r="6" fill="#ffd23f"/><circle cx="106" cy="298" r="6" fill="#fff"/>
-        <rect x="278" y="308" width="22" height="20" rx="4" fill="#b9714a"/><circle cx="289" cy="302" r="9" fill="#ffd23f"/><circle cx="283" cy="298" r="6" fill="#ff7aa2"/><circle cx="296" cy="298" r="6" fill="#fff"/>
+      inner = `<rect x="500" y="84" width="26" height="60" fill="#b8644c"/><rect x="494" y="78" width="38" height="12" rx="4" fill="#8f4a38"/>
+        <rect x="30" y="152" width="600" height="180" rx="4" fill="${wall}"/>${boards}
+        <path d="M30 152 L${cx} 108 L630 152Z" fill="${wall}"/>
+        <path d="M14 158 L${cx} 100 L646 158" stroke="${roof}" stroke-width="18" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M24 165 L${cx} 110 L636 165" stroke="${trim}" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        <rect x="24" y="158" width="12" height="174" rx="3" fill="${trim}"/><rect x="624" y="158" width="12" height="174" rx="3" fill="${trim}"/>
+        <rect x="30" y="242" width="600" height="7" fill="${trim}"/>
+        <circle cx="${cx}" cy="136" r="13" fill="${trim}"/><circle cx="${cx}" cy="136" r="9" fill="#bfe6ff"/><path d="M${cx} 127 V145 M${cx - 9} 136 H${cx + 9}" stroke="${trim}" stroke-width="2.6"/>
+        ${row(170, 46)}${row(262, 40)}
+        <rect x="298" y="156" width="64" height="86" rx="4" fill="${trim}"/><rect x="304" y="162" width="52" height="74" rx="3" fill="#bfe6ff"/>
+        <path d="M${cx} 162 V236 M304 198 H356" stroke="${trim}" stroke-width="3.5"/>
+        ${door(304, 252, 52, 80, dc, `<rect x="312" y="262" width="36" height="20" rx="4" fill="#bfe6ff" opacity=".9"/>`)}
+        <rect x="272" y="250" width="6" height="82" rx="2" fill="${trim}"/><rect x="382" y="250" width="6" height="82" rx="2" fill="${trim}"/>
+        <rect x="264" y="236" width="132" height="14" rx="4" fill="${wood}"/><rect x="264" y="246" width="132" height="4" rx="2" fill="${woodD}" opacity=".5"/>
+        ${balusters}<rect x="272" y="212" width="116" height="7" rx="3.5" fill="${wood}"/><rect x="270" y="208" width="7" height="30" rx="3" fill="${wood}"/><rect x="383" y="208" width="7" height="30" rx="3" fill="${wood}"/>
+        <rect x="290" y="326" width="80" height="8" rx="3" fill="#9a9ea6"/>
+        <rect x="282" y="310" width="20" height="18" rx="4" fill="#b9714a"/><circle cx="292" cy="304" r="8" fill="#ff7aa2"/><circle cx="286" cy="300" r="5.5" fill="#ffd23f"/><circle cx="298" cy="300" r="5.5" fill="#fff"/>
+        <rect x="358" y="310" width="20" height="18" rx="4" fill="#b9714a"/><circle cx="368" cy="304" r="8" fill="#ffd23f"/><circle cx="362" cy="300" r="5.5" fill="#ff7aa2"/><circle cx="374" cy="300" r="5.5" fill="#fff"/>
+        <g transform="translate(280 0)">
         <path d="M398 292 H548 L586 334 H360Z" fill="#efe9dd" stroke="#efe9dd" stroke-width="8" stroke-linejoin="round"/>
         <path d="M398 292 H548 L586 334 H360Z" fill="none" stroke="#d6cfbf" stroke-width="2" stroke-linejoin="round" transform="translate(0 4)" opacity=".7"/>
         <path d="M406 300 H540 L568 327 H380Z" fill="#46bfe8"/><path d="M406 300 H540 L546 306 H400Z" fill="#7fd9f3"/>
         <path d="M406 300 H540 L568 327 H380Z" fill="none" stroke="#2fa7d2" stroke-width="2.5" stroke-linejoin="round"/>
         ${ripples}
         <ellipse cx="478" cy="314" rx="15" ry="6" fill="none" stroke="#ff6b8b" stroke-width="7"/><ellipse cx="478" cy="314" rx="15" ry="6" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="7 8.7"/>
-        <path d="M557 300 Q551 288 559 288 Q564 290 562 300 M567 303 Q561 291 569 291 Q574 293 572 303 M555 297 H575" stroke="#c9ced6" stroke-width="2.6" fill="none" stroke-linecap="round"/>`; break;
+        <path d="M557 300 Q551 288 559 288 Q564 290 562 300 M567 303 Q561 291 569 291 Q574 293 572 303 M555 297 H575" stroke="#c9ced6" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        </g>`; break;
     }
     default: // cottage
       inner = `<rect x="252" y="52" width="34" height="76" fill="#c9735c"/><rect x="246" y="46" width="46" height="14" rx="5" fill="#a8553f"/>

@@ -5,7 +5,8 @@ import { sfx } from '../audio.js';
 export default function start(root, ctx) {
   const { house } = ctx;
   const kind = house.pictures ? house.pictures[Math.floor(Math.random() * house.pictures.length)] : house.picture;
-  const src = house.photo || pictureURI(kind || 'meadow');
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const src = (house.photos && house.photos.length) ? pick(house.photos) : house.photo || pictureURI(kind || 'meadow');
   const cols = (house.puzzle && house.puzzle.cols) || 2, rows = (house.puzzle && house.puzzle.rows) || 2;
   let dead = false;
   const img = new Image();
