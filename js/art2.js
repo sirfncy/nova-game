@@ -405,8 +405,14 @@ const FOOD = {
   carrot: ['Morot', fsvg('0 0 80 40', '<path d="M10 14 Q8 24 14 28 L58 22 Q70 20 70 18 Q70 14 58 12 L18 8Q10 8 10 14Z" fill="#ff8a1e"/><path d="M60 14 L74 6 M60 18 L76 18 M60 22 L74 30" stroke="#4caf50" stroke-width="4" stroke-linecap="round"/>')]
 };
 // Bara en sort mat per ställe, olika på olika ställen (vinden hos farfar: bara ölburkar)
-const HOUSE_FOOD = { nova: 'strawberry', mormor: 'pancake', farmor: 'hotdog', attic: 'beer', tyringe: 'sandwich', tyringe2: 'cheese', gbg: 'banana' };
-export const foodFor = id => Array(3).fill(FOOD[HOUSE_FOOD[id] || 'apple']);
+// Godis hos Josefin och Jonatan (och i källaren): tre sorter
+Object.assign(FOOD, {
+  lollipop: ['Klubba', fsvg('0 0 80 40', '<path d="M34 20 H74" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="26" cy="20" r="16" fill="#ff5d8f"/><path d="M26 20 m-4 0 a4 4 0 1 1 4 4 a8 8 0 1 1 -8 -8 a12 12 0 1 1 12 12" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>')],
+  wrapped: ['Karamell', fsvg('0 0 80 40', '<path d="M4 8 L22 17 V23 L4 32Z M76 8 L58 17 V23 L76 32Z" fill="#7cd4ff"/><rect x="18" y="8" width="44" height="24" rx="10" fill="#4da3ff"/><path d="M28 10 Q24 20 28 30 M40 9 Q36 20 40 31 M52 10 Q48 20 52 30" stroke="#fff" stroke-width="2.4" fill="none" opacity=".7"/>')],
+  gummy: ['Nalle', fsvg('0 0 80 40', '<circle cx="28" cy="9" r="6" fill="#ff9b2f"/><circle cx="52" cy="9" r="6" fill="#ff9b2f"/><ellipse cx="40" cy="20" rx="17" ry="14" fill="#ff9b2f"/><ellipse cx="40" cy="22" rx="9" ry="8" fill="#ffc46b"/><circle cx="34" cy="17" r="2" fill="#2a221e"/><circle cx="46" cy="17" r="2" fill="#2a221e"/><path d="M36 22 Q40 26 44 22" stroke="#7a4210" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="25" cy="33" rx="6" ry="5" fill="#ff9b2f"/><ellipse cx="55" cy="33" rx="6" ry="5" fill="#ff9b2f"/><path d="M32 12 Q36 9 40 11" stroke="#fff" stroke-width="2" fill="none" opacity=".6" stroke-linecap="round"/>')]
+});
+const HOUSE_FOOD = { nova: 'strawberry', mormor: 'pancake', farmor: 'hotdog', attic: 'beer', tyringe: 'sandwich', tyringe2: ['lollipop', 'wrapped', 'gummy'], cellar: ['gummy', 'lollipop', 'wrapped'], gbg: 'banana' };
+export const foodFor = id => { const k = HOUSE_FOOD[id] || 'apple'; return Array.isArray(k) ? k.map(x => FOOD[x]) : Array(3).fill(FOOD[k]); };
 
 // ---------- Vägskylt med pil som man trycker på för att åka till en annan gata ----------
 export function dirSignSVG(name, dir) {
@@ -417,4 +423,51 @@ export function dirSignSVG(name, dir) {
     <rect x="${w / 2 - 5}" y="50" width="10" height="116" rx="4" fill="#8a8f98"/>
     <path d="M${dir > 0 ? 6 : 22} 8 H${dir > 0 ? w - 22 : w - 6} ${dir > 0 ? `L${w - 4} 29 L${w - 22} 50 H6` : `V50 H22 L4 29 L22 8`}Z" fill="#2f6fb8" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
     ${arrow}<text x="${tx}" y="38" text-anchor="middle" font-family="ui-rounded, system-ui, sans-serif" font-weight="800" font-size="24" fill="#fff">${name}</text></svg>`;
+}
+
+
+// ---------- Källaren hos Josefin och Jonatan: datorer, sällskapsspel, tärning ----------
+const checker = () => { let r = ''; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if ((x + y) % 2) r += `<rect x="${8 + x * 14}" y="${8 + y * 14}" width="14" height="14" fill="#6b4a33"/>`; return r; };
+export const diceSVG = n => {
+  const P = { 1: [[50, 50]], 2: [[30, 30], [70, 70]], 3: [[28, 28], [50, 50], [72, 72]], 4: [[30, 30], [70, 30], [30, 70], [70, 70]], 5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]], 6: [[30, 26], [70, 26], [30, 50], [70, 50], [30, 74], [70, 74]] }[n];
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="6" width="88" height="88" rx="18" fill="#fff" stroke="#d9d4e0" stroke-width="4"/>${P.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="#e5384a"/>`).join('')}</svg>`;
+};
+export function cellarHTML() {
+  const pc = (cls, left) => `<button class="pc ${cls}" style="left:${left}%" aria-label="Dator"><div class="pc-body"><div class="pc-screen"></div></div><div class="pc-neck"></div><div class="pc-foot"></div><div class="pc-kb"></div></button>`;
+  return `<svg class="window w-cellar" viewBox="0 0 100 60" overflow="visible"><rect x="2" y="2" width="96" height="56" rx="8" fill="#fff"/><rect x="8" y="8" width="84" height="44" rx="4" fill="#bfe6ff"/><circle cx="72" cy="26" r="9" fill="#fff7c2"/><path d="M8 52 Q30 36 52 46 Q72 38 92 48 V52Z" fill="#8fd7a0"/><path d="M50 8 V52" stroke="#fff" stroke-width="3"/></svg>
+    <div class="cdesk"><div class="cdesk-top"></div><i class="l1"></i><i class="l2"></i>${pc('pc1', 6)}${pc('pc2', 52)}</div>
+    <svg class="posterc" viewBox="0 0 70 90" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="64" height="84" rx="5" fill="#fff"/><rect x="9" y="9" width="52" height="72" rx="3" fill="#2b2f5a"/><circle cx="35" cy="34" r="14" fill="#ffd93d"/><path d="M12 80 L26 56 L38 70 L48 58 L60 80Z" fill="#6bcb77"/><circle cx="18" cy="20" r="1.6" fill="#fff"/><circle cx="52" cy="16" r="1.6" fill="#fff"/><circle cx="48" cy="46" r="1.2" fill="#fff"/></svg>
+    <button class="board" aria-label="Spelbräde"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="116" height="116" rx="8" fill="#a9754a"/><rect x="6" y="6" width="108" height="108" rx="5" fill="#f1dcb4"/>${checker()}
+      <g class="pieces"><circle class="pi" cx="29" cy="29" r="5.5" fill="#e5384a"/><circle class="pi" cx="71" cy="43" r="5.5" fill="#e5384a"/><circle class="pi" cx="43" cy="85" r="5.5" fill="#3b82f6"/><circle class="pi" cx="85" cy="71" r="5.5" fill="#3b82f6"/><circle class="pi" cx="57" cy="57" r="5.5" fill="#ffd93d"/></g></svg></button>
+    <button class="dice" aria-label="Tärning">${diceSVG(5)}</button>
+    <button class="gboxes" aria-label="Spel"><svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg"><g class="gb3"><rect x="14" y="4" width="92" height="22" rx="4" fill="#ffb347"/><text x="60" y="20" text-anchor="middle" font-size="14" font-weight="800" font-family="ui-rounded,system-ui,sans-serif" fill="#fff">PUSSEL</text></g><rect x="6" y="28" width="108" height="26" rx="4" fill="#4da3ff"/><text x="60" y="47" text-anchor="middle" font-size="15" font-weight="800" font-family="ui-rounded,system-ui,sans-serif" fill="#fff">SCHACK</text><rect x="0" y="56" width="120" height="30" rx="4" fill="#e5384a"/><text x="60" y="77" text-anchor="middle" font-size="16" font-weight="800" font-family="ui-rounded,system-ui,sans-serif" fill="#fff">LUDO</text></svg></button>`;
+}
+
+// ---------- Bolibompa-draken ----------
+export function dragonSVG() {
+  const G = '#3fae4a', GD = '#2e8f3b', BELLY = '#f6e27a', PL = '#f58a2c';
+  return `<svg viewBox="0 0 240 190" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+    <path d="M66 128 Q18 132 12 100 Q10 80 28 78 Q22 92 38 104 Q52 112 72 108Z" fill="${G}"/>
+    <path d="M30 80 l-8 -14 l16 6z M16 96 l-14 -6 l14 -8z" fill="${PL}"/>
+    <g class="rleg rl-a" style="transform-origin:96px 138px"><rect x="86" y="132" width="26" height="40" rx="12" fill="${GD}"/><ellipse cx="102" cy="172" rx="22" ry="9" fill="${GD}"/><path d="M86 174 v-4 M98 176 v-5 M110 176 v-5" stroke="#fff3c4" stroke-width="4" stroke-linecap="round"/></g>
+    <g class="rleg rl-b" style="transform-origin:150px 138px"><rect x="138" y="132" width="26" height="40" rx="12" fill="${G}"/><ellipse cx="156" cy="172" rx="22" ry="9" fill="${G}"/><path d="M140 174 v-4 M152 176 v-5 M164 176 v-5" stroke="#fff3c4" stroke-width="4" stroke-linecap="round"/></g>
+    <path d="M62 86 Q58 40 100 36 Q132 34 142 64 L120 62 L106 50 L96 62 L80 52Z" fill="${PL}" opacity="0"/>
+    <ellipse cx="116" cy="102" rx="64" ry="50" fill="${G}"/>
+    <path d="M70 70 L78 46 L88 66 L100 40 L110 62 L124 38 L130 62 L146 44 L146 70Z" fill="${PL}"/>
+    <ellipse cx="122" cy="116" rx="40" ry="34" fill="${BELLY}"/>
+    <path d="M88 104 H156 M86 118 H158 M92 132 H152" stroke="#e5c24a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <g class="rarm ra-a" style="transform-origin:94px 98px"><path d="M94 98 Q74 116 80 134" stroke="${GD}" stroke-width="16" fill="none" stroke-linecap="round"/><circle cx="80" cy="136" r="9" fill="${GD}"/></g>
+    <path d="M150 70 Q196 56 192 24 Q186 18 176 24 Q170 44 146 54Z" fill="${G}"/>
+    <path d="M176 22 Q168 4 180 -2 Q190 6 184 22Z" fill="${PL}"/>
+    <ellipse cx="184" cy="44" rx="40" ry="34" fill="${G}"/>
+    <path d="M186 60 Q226 52 232 66 Q232 84 206 86 Q180 86 168 72Z" fill="${G}"/>
+    <path d="M190 70 Q218 78 230 68 Q226 84 204 85 Q186 84 190 70Z" fill="${BELLY}"/>
+    <path d="M200 74 Q214 80 226 72" stroke="#7a3a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="222" cy="62" r="3" fill="${GD}"/>
+    <circle cx="176" cy="36" r="13" fill="#fff"/><circle cx="180" cy="37" r="7" fill="#2a221e"/><circle cx="182" cy="34" r="2.6" fill="#fff"/>
+    <path d="M166 22 Q176 14 188 20" stroke="${GD}" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="170" cy="60" rx="7" ry="4" fill="#ff9aa8" opacity=".5"/>
+    <path d="M152 36 Q146 22 156 14 Q162 26 160 38Z" fill="${PL}"/>
+    <g class="rarm ra-b" style="transform-origin:150px 98px"><path d="M150 98 Q172 112 168 132" stroke="${G}" stroke-width="16" fill="none" stroke-linecap="round"/><circle cx="168" cy="134" r="9" fill="${G}"/></g>
+  </svg>`;
 }

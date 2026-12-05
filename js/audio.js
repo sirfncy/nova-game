@@ -50,5 +50,6 @@ export const sfx = {
   poof() { tone(600, { dur: 0.18, type: 'triangle', vol: 0.15, to: 1500 }); tone(1200, { at: 0.08, dur: 0.2, vol: 0.1, to: 2400 }); },
   yum() { tone(523, { dur: 0.18, vol: 0.18 }); tone(784, { at: 0.16, dur: 0.3, vol: 0.18 }); },
   hammer() { tone(260, { dur: 0.06, type: 'square', vol: 0.18, to: 120 }); tone(1600, { dur: 0.04, type: 'triangle', vol: 0.08, to: 900 }); },
+  roar() { tone(130, { dur: 0.8, type: 'sawtooth', vol: 0.16, to: 70 }); tone(190, { at: 0.05, dur: 0.7, type: 'square', vol: 0.06, to: 100 }); tone(520, { at: 0.5, dur: 0.3, type: 'triangle', vol: 0.1, to: 880 }); },
   win() { [0, 2, 4, 7, 4, 7].forEach((n, i) => tone(MAJ[n], { at: i * 0.13, dur: 0.45, vol: 0.25 })); tone(1318.5, { at: 0.85, dur: 0.8, vol: 0.2 }); }
 };

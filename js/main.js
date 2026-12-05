@@ -89,12 +89,13 @@ function critter(cls, html, h, label) {
   return c;
 }
 function critterSound(c) {
-  if (c.classList.contains('pet')) { sfx.bark(); restart(c, 'bark'); }
+  if (c.classList.contains('dragon')) dragonRoar();
+  else if (c.classList.contains('pet')) { sfx.bark(); restart(c, 'bark'); }
   else if (c.classList.contains('horse')) { sfx.neigh(); restart(c, 'munch'); }
   else { sfx.moo(); restart(c, 'munch'); }
 }
 
-const FAMILY = Object.fromEntries(HOUSES.flatMap(h => [...h.family, ...(h.upstairs || [])]).map(p => [p.name, p]));
+const FAMILY = Object.fromEntries(HOUSES.flatMap(h => [...h.family, ...(h.upstairs || []), ...(h.basement || [])]).map(p => [p.name, p]));
 
 function areaSign(name, dir) {
   const d = item(art2.dirSignSVG(name, dir), '19vh', 'sign');
@@ -223,7 +224,7 @@ function makeFruit(x, y, kind) {
   el.addEventListener('pointerdown', e => dragFruit(el, e));
   return el;
 }
-const EATERS = '.cow, .pet, .horse, .runner';
+const EATERS = '.cow, .pet, .horse, .runner, .dragon';
 function dragFruit(el, e) {
   const size = el.offsetHeight;
   e.preventDefault(); e.stopPropagation();
@@ -270,11 +271,11 @@ street.addEventListener('pointerdown', e => {
   if (!a || a._drag) return;
   e.stopPropagation(); // inte scrolla gatan med musen samtidigt
   a._drag = true;
-  if (a === runner) { // Pippi: fånga var hon är just nu och pausa springandet
+  if (a._w) { // Pippi och draken: fånga var de är just nu och pausa springandet
     const cur = a.getBoundingClientRect(), sr0 = street.getBoundingClientRect();
-    runAnim && runAnim.cancel(); clearTimeout(runTimer);
+    a._w.anim && a._w.anim.cancel(); clearTimeout(a._w.timer);
     a.classList.remove('running');
-    a._p = { x: cur.left - sr0.left, y: a._p.y }; setT(a, a._p); runX = a._p.x;
+    a._p = { x: cur.left - sr0.left, y: a._p.y }; setT(a, a._p); a._w.x = a._p.x;
   }
   const sx = e.clientX, sy = e.clientY, o = { ...a._p };
   let moved = false;
@@ -293,10 +294,10 @@ street.addEventListener('pointerdown', e => {
     a._p = p; setT(a, p);
   }, () => {
     a._drag = false;
-    if (a === runner) { runX = a._p.x; clearTimeout(runTimer); runTimer = setTimeout(runLoop, rnd(6000, 10000)); }
+    if (a._w) { a._w.x = a._p.x; clearTimeout(a._w.timer); a._w.timer = setTimeout(a._w.loop, rnd(6000, 10000)); }
     if (!moved) return;
     a.classList.remove('lifted');
-    if (tryBathe(a)) { if (a === runner) runX = a._p.x; return; }
+    if (tryBathe(a)) { if (a._w) a._w.x = a._p.x; return; }
     const y = a._p.y;
     a._p = { x: a._p.x, y: 0 }; setT(a, a._p);
     if (y < -5) a.animate([{ translate: `${a._p.x}px ${y}px` }, { translate: `${a._p.x}px 0px`, offset: .7 }, { translate: `${a._p.x}px ${-vhPx(1.5)}px`, offset: .85 }, { translate: `${a._p.x}px 0px` }],
@@ -398,31 +399,43 @@ setTimeout(driveBy, 9000);
 setTimeout(planeBy, 17000);
 
 // ---------- Flickan med röda flätor springer runt ----------
-let runner, runX = 0, runAnim = null, runTimer = 0;
-function makeRunner() {
-  runner = document.createElement('button');
-  runner.className = 'runner critter';
-  runner._p = { x: 0, y: 0 };
-  runner.setAttribute('aria-label', 'Flickan med flätorna');
-  runner.innerHTML = `<div class="rn-in">${art2.runnerSVG()}</div>`;
-  street.append(runner);
-  runX = vhPx(110);
-  runner._p = { x: runX, y: 0 };
-  runner.style.translate = `${runX}px 0px`;
-  runner.addEventListener('tap', () => { sfx.giggle(); runnerJump(); });
-  runTimer = setTimeout(runLoop, 6000);
+let runner, dragon;
+// En figur som springer runt på gatan av sig själv (och går att dra, mata och bada)
+function makeWalker(cls, label, svg, x0, { speed, wait, first, onTap }) {
+  const a = document.createElement('button');
+  a.className = cls + ' critter';
+  a.setAttribute('aria-label', label);
+  a.innerHTML = `<div class="rn-in">${svg}</div>`;
+  street.append(a);
+  const w = a._w = { x: x0, anim: null, timer: 0 };
+  a._p = { x: x0, y: 0 };
+  a.style.translate = `${x0}px 0px`;
+  a.addEventListener('tap', onTap);
+  w.loop = () => {
+    clearTimeout(w.timer);
+    if (state !== 'world' || a._drag || a.classList.contains('swim')) { w.timer = setTimeout(w.loop, 3000); return; }
+    const max = street.scrollWidth - a.offsetWidth;
+    const to = clamp(w.x + (Math.random() < .5 ? -1 : 1) * vhPx(rnd(15, 40)), 0, max), from = w.x;
+    a.classList.toggle('left', to < from);
+    a.classList.add('running');
+    w.anim = a.animate([{ translate: `${from}px 0px` }, { translate: `${to}px 0px` }], { duration: Math.abs(to - from) / vhPx(speed) * 1000 + 300, easing: 'ease-in-out' });
+    w.x = to; a.style.translate = `${to}px 0px`;
+    w.anim.onfinish = () => { a.classList.remove('running'); w.timer = setTimeout(w.loop, rnd(...wait)); };
+  };
+  w.timer = setTimeout(w.loop, first);
+  return a;
 }
-function runLoop() {
-  clearTimeout(runTimer);
-  if (state !== 'world' || runner._drag || runner.classList.contains('swim')) { runTimer = setTimeout(runLoop, 3000); return; }
-  const w = runner.offsetWidth, max = street.scrollWidth - w;
-  let to = clamp(runX + (Math.random() < .5 ? -1 : 1) * vhPx(rnd(15, 40)), 0, max);
-  runner.classList.toggle('left', to < runX);
-  runner.classList.add('running');
-  const from = runX;
-  runAnim = runner.animate([{ translate: `${from}px 0px` }, { translate: `${to}px 0px` }], { duration: Math.abs(to - from) / vhPx(38) * 1000 + 300, easing: 'ease-in-out' });
-  runX = to; runner.style.translate = `${to}px 0px`;
-  runAnim.onfinish = () => { runner.classList.remove('running'); runTimer = setTimeout(runLoop, rnd(9000, 18000)); };
+function makeRunner() {
+  runner = makeWalker('runner', 'Flickan med flätorna', art2.runnerSVG(), vhPx(110), { speed: 38, wait: [9000, 18000], first: 6000, onTap: () => { sfx.giggle(); runnerJump(); } });
+  dragon = makeWalker('dragon', 'Draken', art2.dragonSVG(), vhPx(260), { speed: 26, wait: [8000, 15000], first: 4000, onTap: () => dragonRoar() });
+}
+function dragonRoar() {
+  sfx.roar();
+  restart(dragon.firstChild, 'roar');
+  const r = dragon.getBoundingClientRect(), left = dragon.classList.contains('left');
+  const x = left ? r.left + r.width * .12 : r.left + r.width * .92, y = r.top + r.height * .36;
+  flyer('🔥', x, y, { dx: (left ? -1 : 1) * vhPx(14), dy: -6, size: 7, dur: 1100 });
+  setTimeout(() => burst(x, y, { n: 10, r: 60, colors: ['#ffd23f', '#ff8a1e', '#ff5d3f'] }), 150);
 }
 function runnerJump() {
   restart(runner.firstChild, 'flipjump');
@@ -595,15 +608,17 @@ function openRoom(h, up) {
   clearRoom();
   current = h; upstairs = up;
   roomEl.innerHTML = '';
-  const theme = up ? 'attic' : (h.room.theme || h.id);
+  // up: false (nedervåningen) | 'up' (vinden/övervåningen) | 'down' (källaren)
+  const cellar = up === 'down';
+  const theme = cellar ? 'cellar' : up ? 'attic' : (h.room.theme || h.id);
   const wide = h.id === 'nova' && !up;
   roomEl.classList.toggle('wide', wide);
   roomEl.scrollLeft = 0;
   const room = el('room t-' + theme + (wide ? ' wide' : ''));
-  room.style.setProperty('--wall', up ? '#efe2c9' : h.room.wall);
-  room.style.setProperty('--floor', up ? '#c9a27a' : h.room.floor);
-  room.innerHTML = `<div class="floor"></div><div class="rug"></div>${up ? art2.atticHTML() : art.roomHTML(theme)}`;
-  const people = (up ? h.upstairs : h.family) || [];
+  room.style.setProperty('--wall', cellar ? '#d9d3e6' : up ? '#efe2c9' : h.room.wall);
+  room.style.setProperty('--floor', cellar ? '#9d97ab' : up ? '#c9a27a' : h.room.floor);
+  room.innerHTML = `<div class="floor"></div><div class="rug"></div>${cellar ? art2.cellarHTML() : up ? art2.atticHTML() : art.roomHTML(theme)}`;
+  const people = (cellar ? h.basement : up ? h.upstairs : h.family) || [];
 
   // Lampa i taket (tänd/släck)
   const lamp = el('lamp on', art2.lampSVG(), 'button');
@@ -625,7 +640,7 @@ function openRoom(h, up) {
   // Hylla med korv med bröd (och Novas napp)
   const shelf = el('shelf', art2.shelfSVG());
   [10, 30, 50].forEach((x, i) => {
-    const [fname, fsvg] = art2.foodFor(up ? 'attic' : h.id)[i];
+    const [fname, fsvg] = art2.foodFor(cellar ? 'cellar' : up ? 'attic' : h.id)[i];
     const f = el('food', fsvg, 'button');
     f.style.left = x + '%'; f.style.bottom = 30 + i % 2 * 6 + '%';
     f.setAttribute('aria-label', fname);
@@ -683,10 +698,24 @@ function openRoom(h, up) {
   if (h.upstairs && !up) {
     const st = el('stairs', art2.stairsSVG(), 'button');
     st.setAttribute('aria-label', 'Gå upp');
-    st.addEventListener('tap', () => goFloor(st, true));
+    st.addEventListener('tap', () => goFloor(st, 'up'));
     room.append(st);
   }
-  if (up) {
+  // Källarluckan i golvet
+  if (h.basement && !up) {
+    const hatch = el('down hatch', art2.ladderDownSVG(), 'button');
+    hatch.setAttribute('aria-label', 'Gå ner i källaren');
+    hatch.addEventListener('tap', () => goFloor(hatch, 'down'));
+    room.append(hatch);
+  }
+  if (cellar) {
+    const st = el('stairs', art2.stairsSVG(), 'button');
+    st.setAttribute('aria-label', 'Gå upp');
+    st.addEventListener('tap', () => goFloor(st, false));
+    room.append(st);
+    cellarFun(room);
+  }
+  if (up && !cellar) {
     const dn = el('down', art2.ladderDownSVG(), 'button');
     dn.setAttribute('aria-label', 'Gå ner');
     dn.addEventListener('tap', () => goFloor(dn, false));
@@ -943,6 +972,45 @@ function atticFun(room, fam) {
     flyer(['🔨', '🔧', '🪛', '📏'][(Math.random() * 4) | 0], e.detail.x, e.detail.y, { dy: -40, size: 6, dur: 1800 });
   });
   room.querySelector('.worklamp').addEventListener('tap', () => { room.classList.toggle('dark'); sfx.click(); });
+}
+
+// ---------- Källaren: datorer, spelbräde, tärning, spellådor ----------
+const PC_SCREENS = [['#14213d', '👾', '🕹️'], ['#0b3b2e', '🏎️', '🏁'], ['#2a1450', '🧙', '✨'], ['#10324f', '🚀', '🪐']];
+function cellarFun(room) {
+  room.querySelectorAll('.pc').forEach((pc, k) => {
+    const scr = pc.querySelector('.pc-screen');
+    let ch = -1;
+    pc.addEventListener('tap', e => {
+      ch = (ch + 1) % (PC_SCREENS.length + 1);
+      if (ch === PC_SCREENS.length) { ch = -1; pc.classList.remove('on'); scr.style.background = ''; scr.innerHTML = ''; sfx.click(); return; }
+      const [bg, a, b] = PC_SCREENS[(ch + k * 2) % PC_SCREENS.length];
+      pc.classList.add('on'); scr.style.background = bg;
+      scr.innerHTML = `<span class="e1">${a}</span><span class="e2">${b}</span>`;
+      sfx.pling(ch * 2 + k); setTimeout(() => sfx.pling(ch * 2 + 4 + k), 130);
+      hearts(e.detail.x, e.detail.y);
+    });
+  });
+  const board = room.querySelector('.board');
+  board.addEventListener('tap', () => {
+    sfx.boing(2);
+    board.querySelectorAll('.pi').forEach((pi, i) => setTimeout(() => {
+      pi.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-14px)' }, { transform: 'translateY(0)' }], { duration: 380, easing: 'ease-out' });
+      sfx.pling(i * 2);
+    }, i * 120));
+  });
+  const dice = room.querySelector('.dice');
+  dice.addEventListener('tap', () => {
+    if (dice._rolling) return;
+    dice._rolling = true;
+    restart(dice, 'roll');
+    [0, 130, 260, 390].forEach(d => setTimeout(() => { dice.innerHTML = art2.diceSVG(1 + ((Math.random() * 6) | 0)); sfx.click(); }, d));
+    setTimeout(() => { const n = 1 + ((Math.random() * 6) | 0); dice.innerHTML = art2.diceSVG(n); sfx.pling(n); sfx.bonk(); dice._rolling = false; }, 560);
+  });
+  const boxes = room.querySelector('.gboxes');
+  boxes.addEventListener('tap', e => {
+    restart(boxes, 'shake2'); sfx.boing(1);
+    flyer(['🎲', '♟️', '🃏', '🧩', '🎯'][(Math.random() * 5) | 0], e.detail.x, e.detail.y, { dy: -40, size: 6, dur: 1800 });
+  });
 }
 
 function greet() {

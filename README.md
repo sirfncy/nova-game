@@ -25,6 +25,7 @@ Tips: **Guidad åtkomst** (Inställningar → Hjälpmedel) låser iPaden i appen
 | `game` | `puzzle`, `bubbles`, `xylophone`, `shapes`, `digger` (grävmaskin), `feed` (mata djuren), `count` (räkna) | |
 | `place` | ortsnamn på en skylt före huset | `'Tyringe'` |
 | `upstairs` | personer på övervåningen (trappa i rummet) | farmors hus |
+| `basement` | personer i källaren (lucka i golvet; datorer, spel, godis) | Josefin och Jonatans hus |
 | `puzzle: {cols, rows}` | pusslets storlek, standard 2×2 | |
 
 Lägg även nya filer i `FILES` i `sw.js` och höj `CACHE`-versionen, så de funkar offline.
