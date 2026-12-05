@@ -1,0 +1,12 @@
+/* Stilar för minispel. Grävmaskinen: .dig-* */
+.dig-layer { position: absolute; left: 0; top: 0; pointer-events: none; display: block; }
+.dig-hole { background: radial-gradient(ellipse at 50% 30%, #5a361a, #3e2410); box-shadow: inset 0 1.5vh 2vh rgba(0,0,0,.35); }
+.dig-dirt { touch-action: none; }
+.dig-treasure { position: absolute; transform: translate(-50%, -50%); line-height: 1; pointer-events: none; user-select: none; -webkit-user-select: none; filter: drop-shadow(0 .6vh 0 rgba(0,0,0,.25)); }
+.dig-treasure.dig-loaded { filter: drop-shadow(0 .3vh 0 rgba(0,0,0,.25)); }
+.dig-clump { position: absolute; pointer-events: none; border-radius: 50% 45% 55% 40%; background: radial-gradient(circle at 35% 30%, #b9844f, #7a4a24); transform: translate(-50%, -50%); }
+.dig-hint { transform: translate(-50%, -50%); line-height: 1; opacity: 0; transition: opacity .4s; }
+.dig-hint.on { opacity: 1; animation: dig-twinkle 1s ease-in-out infinite; }
+@keyframes dig-twinkle { 50% { transform: translate(-50%, -50%) scale(1.35) rotate(15deg); } }
+.dig-beacon { animation: dig-blink 1.2s steps(1) infinite; }
+@keyframes dig-blink { 50% { fill: #ffe066; } }

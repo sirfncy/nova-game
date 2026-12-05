@@ -298,9 +298,9 @@ export function personSVG(p, { head = false, attrs = '' } = {}) {
 }
 
 // ---------- Hus ----------
-const win = (x, y, w, h, dots = true) => `<g><rect x="${x}" y="${y + 2}" width="${w}" height="${h}" rx="8" fill="rgba(0,0,0,.12)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff"/><rect x="${x + 5}" y="${y + 5}" width="${w - 10}" height="${h - 10}" rx="5" fill="url(#glass)"/><path d="M${x + 9} ${y + h - 8} L${x + 9 + Math.min(14, w / 3)} ${y + 8}" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/><path d="M${x + 5} ${y + 5} Q${x + 13} ${y + h * 0.42} ${x + 8} ${y + h * 0.62} L${x + 5} ${y + h * 0.62}Z M${x + w - 5} ${y + 5} Q${x + w - 13} ${y + h * 0.42} ${x + w - 8} ${y + h * 0.62} L${x + w - 5} ${y + h * 0.62}Z" fill="#fff" opacity=".55"/><path d="M${x + w / 2} ${y + 5}V${y + h - 5}M${x + 5} ${y + h / 2}H${x + w - 5}" stroke="#fff" stroke-width="4"/><rect x="${x - 4}" y="${y + h}" width="${w + 8}" height="9" rx="4" fill="#fff"/>${dots ? `<circle cx="${x + 12}" cy="${y + h + 1}" r="5" fill="#ff6b8b"/><circle cx="${x + w / 2}" cy="${y + h - 1}" r="5" fill="#ffd23f"/><circle cx="${x + w - 12}" cy="${y + h + 1}" r="5" fill="#ff6b8b"/>` : ''}</g>`;
+export const win = (x, y, w, h, dots = true) => `<g><rect x="${x}" y="${y + 2}" width="${w}" height="${h}" rx="8" fill="rgba(0,0,0,.12)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff"/><rect x="${x + 5}" y="${y + 5}" width="${w - 10}" height="${h - 10}" rx="5" fill="url(#glass)"/><path d="M${x + 9} ${y + h - 8} L${x + 9 + Math.min(14, w / 3)} ${y + 8}" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/><path d="M${x + 5} ${y + 5} Q${x + 13} ${y + h * 0.42} ${x + 8} ${y + h * 0.62} L${x + 5} ${y + h * 0.62}Z M${x + w - 5} ${y + 5} Q${x + w - 13} ${y + h * 0.42} ${x + w - 8} ${y + h * 0.62} L${x + w - 5} ${y + h * 0.62}Z" fill="#fff" opacity=".55"/><path d="M${x + w / 2} ${y + 5}V${y + h - 5}M${x + 5} ${y + h / 2}H${x + w - 5}" stroke="#fff" stroke-width="4"/><rect x="${x - 4}" y="${y + h}" width="${w + 8}" height="9" rx="4" fill="#fff"/>${dots ? `<circle cx="${x + 12}" cy="${y + h + 1}" r="5" fill="#ff6b8b"/><circle cx="${x + w / 2}" cy="${y + h - 1}" r="5" fill="#ffd23f"/><circle cx="${x + w - 12}" cy="${y + h + 1}" r="5" fill="#ff6b8b"/>` : ''}</g>`;
 
-const door = (x, y, w, h, c, extra = '') => {
+export const door = (x, y, w, h, c, extra = "") => {
   { const nw = w * 1.3, nh = h * 1.12; x -= (nw - w) / 2; y -= nh - h; w = nw; h = nh; } // större dörrar
   const r = Math.min(w / 2, 28);
   const d = `M${x} ${y + h}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h}Z`;
@@ -426,9 +426,9 @@ export function houseSVG(h) {
 
 // ---------- Natur ----------
 export function treeSVG(v = 0) {
-  const cols = [['#5fbf6a', '#4aa85a'], ['#7ccf8a', '#5fbf6a'], ['#ff9fb8', '#f27a9b']][v % 3];
+  const cols = v === 5 ? ['#f0a040', '#e0782a'] : [['#5fbf6a', '#4aa85a'], ['#7ccf8a', '#5fbf6a'], ['#ff9fb8', '#f27a9b']][v % 3];
   if (v % 4 === 3) return `<svg viewBox="0 0 120 200"><rect x="52" y="140" width="16" height="56" rx="5" fill="#9b6b4a"/><path d="M60 8 L100 80 H20Z M60 50 L108 126 H12Z" fill="#3f9d6a"/></svg>`;
-  return `<svg viewBox="0 0 120 200"><rect x="52" y="100" width="16" height="96" rx="6" fill="#9b6b4a"/><circle cx="60" cy="72" r="52" fill="${cols[0]}"/><circle cx="36" cy="92" r="30" fill="${cols[1]}"/><circle cx="86" cy="86" r="32" fill="${cols[1]}"/>${v % 3 === 2 ? '' : [[48, 60], [78, 78], [64, 44], [30, 86], [92, 98]].map(([x, y]) => `<g class="tapple"><circle cx="${x}" cy="${y}" r="13" fill="transparent"/><circle class="ap" cx="${x}" cy="${y}" r="7.5" fill="#ff5e5e"/><circle cx="${x - 2.4}" cy="${y - 2.6}" r="2" fill="#fff" opacity=".55"/><path d="M${x} ${y - 7} q1 -4 4 -5" stroke="#6b4a2e" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`).join('')}</svg>`;
+  return `<svg viewBox="0 0 120 200"><rect x="52" y="100" width="16" height="96" rx="6" fill="#9b6b4a"/><circle cx="60" cy="72" r="52" fill="${cols[0]}"/><circle cx="36" cy="92" r="30" fill="${cols[1]}"/><circle cx="86" cy="86" r="32" fill="${cols[1]}"/>${v !== 5 && v % 3 === 2 ? '' : [[48, 60], [78, 78], [64, 44], [30, 86], [92, 98]].map(([x, y]) => `<g class="tapple"><circle cx="${x}" cy="${y}" r="13" fill="transparent"/><circle class="ap" cx="${x}" cy="${y}" r="7.5" fill="#ff5e5e"/><circle cx="${x - 2.4}" cy="${y - 2.6}" r="2" fill="#fff" opacity=".55"/><path d="M${x} ${y - 7} q1 -4 4 -5" stroke="#6b4a2e" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`).join('')}</svg>`;
 }
 export const bushSVG = () => `<svg viewBox="0 0 120 70"><circle cx="30" cy="42" r="26" fill="#4aa85a"/><circle cx="62" cy="34" r="30" fill="#5fbf6a"/><circle cx="92" cy="44" r="24" fill="#4aa85a"/></svg>`;
 export const flowersSVG = () => `<svg viewBox="0 0 140 60">${[[20, '#ff6b8b'], [55, '#ffd23f'], [90, '#c77dff'], [120, '#ff9f1c']].map(([x, c], i) => `<path d="M${x} 58V${28 + (i % 2) * 8}" stroke="#3f9d6a" stroke-width="4"/><circle cx="${x}" cy="${24 + (i % 2) * 8}" r="11" fill="${c}"/><circle cx="${x}" cy="${24 + (i % 2) * 8}" r="4.5" fill="#fff6c9"/>`).join('')}</svg>`;
@@ -502,7 +502,7 @@ export function pictureURI(kind = 'meadow') {
 
 // ---------- Bilar (sedda från sidan, vänd åt höger) ----------
 export function carSVG(kind, color) {
-  const wheel = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#23252b"/><circle cx="${cx}" cy="${cy}" r="${r * 0.55}" fill="#d4d8df"/><circle cx="${cx}" cy="${cy}" r="${r * 0.18}" fill="#8b909a"/>`;
+  const wheel = (cx, cy, r) => `<g class="wh" style="transform-origin:${cx}px ${cy}px"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#23252b"/><circle cx="${cx}" cy="${cy}" r="${r * 0.55}" fill="#d4d8df"/><path d="M${cx - r * 0.5} ${cy} H${cx + r * 0.5} M${cx} ${cy - r * 0.5} V${cy + r * 0.5}" stroke="#a9aeb6" stroke-width="${r * 0.14}"/><circle cx="${cx}" cy="${cy}" r="${r * 0.18}" fill="#8b909a"/></g>`;
   if (kind === 'suv') return `<svg viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg"><ellipse cx="110" cy="85" rx="102" ry="4.5" fill="rgba(0,0,0,.15)"/>
     <path d="M12 66 Q4 66 4 56 Q4 44 18 42 L46 38 Q52 36 56 28 Q62 10 80 10 H146 Q160 10 168 22 L182 40 Q214 44 216 60 Q216 72 204 72 H16 Q12 72 12 66Z" fill="${color}" stroke="#c9ced6" stroke-width="2.5" stroke-linejoin="round"/>
     <path d="M70 18 Q62 20 58 34 H106 V16 H78Q73 16 70 18Z M114 16 H146 Q154 16 158 22 L170 34 H114Z" fill="#b9dcf0"/><path d="M110 14 V36" stroke="${color}" stroke-width="4"/>
@@ -552,13 +552,18 @@ export function roomHTML(theme) {
   }
   if (theme === 'farmor') {
     return `${winSVG('window w-farmor', `<g transform="translate(-4 -2)">${curtain('#6fa4d6', 30, 98)}</g><g transform="translate(104 -2) scale(-1 1)">${curtain('#6fa4d6', 30, 98)}</g>`)}
-      <svg class="lamp-f" viewBox="0 0 60 200"><path d="M10 14 H50 L44 52 H16Z" fill="#ffe08a" stroke="#d9a63d" stroke-width="3" stroke-linejoin="round"/><rect x="28" y="52" width="4" height="130" fill="#8f8a85"/><ellipse cx="30" cy="186" rx="20" ry="7" fill="#8f8a85"/></svg>
       <svg class="frame f1" viewBox="0 0 100 80"><rect x="3" y="3" width="94" height="74" rx="6" fill="#fff"/><rect x="10" y="10" width="80" height="60" rx="3" fill="#cfe9ff"/><path d="M10 70 L30 40 L48 60 L66 36 L90 70Z" fill="#8fb4d9"/><circle cx="72" cy="24" r="7" fill="#fff"/></svg>
       <svg class="frame f2" viewBox="0 0 70 90"><rect x="3" y="3" width="64" height="84" rx="6" fill="#fff"/><rect x="10" y="10" width="50" height="70" rx="3" fill="#ffe3e0"/><circle cx="35" cy="38" r="12" fill="#f3cdb3"/><path d="M14 80 Q35 50 56 80Z" fill="#6d7558"/></svg>
       <svg class="vase" viewBox="0 0 60 90"><path d="M20 50 Q10 70 20 86 H40 Q50 70 40 50Z" fill="#7fb8e0"/><path d="M30 50 V20 M30 50 Q18 30 12 22 M30 50 Q42 30 50 24" stroke="#4f9a5f" stroke-width="3" fill="none"/><circle cx="30" cy="16" r="8" fill="#ff7aa2"/><circle cx="12" cy="20" r="7" fill="#ffd23f"/><circle cx="50" cy="22" r="7" fill="#fff"/></svg>`;
   }
-  // nova (standard): vimplar, fönster, tavla
-  return `<svg class="bunting" viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 4 Q200 44 400 4" stroke="#fff" stroke-width="2" fill="none"/>${Array.from({ length: 12 }, (_, i) => { const x = 16 + i * 32, y = 4 + 32 * Math.sin(Math.PI * x / 400) * 0.92; return `<path d="M${x - 9} ${y} L${x + 9} ${y} L${x} ${y + 22}Z" fill="${['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#c77dff'][i % 5]}"/>`; }).join('')}</svg>
+  if (theme !== 'nova') {
+    const pic = { tyringe: ['#fff1c9', '#e8b84a'], gbg: ['#e3f0ff', '#b4483a'], tyringe2: ['#e8ffe6', '#6bcb77'] }[theme] || ['#ffe0f0', '#8fd7a0'];
+    return `${winSVG('window', `<g transform="translate(-4 -2)">${curtain(pic[1], 26, 98)}</g><g transform="translate(104 -2) scale(-1 1)">${curtain(pic[1], 26, 98)}</g>`)}
+      <svg class="frame" viewBox="0 0 100 80"><rect x="3" y="3" width="94" height="74" rx="6" fill="#fff"/><rect x="10" y="10" width="80" height="60" rx="3" fill="${pic[0]}"/><path d="M10 70 L38 38 L58 58 L72 44 L90 70Z" fill="${pic[1]}" opacity=".7"/><circle cx="70" cy="26" r="7" fill="#ffd93d"/></svg>
+      <svg class="plant p-r" viewBox="0 0 60 90"><path d="M30 60 Q8 40 14 12 Q28 30 30 60Z M30 60 Q52 38 46 8 Q32 28 30 60Z M30 60 Q30 30 30 4 Q40 30 30 60Z" fill="#5fae6c"/><path d="M12 62 H48 L43 88 H17Z" fill="#c9784f"/></svg>`;
+  }
+  // nova: vimplar (hela linan syns, inga klippta flaggor), fönster, tavla
+  return `<svg class="bunting" viewBox="0 0 400 64" preserveAspectRatio="none" overflow="visible"><path d="M0 4 Q200 60 400 4" stroke="#fff" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>${Array.from({ length: 13 }, (_, i) => { const x = 14 + i * 31, t = x / 400, y = (1 - t) * (1 - t) * 4 + 2 * (1 - t) * t * 60 + t * t * 4; return `<path d="M${x - 10} ${y - 1} L${x + 10} ${y - 1} L${x} ${y + 22}Z" fill="${['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#c77dff'][i % 5]}"/>`; }).join('')}</svg>
     ${winSVG('window')}
     <svg class="frame" viewBox="0 0 100 80"><rect x="3" y="3" width="94" height="74" rx="6" fill="#fff"/><rect x="10" y="10" width="80" height="60" rx="3" fill="#ffe0f0"/><path d="M10 70 L38 38 L58 58 L72 44 L90 70Z" fill="#8fd7a0"/><circle cx="70" cy="26" r="7" fill="#ffd93d"/></svg>
     <svg class="star-l" viewBox="0 0 60 60"><path d="M30 4 L37 22 L56 22 L41 34 L47 54 L30 42 L13 54 L19 34 L4 22 L23 22Z" fill="#ffd93d" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>`;

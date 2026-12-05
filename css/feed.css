@@ -1,0 +1,65 @@
+/* ---------- Mata djuren ---------- */
+.feed-root { background: linear-gradient(#bfe6ff 0%, #e6f6ff 42%, #9fdc8a 42.2%, #7cc96f 100%); }
+.feed-bg { position: absolute; inset: 0; pointer-events: none; }
+.feed-bg svg { position: absolute; display: block; }
+.feed-hills { left: 0; width: 100%; top: 28%; height: 16%; }
+.feed-barn { left: 1.5%; top: 17%; height: 27%; }
+.feed-sun { right: 4%; top: 3%; height: 15vh; animation: feed-spin 30s linear infinite; }
+.feed-cloud { top: 6%; height: 9vh; animation: feed-drift 60s linear infinite; }
+.feed-fence { left: 0; width: 100%; top: 36%; height: 8%; }
+.feed-tray { position: absolute; left: 3%; right: 3%; bottom: 2%; height: 22%; border-radius: 4vh; background: rgba(150, 100, 60, .22); box-shadow: inset 0 .8vh 0 rgba(0,0,0,.08); pointer-events: none; }
+@keyframes feed-spin { to { transform: rotate(360deg); } }
+@keyframes feed-drift { from { transform: translateX(-30vw); } to { transform: translateX(130vw); } }
+
+/* Djuren */
+.feed-animal { position: absolute; z-index: 2; touch-action: none; transform-origin: 50% 100%; }
+.feed-animal svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.feed-animal .feed-body { transform-box: fill-box; transform-origin: 50% 100%; animation: feed-breathe 2.6s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.feed-animal .feed-eyes { transform-box: fill-box; transform-origin: 50% 50%; animation: feed-blink 4.2s infinite; animation-delay: var(--d, 0s); }
+.feed-animal .feed-tail { animation: feed-wag .5s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+.feed-animal .feed-ear { transform-box: fill-box; transform-origin: 50% 100%; animation: feed-ear 3s ease-in-out infinite; }
+.feed-animal .feed-happy, .feed-animal .feed-mo { display: none; }
+.feed-animal.feed-chew .feed-mo { display: inline; animation: feed-chomp .16s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 50%; }
+.feed-animal.feed-chew .feed-mc { display: none; }
+.feed-animal.feed-full .feed-eyes { display: none; }
+.feed-animal.feed-full .feed-happy { display: inline; }
+.feed-animal.feed-full .feed-tail { animation-duration: 1.6s; }
+.feed-animal.feed-jump { animation: feed-jump .6s ease-out; }
+.feed-animal.feed-no { animation: feed-no .55s ease-in-out; }
+.feed-animal.feed-full.feed-sleep { animation: feed-sleep 3s ease-in-out infinite; }
+
+@keyframes feed-breathe { 50% { transform: scale(1.04, .97); } }
+@keyframes feed-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes feed-wag { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+@keyframes feed-ear { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-8deg); } 90% { transform: rotate(6deg); } }
+@keyframes feed-chomp { from { transform: scaleY(1); } to { transform: scaleY(.3); } }
+@keyframes feed-jump { 0% { transform: translateY(0) scale(1); } 20% { transform: translateY(0) scale(1.08, .9); } 50% { transform: translateY(-14%) scale(.95, 1.06); } 80% { transform: translateY(0) scale(1.05, .95); } 100% { transform: none; } }
+@keyframes feed-no { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-6deg); } 40% { transform: rotate(6deg); } 60% { transform: rotate(-5deg); } 80% { transform: rotate(4deg); } }
+@keyframes feed-sleep { 50% { transform: scale(1.02, .98); } }
+
+/* Tankebubbla */
+.feed-bubble { position: absolute; z-index: 3; border-radius: 50%; background: #fff; box-shadow: 0 .6vh 0 rgba(0,0,0,.1); pointer-events: none; animation: feed-float 2.4s ease-in-out infinite; transition: transform .25s, opacity .25s; }
+.feed-bubble::before, .feed-bubble::after { content: ''; position: absolute; background: #fff; border-radius: 50%; box-shadow: 0 .4vh 0 rgba(0,0,0,.1); }
+.feed-bubble::before { width: 22%; height: 22%; left: 2%; bottom: -12%; }
+.feed-bubble::after { width: 12%; height: 12%; left: -8%; bottom: -26%; }
+.feed-bubble svg { position: absolute; left: 14%; top: 14%; width: 72%; height: 72%; overflow: visible; }
+.feed-bubble.feed-hide { opacity: 0; transform: scale(.3); animation: none; }
+.feed-bubble.feed-pop { animation: feed-bpop .4s ease-out; }
+@keyframes feed-float { 50% { transform: translateY(-6%); } }
+@keyframes feed-bpop { 0% { transform: scale(.3); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+
+/* Zzz när djuret är mätt */
+.feed-zzz { position: absolute; z-index: 3; pointer-events: none; font-weight: 900; color: #5b7bd5; text-shadow: 0 .3vh 0 #fff; }
+.feed-zzz span { position: absolute; animation: feed-z 2.4s ease-out infinite; opacity: 0; }
+.feed-zzz span:nth-child(2) { animation-delay: .8s; }
+.feed-zzz span:nth-child(3) { animation-delay: 1.6s; }
+@keyframes feed-z { 0% { transform: translate(0, 0) scale(.5); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(60%, -160%) scale(1.3); opacity: 0; } }
+
+/* Maten */
+.feed-food { position: absolute; z-index: 5; touch-action: none; cursor: grab; }
+.feed-food svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 .6vh 0 rgba(0,0,0,.18)); }
+.feed-food.drag { z-index: 40; transform: scale(1.18); cursor: grabbing; }
+.feed-food.snap { transition: left .35s cubic-bezier(.3,1.4,.5,1), top .35s cubic-bezier(.3,1.4,.5,1), transform .2s; }
+.feed-food.feed-eat { transition: left .3s ease-in, top .3s ease-in, transform .3s ease-in, opacity .3s ease-in; transform: scale(.15); opacity: .2; pointer-events: none; }
+.feed-food.feed-in { animation: feed-in .45s cubic-bezier(.3,1.5,.5,1); }
+@keyframes feed-in { from { transform: scale(0); } to { transform: scale(1); } }

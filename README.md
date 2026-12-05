@@ -22,11 +22,14 @@ Tips: **Guidad åtkomst** (Inställningar → Hjälpmedel) låser iPaden i appen
 | `house.image` | foto/illustration av huset | `assets/houses/mormor.png` |
 | `person.image` | person, genomskinlig PNG (stående, ca 100×168-proportion) | `assets/people/mormor.png` |
 | `house.photo` | foto till pusslet | `assets/photos/mormor.jpg` |
-| `game` | `puzzle`, `bubbles`, `xylophone`, `shapes` | |
+| `game` | `puzzle`, `bubbles`, `xylophone`, `shapes`, `digger` (grävmaskin), `feed` (mata djuren), `count` (räkna) | |
+| `place` | ortsnamn på en skylt före huset | `'Tyringe'` |
+| `upstairs` | personer på övervåningen (trappa i rummet) | farmors hus |
 | `puzzle: {cols, rows}` | pusslets storlek, standard 2×2 | |
 
 Lägg även nya filer i `FILES` i `sw.js` och höj `CACHE`-versionen, så de funkar offline.
 
 ## Struktur
-- `js/main.js` gata, knackning, rum, spelstart · `js/art.js` all SVG-grafik (byts senare) · `js/audio.js` syntade ljud
+- `js/main.js` gata, knackning, rum, spelstart · `js/art.js` + `js/art2.js` all SVG-grafik (husen efter foton, fordon, möbler) · `js/audio.js` syntade ljud
+- Appikonen ritas i `design/icon.html` och renderas till `icons/nova-*.png`. Byter du ikon: nytt filnamn eller ny `?v=`, och ta bort + lägg till appen på hemskärmen igen (iPad uppdaterar inte ikonen själv).
 - `js/games/*.js` ett minispel per fil: `export default function start(root, ctx)`; `ctx.win({exit})` ger konfetti/stjärna

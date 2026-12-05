@@ -69,7 +69,7 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
 .room .rug { position: absolute; left: 50%; bottom: 3%; width: 70%; height: 18%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(#fff6 0 30%, #ff8fab55 31% 55%, #ffd23f55 56%); }
 .room .window { position: absolute; left: 7%; top: 14%; width: min(24vh, 26vw); }
 .room .frame { position: absolute; right: 8%; top: 12%; width: min(18vh, 20vw); }
-.room .bunting { position: absolute; left: 0; top: 0; width: 100%; height: 12vh; }
+.room .bunting { position: absolute; left: 0; top: 0; width: 100%; height: 15vh; overflow: visible; }
 .fam { position: absolute; left: 0; right: 0; bottom: 20%; display: flex; justify-content: center; align-items: flex-end; gap: 2vh; padding: 0 3vw; }
 .fam.has-toy { padding-right: calc(min(24vh, 26vw) + 6vw); }
 .room.many { --fh: min(48vh, 25vw); }
@@ -185,9 +185,9 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
 .room.t-farmor .rug { background: radial-gradient(#fff6 0 30%, #6fa4d655 31% 55%, #fff6 56%); }
 .room .window.w-farmor { right: 6%; left: auto; top: 12%; width: min(26vh, 28vw); }
 .room .lamp-f { position: absolute; left: 4%; bottom: 20%; height: min(36vh, 40%); }
-.room .frame.f1 { left: 14%; right: auto; top: 12%; width: min(18vh, 20vw); }
-.room .frame.f2 { left: 31%; right: auto; top: 17%; width: min(12vh, 14vw); }
-.room .vase { position: absolute; left: 60%; bottom: 20%; width: min(10vh, 11vw); }
+.room .frame.f1 { left: 27%; right: auto; top: 12%; width: min(18vh, 18vw); }
+.room .frame.f2 { left: 44%; right: auto; top: 17%; width: min(12vh, 12vw); }
+.room .vase { position: absolute; left: 66%; bottom: 30%; width: min(8vh, 9vw); }
 .room .star-l { position: absolute; left: 44%; top: 15%; width: min(9vh, 10vw); animation: bob 4s ease-in-out infinite; }
 
 .item[data-kind] { cursor: pointer; transform-origin: 50% 100%; }
@@ -207,3 +207,125 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
 
 .cow, .pet { touch-action: none; cursor: grab; }
 .cow.lifted, .pet.lifted { z-index: 15; cursor: grabbing; filter: drop-shadow(0 2vh 1vh rgba(0,0,0,.25)); }
+
+/* ============ Hela skärmen även i hemskärmsläge (iPad) ============ */
+/* I installerat läge med genomskinlig statusrad blir 100% ibland kortare än skärmen
+   – då syntes bakgrunden som en blå list längst ner. Förläng allt nedåt med statusradens höjd. */
+.screen, #sky, #iris, #splash, #rotate { bottom: calc(-1 * env(safe-area-inset-top, 0px)); }
+html, body { background: #5fc16f; }
+
+/* ============ Utomhus ============ */
+.critter { position: relative; z-index: 2; flex: none; touch-action: none; cursor: grab; transform-origin: 50% 100%; }
+.critter svg { display: block; height: 100%; width: auto; }
+.critter.lifted { z-index: 15; cursor: grabbing; filter: drop-shadow(0 2vh 1vh rgba(0,0,0,.25)); }
+.critter.swim { z-index: 3; animation: swim 1.6s ease-in-out infinite; }
+@keyframes swim { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-.7vh) rotate(-2.5deg); } }
+.horse { margin-left: -2vh; }
+.item.pool { z-index: 1; margin-left: -6vh; }
+.item.pool .ring { animation: bob 3s ease-in-out infinite; }
+.item[data-kind=tomato] { margin: 0 -1vh; }
+.item[data-kind=sign] { margin: 0 -1vh; }
+.poop { position: absolute; bottom: -3.6vh; width: 5.5vh; height: 4.6vh; transform: translateX(-50%); touch-action: manipulation; transition: transform .25s, opacity .25s; z-index: 2; }
+.poop svg { width: 100%; height: 100%; display: block; }
+.poop.gone { transform: translateX(-50%) scale(0) rotate(90deg); opacity: 0; pointer-events: none; }
+
+.car { transition: none; }
+.car.driving .wh, .driveby .wh { animation: spin .35s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.car.driving { pointer-events: none; }
+
+.driveby { position: absolute; left: 0; bottom: 4.5vh; height: 20vh; z-index: 4; touch-action: manipulation; }
+.driveby.digger { height: 22vh; }
+.driveby .dv-in { height: 100%; animation: rumble .3s ease-in-out infinite alternate; }
+.driveby.flip .dv-in { scale: -1 1; }
+.driveby svg { display: block; height: 100%; width: auto; overflow: visible; }
+@keyframes rumble { to { transform: translateY(-.35vh); } }
+.driveby .drv-arm { animation: drvwave .45s ease-in-out infinite alternate; }
+@keyframes drvwave { from { transform: rotate(-18deg); } to { transform: rotate(22deg); } }
+.driveby.hop .dv-in { animation: hop .5s ease-out; }
+@keyframes hop { 40% { transform: translateY(-3vh) rotate(-3deg); } }
+.driveby .boom { animation: boom 2.4s ease-in-out infinite; }
+@keyframes boom { 50% { transform: rotate(-10deg); } }
+
+.plane { position: absolute; left: 0; height: 9vh; z-index: 4; touch-action: manipulation; }
+.plane .pl-in { height: 100%; }
+.plane svg { height: 100%; width: auto; display: block; }
+.plane .prop { animation: prop .12s linear infinite; }
+@keyframes prop { 50% { transform: scaleY(.15); } }
+.plane .pl-in.loop { animation: loop 1.1s ease-in-out; transform-origin: 70% 50%; }
+@keyframes loop { 50% { transform: translateY(-6vh) rotate(-180deg); } 100% { transform: rotate(-360deg); } }
+
+.runner { position: absolute; left: 0; bottom: 11.5vh; height: 15vh; z-index: 5; touch-action: manipulation; }
+.runner .rn-in { height: 100%; transform-origin: 50% 70%; }
+.runner svg { height: 100%; width: auto; display: block; overflow: visible; }
+.runner.left svg { transform: scaleX(-1); }
+.runner.running .rn-in { animation: runbob .3s ease-in-out infinite alternate; }
+.runner.running .rl-a, .runner.running .ra-b { animation: legswing .3s ease-in-out infinite alternate; }
+.runner.running .rl-b, .runner.running .ra-a { animation: legswing .3s ease-in-out infinite alternate-reverse; }
+@keyframes legswing { from { transform: rotate(-30deg); } to { transform: rotate(30deg); } }
+@keyframes runbob { to { transform: translateY(-1vh); } }
+.runner .rn-in.flipjump { animation: flipjump .8s ease-in-out; }
+@keyframes flipjump { 40% { transform: translateY(-12vh) rotate(-200deg); } 80% { transform: translateY(0) rotate(-360deg); } 100% { transform: rotate(-360deg); } }
+
+/* ============ Inomhus ============ */
+.fig { position: relative; z-index: 5; touch-action: none; cursor: grab; }
+.fig.lifted { z-index: 60 !important; cursor: grabbing; filter: drop-shadow(0 2.5vh 1.5vh rgba(0,0,0,.25)); }
+.fig.sleep { animation: breathe 2.4s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scaleY(1.03); } }
+.fig.sleep .arm-wave { display: none; }
+.bed { position: absolute; left: 2%; bottom: 17%; width: min(42vh, 30vw); z-index: 1; pointer-events: none; }
+.blanket { position: absolute; left: 2%; bottom: 17%; width: min(42vh, 30vw); z-index: 4; pointer-events: none; }
+.bed svg, .blanket svg { display: block; width: 100%; height: auto; }
+.t-farmor .bed, .t-farmor .blanket { left: 24%; }
+.lamp { position: absolute; top: 0; left: var(--lx, 32%); width: min(11vh, 9vw); z-index: 6; transform-origin: 50% 0; animation: sway 4s ease-in-out infinite; touch-action: manipulation; }
+.lamp svg { display: block; width: 100%; height: auto; overflow: visible; }
+@keyframes sway { 50% { transform: rotate(3deg); } }
+.lamp:not(.on) .glow { opacity: 0; }
+.lamp:not(.on) path { fill: #c9b66a; }
+.lamp:not(.on) .bulb { fill: #ddd; }
+.t-mormor { --lx: 58%; } .t-farmor { --lx: 54%; } .t-tyringe, .t-gbg, .t-tyringe2 { --lx: 42%; } .t-attic { --lx: 30%; }
+.room .night { position: absolute; inset: 0; z-index: 20; pointer-events: none; background: radial-gradient(circle at var(--lx, 32%) 14%, rgba(255,240,170,0) 0, rgba(20,24,70,.55) 40%); opacity: 0; transition: opacity .4s; }
+.room.dark .night { opacity: 1; }
+.shelf { position: absolute; right: 2.5vw; top: 42%; width: min(34vh, 27vw); aspect-ratio: 200 / 70; z-index: 7; }
+.shelf > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.shelf .food { position: absolute; width: 30%; touch-action: none; cursor: grab; }
+.shelf .food svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 .3vh 0 rgba(0,0,0,.15)); }
+.napp { position: absolute; width: 22%; touch-action: none; cursor: grab; z-index: 2; }
+.napp svg { width: 100%; height: auto; display: block; }
+.napp.on-face { width: 30%; transform: translate(-50%, -45%); }
+.carry { position: fixed; z-index: 80; width: min(13vh, 12vw); transform: translate(-50%, -50%) scale(1.1); pointer-events: none; filter: drop-shadow(0 1.5vh 1vh rgba(0,0,0,.25)); }
+.carry.carry-napp { width: min(9vh, 8vw); }
+.carry svg { width: 100%; height: auto; display: block; }
+.room .plant.p-r { left: auto; right: 30%; bottom: 30%; width: min(8vh, 9vw); }
+.room .window { cursor: pointer; }
+.stairs { position: absolute; left: 1%; bottom: 19%; height: 70%; aspect-ratio: 160 / 300; z-index: 2; touch-action: manipulation; }
+.stairs svg, .down svg { width: 100%; height: 100%; display: block; }
+.up-arrow { animation: bob 1.6s ease-in-out infinite; }
+.down { position: absolute; left: 3%; bottom: 2%; width: min(20vh, 16vw); aspect-ratio: 120 / 160; z-index: 8; touch-action: manipulation; }
+
+/* Vinden hos farmor */
+.t-attic { background: repeating-linear-gradient(90deg, rgba(0,0,0,.04) 0 5vw, transparent 5vw 10vw), var(--wall); }
+.t-attic .floor { background: repeating-linear-gradient(90deg, var(--floor) 0 9vw, rgba(0,0,0,.12) 9vw 9.25vw); }
+.t-attic .rug { display: none; }
+.attic-roof { position: absolute; top: 0; width: 34%; height: 46%; background: repeating-linear-gradient(135deg, #b98a5c 0 2vh, #a87a4e 2vh 4vh); z-index: 1; }
+.attic-roof.l { left: 0; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.attic-roof.r { right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%); background: repeating-linear-gradient(45deg, #b98a5c 0 2vh, #a87a4e 2vh 4vh); }
+.studs { position: absolute; left: 52%; top: 16%; width: 36%; height: 52%; background: repeating-linear-gradient(0deg, #f6c3c8 0 2vh, #f0b2b9 2vh 4vh); box-shadow: inset 0 0 0 .8vh #c99467; z-index: 2; }
+.studs i { position: absolute; top: 0; bottom: 0; width: 3.5%; background: #d9ad78; box-shadow: inset -.4vh 0 0 rgba(0,0,0,.12); }
+.studs .boards { position: absolute; inset: 0; }
+.board { position: absolute; left: -1%; right: -1%; height: 12.5%; background: linear-gradient(#e6bf8a, #d3a46a); border: .3vh solid #b7864f; border-radius: .6vh; }
+.board::before, .board::after { content: ""; position: absolute; top: 40%; width: .9vh; height: .9vh; border-radius: 50%; background: #6b6f78; }
+.board::before { left: 8%; } .board::after { right: 8%; }
+.planks, .bucket, .toolbox, .worklamp { position: absolute; z-index: 9; touch-action: manipulation; cursor: pointer; }
+.planks { left: 24%; bottom: 5%; width: min(28vh, 24vw); }
+.bucket { left: 46%; bottom: 4%; width: min(11vh, 10vw); }
+.toolbox { right: 4%; bottom: 5%; width: min(16vh, 14vw); }
+.worklamp { right: 3%; bottom: 26%; width: min(8vh, 7vw); }
+.planks:active, .bucket:active, .toolbox:active { transform: scale(.94); }
+.splat { position: absolute; width: 11vh; height: 9vh; background: var(--c); border-radius: 46% 54% 40% 60% / 55% 45% 55% 45%; opacity: .85; z-index: 1; box-shadow: 2vh 1vh 0 -2.6vh var(--c), -3vh 2vh 0 -3vh var(--c), 1vh -3vh 0 -3.4vh var(--c); }
+.t-attic .fam { justify-content: flex-start; padding-left: 36% !important; }
+.fig.hammering { cursor: pointer; }
+.fig.hammering .arm-r { display: none; }
+.hammer-arm { rotate: 10deg; }
+.toolbox.shake2 { animation: shake .4s ease-in-out; }
+.t-attic .shelf { top: auto; bottom: 6%; right: 21%; width: min(26vh, 20vw); }

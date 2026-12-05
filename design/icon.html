@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;width:1024px;height:1024px;overflow:hidden}</style></head>
+<body><div id="i"></div>
+<script type="module">
+// Appikonen: Nova på en solig kulle. Renderas till icons/nova-*.png med headless Chrome.
+import { personSVG } from '../js/art.js';
+import { CHARACTERS } from '../js/data.js';
+const head = personSVG(CHARACTERS.nova, { head: true, attrs: 'x="132" y="190" width="760" height="760"' });
+document.getElementById('i').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#e6f7ff"/></linearGradient></defs>
+<rect width="1024" height="1024" fill="url(#sk)"/>
+<circle cx="840" cy="170" r="92" fill="#ffe066"/><circle cx="840" cy="170" r="130" fill="#fff6c0" opacity=".55"/>
+<g fill="#fff" opacity=".95"><circle cx="170" cy="190" r="56"/><circle cx="240" cy="166" r="70"/><circle cx="310" cy="196" r="52"/><rect x="150" y="190" width="180" height="56" rx="28"/></g>
+<path d="M0 820 Q260 680 520 790 T1024 760 V1024 H0Z" fill="#86d395"/>
+<path d="M0 900 Q300 820 600 880 T1024 870 V1024 H0Z" fill="#5fc16f"/>
+${[[90, 930, '#ff6b8b'], [190, 960, '#ffd23f'], [880, 940, '#c77dff'], [960, 900, '#ff9f1c']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="22" fill="${c}"/><circle cx="${x}" cy="${y}" r="9" fill="#fff6c9"/>`).join('')}
+${head}
+</svg>`;
+</script></body></html>

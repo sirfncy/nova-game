@@ -1,0 +1,390 @@
+import { win, door, personSVG } from './art.js';
+
+// ============================================================
+//  Mer grafik: husen efter foton, fordon, häst, tomater, flickan,
+//  möbler inomhus (säng, lampa, hylla, korv, napp), vinden hos farmor.
+// ============================================================
+
+const T = '#fbfaf6'; // vita knutar/foder
+const GLASS = `<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8f0ff"/><stop offset="1" stop-color="#9fd2f5"/></linearGradient>`;
+const WARM = `<radialGradient id="warm" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#fff3c4"/><stop offset=".6" stop-color="#ffcf6e"/><stop offset="1" stop-color="#e59a3c"/></radialGradient>`;
+
+// Linjer (takpannor / panel) inuti en form
+const clipped = (id, shape, lines) => `<clipPath id="${id}"><path d="${shape}"/></clipPath><g clip-path="url(#${id})">${lines}</g>`;
+const hLines = (x0, x1, y0, y1, step, col, op = .25, w = 2) => { let s = ''; for (let y = y0; y <= y1; y += step) s += `<path d="M${x0} ${y} H${x1}" stroke="${col}" stroke-width="${w}" opacity="${op}"/>`; return s; };
+const vLines = (x0, x1, y0, y1, step, col, op = .1, w = 1.2) => { let s = ''; for (let x = x0; x <= x1; x += step) s += `<path d="M${x} ${y0} V${y1}" stroke="${col}" stroke-width="${w}" opacity="${op}"/>`; return s; };
+// takpannor: rader + små vertikala skåror förskjutna varannan rad
+const tileRows = (x0, x1, y0, y1, step, col) => {
+  let s = '';
+  for (let y = y0, r = 0; y <= y1; y += step, r++) {
+    s += `<path d="M${x0} ${y} H${x1}" stroke="${col}" stroke-width="2.4" opacity=".35"/>`;
+    for (let x = x0 + (r % 2) * 9; x < x1; x += 18) s += `<path d="M${x} ${y} v${step * .55}" stroke="${col}" stroke-width="1.4" opacity=".22"/>`;
+  }
+  return s;
+};
+// fönster med mörk karm (gula huset) och varmt ljus
+const darkWin = (x, y, w, h, warm = false) => `<rect x="${x - 4}" y="${y - 4}" width="${w + 8}" height="${h + 8}" rx="3" fill="${T}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#2d3036"/><rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" rx="1.5" fill="${warm ? 'url(#warm)' : 'url(#glass)'}"/><path d="M${x + w / 2} ${y + 4} V${y + h - 4} M${x + 4} ${y + h * .4} H${x + w - 4}" stroke="#2d3036" stroke-width="3"/><path d="M${x + 8} ${y + h - 8} L${x + 14} ${y + 8}" stroke="#fff" stroke-width="2.5" opacity=".45" stroke-linecap="round"/>`;
+// fönster med varmt sken och en lampa innanför
+const warmWin = (x, y, w, h, lamps = [], panes = 2) => {
+  let mull = ''; for (let i = 1; i < panes; i++) mull += `<path d="M${x + w * i / panes} ${y} V${y + h}" stroke="${T}" stroke-width="4"/>`;
+  return `<rect x="${x - 5}" y="${y - 5}" width="${w + 10}" height="${h + 10}" rx="3" fill="${T}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#warm)"/>
+    ${lamps.map(lx => `<circle cx="${lx}" cy="${y + h * .45}" r="${h * .32}" fill="#fff6c8" opacity=".55"/><path d="M${lx - 6} ${y + h * .38} H${lx + 6} L${lx + 9} ${y + h * .55} H${lx - 9}Z" fill="#fff1c9"/><path d="M${lx} ${y + h * .55} V${y + h}" stroke="#8a6a4a" stroke-width="2"/>`).join('')}
+    <path d="M${x} ${y + h * .62} H${x + w}" stroke="#a7744a" stroke-width="3" opacity=".35"/>${mull}`;
+};
+const bush = (x, y, w, h, c1, c2) => { let s = ''; const n = Math.max(2, Math.round(w / (h * .9))); for (let i = 0; i < n; i++) { const cx = x + (i + .5) * w / n; s += `<ellipse cx="${cx}" cy="${y + h * .55}" rx="${w / n * .62}" ry="${h * .55}" fill="${i % 2 ? c1 : c2}"/>`; } return s; };
+const puffs = sx => `<g class="smoke" fill="#fff"><circle cx="${sx}" cy="0" r="7"/><circle cx="${sx + 6}" cy="-14" r="9"/><circle cx="${sx + 14}" cy="-30" r="11"/></g>`;
+
+export function houseSVG(h) {
+  const W = { redhouse: 540, bungalow: 660, gambrel: 620, gbg: 540 }[h.style] || 520;
+  let inner = '', smoke = null;
+  const wall = h.wall, roof = h.roof, dc = h.door;
+  switch (h.style) {
+    // ---------- Mormor & morfar: högt rött trähus med frontgavel, solfjäder, balkong och farstukvist ----------
+    case 'redhouse': {
+      const mainRoof = 'M150 140 L222 54 H398 L470 140Z';
+      inner = `
+        <rect x="292" y="22" width="24" height="64" fill="#cfcac4"/><rect x="287" y="16" width="34" height="10" rx="3" fill="#a8a29b"/><rect x="296" y="8" width="16" height="10" rx="2" fill="#bdb7b0"/>
+        <!-- flygel till vänster -->
+        <rect x="24" y="236" width="150" height="96" fill="${wall}"/>${clipped('rh-a', 'M24 236 H174 V332 H24Z', vLines(30, 174, 236, 332, 10, '#000'))}
+        <path d="M10 244 L50 200 H178 V244Z" fill="${roof}"/>${clipped('rh-ar', 'M10 244 L50 200 H178 V244Z', tileRows(0, 180, 206, 244, 9, '#000'))}
+        <path d="M10 244 H178" stroke="${T}" stroke-width="5"/>
+        ${win(46, 262, 42, 42, false)}${win(110, 262, 42, 42, false)}
+        <rect x="20" y="244" width="8" height="88" fill="${T}"/>
+        <!-- huvudbyggnad -->
+        <rect x="160" y="136" width="300" height="196" fill="${wall}"/>${clipped('rh-w', 'M160 136 H460 V332 H160Z', vLines(166, 460, 136, 332, 10, '#000'))}
+        <path d="${mainRoof}" fill="${roof}"/>${clipped('rh-r', mainRoof, tileRows(140, 480, 62, 140, 9, '#000'))}
+        <path d="M232 94 h14 v10 h-14z" fill="#8f8a84"/>
+        <path d="M150 140 H470" stroke="${T}" stroke-width="5" stroke-linecap="round"/>
+        <!-- frontgavel -->
+        <path d="M262 140 V98 L318 46 L374 98 V140Z" fill="${wall}"/>${clipped('rh-g', 'M262 140 V98 L318 46 L374 98 V140Z', vLines(266, 374, 46, 140, 10, '#000'))}
+        <path d="M246 108 L318 38 L390 108" stroke="${roof}" stroke-width="14" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M256 104 L318 46 L380 104" stroke="${T}" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        <g stroke="${T}" stroke-width="2.6" stroke-linecap="round">${[-62, -36, -12, 12, 36, 62].map(a => { const r = Math.PI * a / 180; return `<path d="M318 76 L${318 + Math.sin(r) * 22} ${76 - Math.cos(r) * 22}"/>`; }).join('')}</g>
+        <path d="M296 76 Q318 66 340 76" stroke="${T}" stroke-width="3" fill="none"/><circle cx="318" cy="76" r="4" fill="${T}"/>
+        <rect x="292" y="82" width="52" height="52" rx="3" fill="${T}"/>${win(297, 87, 42, 42, false)}
+        <rect x="256" y="134" width="124" height="6" fill="${T}"/>
+        <!-- knutar och mellanlist -->
+        <rect x="154" y="138" width="11" height="194" rx="2" fill="${T}"/><rect x="455" y="138" width="11" height="194" rx="2" fill="${T}"/>
+        <rect x="160" y="226" width="300" height="5" fill="${T}" opacity=".9"/>
+        <!-- övervåning -->
+        ${win(186, 150, 72, 56, false)}${win(282, 154, 42, 52, false)}${win(364, 150, 72, 56, false)}
+        <!-- balkong -->
+        <rect x="178" y="184" width="150" height="5" rx="2" fill="${T}"/>
+        <g fill="${T}">${Array.from({ length: 15 }, (_, i) => `<rect x="${183 + i * 9.6}" y="188" width="4.4" height="23" rx="1.5"/><ellipse cx="${185.2 + i * 9.6}" cy="199" rx="3.6" ry="4.2"/>`).join('')}</g>
+        <rect x="174" y="210" width="158" height="9" rx="2" fill="${T}"/><rect x="174" y="219" width="158" height="4" fill="#000" opacity=".12"/>
+        <rect x="182" y="223" width="7" height="109" fill="${T}"/><rect x="317" y="223" width="7" height="109" fill="${T}"/>
+        <!-- farstukvist med egen liten gavel -->
+        <path d="M216 332 V270 L254 238 L292 270 V332Z" fill="${wall}"/>
+        <path d="M206 274 L254 232 L302 274" stroke="${roof}" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M214 270 L254 238 L294 270" stroke="${T}" stroke-width="4.5" fill="none" stroke-linejoin="round"/>
+        <path d="M244 262 Q254 254 264 262" stroke="${T}" stroke-width="2.5" fill="none"/>
+        <rect x="212" y="270" width="6" height="62" fill="${T}"/><rect x="290" y="270" width="6" height="62" fill="${T}"/>
+        ${door(237, 278, 34, 54, dc, `<rect x="241" y="288" width="26" height="16" rx="3" fill="#bfe6ff" opacity=".9"/>`)}
+        <rect x="226" y="326" width="56" height="8" rx="3" fill="#a3a7ad"/>
+        <!-- bottenvåning höger -->
+        ${win(346, 252, 44, 48, false)}${win(404, 252, 40, 48, false)}
+        <!-- höstbuskar -->
+        ${bush(0, 300, 60, 34, '#d9822b', '#e9a03b')}${bush(424, 298, 110, 36, '#c8632a', '#e48b33')}${bush(150, 306, 50, 28, '#7f8f3a', '#9aa847')}`;
+      smoke = [304, 8];
+      break;
+    }
+    // ---------- Farmor & farfar: mörkgrått enplanshus med svart tegeltak, hög skorsten, takstege ----------
+    case 'bungalow': {
+      const rf = 'M18 200 L150 104 H510 L642 200Z';
+      inner = `
+        <rect x="278" y="44" width="30" height="72" fill="#3c424b"/><rect x="274" y="40" width="38" height="8" rx="2" fill="#2f343b"/><circle cx="293" cy="34" r="12" fill="#1f2126"/><rect x="288" y="40" width="10" height="6" fill="#1f2126"/>
+        <path d="${rf}" fill="${roof}"/>${clipped('bg-r', rf, tileRows(10, 650, 112, 198, 10, '#000'))}
+        <path d="M150 104 H510" stroke="#1d2025" stroke-width="5" stroke-linecap="round"/>
+        <rect x="276" y="108" width="34" height="14" fill="#3c424b"/>
+        <g stroke="#c9ced6" stroke-width="3" stroke-linecap="round"><path d="M322 112 V196 M336 112 V196"/>${Array.from({ length: 8 }, (_, i) => `<path d="M322 ${118 + i * 10} H336"/>`).join('')}</g>
+        <!-- takfönster: renoveringen på vinden lyser -->
+        <path d="M430 132 H476 L480 168 H426Z" fill="#2a2d33"/><path d="M434 136 H472 L475 164 H431Z" fill="url(#warm)"/><path d="M453 136 V164" stroke="#2a2d33" stroke-width="3"/>
+        <path d="M14 200 H646" stroke="#1d2025" stroke-width="7" stroke-linecap="round"/>
+        <!-- väggar -->
+        <rect x="40" y="203" width="580" height="117" fill="${wall}"/>${clipped('bg-w', 'M40 203 H620 V320 H40Z', hLines(40, 620, 210, 320, 8, '#000', .16, 1.4))}
+        <rect x="40" y="203" width="230" height="12" fill="#000" opacity=".14"/>
+        <g fill="${T}"><rect x="40" y="203" width="22" height="117"/></g>${clipped('bg-b', 'M40 203 H62 V320 H40Z', hLines(40, 62, 210, 320, 7, '#c9ccd2', 1, 1.2))}
+        <path d="M46 203 V318 M614 203 V318" stroke="#2b2e34" stroke-width="3.5"/>
+        <!-- vänster fönster med vita fönsterluckor -->
+        <rect x="78" y="226" width="20" height="46" fill="${T}"/><rect x="162" y="226" width="20" height="46" fill="${T}"/>${clipped('bg-s', 'M78 226 h20 v46 h-20z M162 226 h20 v46 h-20z', hLines(78, 182, 229, 270, 4, '#9aa0a8', .9, 1.2))}
+        ${warmWin(103, 230, 54, 38, [128], 1)}
+        <!-- dörr med smala glasrutor -->
+        ${door(214, 234, 36, 86, '#fbfbf8', `<rect x="220" y="232" width="5" height="70" rx="2" fill="#c9e4f3"/><rect x="241" y="232" width="5" height="70" rx="2" fill="#c9e4f3"/>`)}
+        <path d="M186 320 Q232 312 278 320 L284 332 H180Z" fill="#f4f2ee"/><path d="M194 326 H270" stroke="#d8d4cc" stroke-width="2"/>
+        <rect x="266" y="203" width="10" height="117" fill="${T}"/>
+        <!-- spaljé -->
+        <g stroke="${T}" stroke-width="2.6"><path d="M298 236 L328 288 M310 236 L336 280 M290 248 L314 288 M328 236 L298 288 M316 236 L290 280 M336 248 L312 288"/></g>
+        <!-- stora fönstret med lampor -->
+        ${warmWin(360, 218, 210, 64, [392, 540], 4)}
+        <rect x="352" y="287" width="226" height="33" fill="${T}"/>${clipped('bg-p', 'M352 287 h226 v33 h-226z', hLines(352, 578, 292, 320, 6, '#d5d6d8', 1, 1.2))}
+        <rect x="374" y="300" width="36" height="14" fill="#3a3f47"/><rect x="520" y="300" width="36" height="14" fill="#3a3f47"/>
+        <rect x="40" y="320" width="580" height="12" fill="#e9e7e2"/>
+        <!-- staket och häck -->
+        <rect x="622" y="236" width="38" height="96" fill="${wall}"/>${hLines(622, 660, 242, 330, 9, '#000', .25, 2)}
+        ${bush(0, 282, 196, 52, '#2f5d3a', '#386b43')}`;
+      smoke = [293, 18];
+      break;
+    }
+    // ---------- My & Dennis i Tyringe: gult hus med brutet (mansard) tak och vit balkong ----------
+    case 'gambrel': {
+      const rf = 'M14 224 L58 128 L138 100 H482 L562 128 L606 224Z';
+      inner = `
+        <path d="${rf}" fill="${roof}"/>${clipped('gm-r', rf, tileRows(0, 620, 108, 222, 10, '#000'))}
+        <path d="M58 128 L138 100 H482 L562 128" stroke="#2b1f1c" stroke-width="4" fill="none" stroke-linejoin="round"/>
+        <!-- takfönster -->
+        <path d="M512 150 h28 l3 22 h-34z" fill="#2a2d33"/><path d="M515 153 h22 l2 16 h-26z" fill="url(#warm)"/>
+        <!-- mittparti (frontkupa) med tre fönster -->
+        <rect x="206" y="104" width="208" height="120" fill="${wall}"/>${clipped('gm-c', 'M206 104 h208 v120 h-208z', vLines(210, 414, 104, 224, 9, '#000', .09))}
+        <rect x="198" y="98" width="224" height="9" rx="2" fill="#2b1f1c"/>
+        ${darkWin(232, 118, 36, 40, true)}${darkWin(292, 118, 36, 40)}${darkWin(352, 118, 36, 40, true)}
+        <!-- väggar -->
+        <rect x="32" y="222" width="556" height="96" fill="${wall}"/>${clipped('gm-w', 'M32 222 h556 v96 h-556z', vLines(36, 588, 222, 318, 9, '#000', .09))}
+        <path d="M14 224 H606" stroke="${T}" stroke-width="5" stroke-linecap="round"/>
+        <path d="M38 226 V316 M582 226 V316" stroke="#2b2e34" stroke-width="3.5"/>
+        <!-- fönster med blomlådor -->
+        ${[66, 120, 444, 498].map(x => darkWin(x, 240, 42, 48)).join('')}
+        ${[[60, 116], [438, 116]].map(([x, w]) => `<rect x="${x}" y="296" width="${w}" height="12" rx="2" fill="${T}"/>${Array.from({ length: 10 }, (_, i) => `<circle cx="${x + 6 + i * 11.4}" cy="${293 - (i % 2) * 2}" r="4.6" fill="${['#b8433c', '#8f3a3a', '#d36a4a'][i % 3]}"/>`).join('')}<path d="M${x + 4} 294 H${x + w - 4}" stroke="#5a7a3a" stroke-width="3"/>`).join('')}
+        <!-- veranda: balkong ovanpå, kolonner nere -->
+        <rect x="216" y="226" width="188" height="92" fill="#e3d49a"/>
+        ${door(292, 248, 36, 70, '#fbfbf8', `<rect x="298" y="256" width="24" height="12" rx="2" fill="#c9e4f3"/>`)}
+        <rect x="200" y="156" width="220" height="7" rx="2" fill="${T}"/>
+        <g fill="${T}">${Array.from({ length: 24 }, (_, i) => `<rect x="${204 + i * 8.9}" y="163" width="5.4" height="42"/>`).join('')}</g>
+        <rect x="196" y="204" width="228" height="12" rx="2" fill="${T}"/><rect x="196" y="216" width="228" height="5" fill="#000" opacity=".1"/>
+        ${[206, 268, 344, 406].map(x => `<rect x="${x}" y="154" width="9" height="${x === 268 || x === 344 ? 52 : 164}" rx="2" fill="${T}"/>`).join('')}
+        <rect x="206" y="216" width="9" height="102" fill="${T}"/><rect x="406" y="216" width="9" height="102" fill="${T}"/>
+        ${[[215, 268], [352, 406]].map(([a, b]) => `<rect x="${a}" y="262" width="${b - a}" height="5" fill="${T}"/><g fill="${T}">${Array.from({ length: Math.floor((b - a) / 8) }, (_, i) => `<rect x="${a + 3 + i * 8}" y="267" width="5" height="40"/>`).join('')}</g><rect x="${a}" y="304" width="${b - a}" height="5" fill="${T}"/>`).join('')}
+        <path d="M280 318 h60 v6 h-60z M272 324 h76 v8 h-76z" fill="#cfcbc3"/>
+        <rect x="32" y="318" width="556" height="14" fill="#9a968e"/>
+        <!-- låg mur, häck och brevlåda -->
+        ${bush(0, 290, 250, 40, '#7a6a3a', '#8b5f3a')}${bush(372, 290, 248, 40, '#8b5f3a', '#6f7a3e')}
+        <rect x="0" y="324" width="262" height="10" fill="#b9b5ad"/><rect x="360" y="324" width="260" height="10" fill="#b9b5ad"/>
+        <rect x="372" y="282" width="16" height="50" rx="3" fill="#24262b"/><rect x="368" y="278" width="24" height="8" rx="2" fill="#33363c"/>`;
+      break;
+    }
+    // ---------- Göteborg: ljusgrått 1,5-planshus med rött tegeltak, glasveranda och stjärna i fönstret ----------
+    case 'gbg': {
+      const rf = 'M108 176 L160 74 H400 L452 176Z';
+      inner = `
+        <rect x="252" y="40" width="34" height="48" fill="#a93c30"/><rect x="247" y="34" width="44" height="10" rx="2" fill="#8a2f26"/><rect x="246" y="44" width="46" height="5" fill="#8a2f26" opacity=".6"/>
+        <path d="${rf}" fill="${roof}"/>${clipped('gb-r', rf, tileRows(100, 460, 82, 176, 10, '#000'))}
+        <path d="M108 176 L160 74 M452 176 L400 74" stroke="${T}" stroke-width="5" stroke-linecap="round"/>
+        <path d="M312 112 h30 l2 22 h-34z" fill="#2a2d33"/><path d="M315 115 h24 l1 16 h-26z" fill="url(#glass)"/>
+        <path d="M104 176 H456" stroke="#3a3d44" stroke-width="5" stroke-linecap="round"/>
+        <!-- glasveranda -->
+        <rect x="14" y="218" width="112" height="84" fill="url(#warm)" opacity=".9"/>
+        <g stroke="${T}" stroke-width="4">${[14, 42, 70, 98, 126].map(x => `<path d="M${x} 218 V302"/>`).join('')}<path d="M14 218 H126 M14 260 H126"/></g>
+        <rect x="8" y="210" width="122" height="10" rx="2" fill="${T}"/>
+        <g fill="#fff6a0">${Array.from({ length: 12 }, (_, i) => `<circle cx="${20 + i * 9.5}" cy="${226 + (i % 2) * 3}" r="2.4"/>`).join('')}</g>
+        <rect x="14" y="302" width="112" height="30" fill="#b9bec4"/>${vLines(18, 126, 302, 332, 8, '#000', .12)}
+        <!-- huvudvägg -->
+        <rect x="118" y="178" width="326" height="128" fill="${wall}"/>${clipped('gb-w', 'M118 178 h326 v128 h-326z', vLines(122, 444, 178, 306, 9, '#000', .12))}
+        <rect x="112" y="178" width="8" height="128" fill="${T}"/><rect x="442" y="178" width="8" height="128" fill="${T}"/>
+        <rect x="118" y="306" width="326" height="26" fill="#8f8c86"/>
+        <!-- stora fönstret med adventsstjärna -->
+        <rect x="174" y="200" width="104" height="66" fill="${T}"/><rect x="180" y="206" width="92" height="54" fill="url(#warm)"/>
+        <path d="M180 262 H272" stroke="#a7744a" stroke-width="3" opacity=".3"/>
+        <path d="M226 206 V214" stroke="#fff" stroke-width="1.5"/>
+        <g transform="translate(226 228)"><circle r="14" fill="#fff8d6" opacity=".7"/><path d="${Array.from({ length: 14 }, (_, i) => { const r = i % 2 ? 4.5 : 11, a = -Math.PI / 2 + i * Math.PI / 7; return `${i ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`; }).join(' ')}Z" fill="#fffdf3" stroke="#f1e3b0" stroke-width="1"/></g>
+        <path d="M198 260 v-10 h10 v10 M246 260 v-8 h12 v8" fill="#5f8a5a"/>
+        <rect x="170" y="196" width="112" height="6" fill="#33363c"/>
+        <!-- stuprör -->
+        <path d="M318 180 V306" stroke="#26292e" stroke-width="5" stroke-linecap="round"/>
+        <!-- entré med litet tak, krans, lampa och trappa -->
+        <path d="M334 210 L370 186 L406 210Z" fill="${wall}"/>
+        <path d="M326 212 L370 182 L414 212" stroke="#8e939a" stroke-width="9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M334 210 L370 188 L406 210" stroke="${T}" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+        <rect x="336" y="210" width="5" height="76" fill="${T}"/><rect x="399" y="210" width="5" height="76" fill="${T}"/>
+        ${door(354, 222, 32, 62, '#f7f2e4', `<circle cx="370" cy="240" r="8" fill="none" stroke="#3f6b45" stroke-width="4"/><circle cx="370" cy="248" r="2" fill="#c0392b"/>`)}
+        <circle cx="344" cy="232" r="10" fill="#fff3b0" opacity=".6"/><rect x="341" y="226" width="7" height="10" rx="2" fill="#2a2d33"/><rect x="342" y="228" width="5" height="6" fill="#ffe08a"/>
+        ${[0, 1, 2, 3, 4].map(i => `<rect x="${346 - i * 5}" y="${286 + i * 9.4}" width="${48 + i * 10}" height="9.4" fill="${i % 2 ? '#7f7b75' : '#8c8882'}"/>`).join('')}
+        ${[[334, -1], [406, 1]].map(([x, d]) => `<path d="M${x} 270 L${x + d * 26} 326" stroke="${T}" stroke-width="4.5" stroke-linecap="round"/><path d="M${x} 284 L${x + d * 26} 332" stroke="${T}" stroke-width="2.5"/>${[0, 1, 2, 3].map(i => `<path d="M${x + d * (4 + i * 6.5)} ${276 + i * 14} V${288 + i * 13}" stroke="${T}" stroke-width="2.4"/>`).join('')}`).join('')}
+        <!-- buskar -->
+        ${bush(420, 276, 120, 56, '#4f7f46', '#5e8d4f')}${bush(120, 304, 52, 28, '#6b7f4a', '#7f9152')}`;
+      smoke = [269, 30];
+      break;
+    }
+  }
+  const sh = `<ellipse cx="${W / 2}" cy="334" rx="${W / 2 - 8}" ry="9" fill="rgba(0,0,0,.14)"/>`;
+  const sm = smoke ? `<g transform="translate(0 ${smoke[1]})">${puffs(smoke[0])}</g>` : '';
+  return `<svg class="house-svg" viewBox="0 0 ${W} 340" xmlns="http://www.w3.org/2000/svg"><defs>${GLASS}${WARM}</defs>${sh}${inner}${sm}</svg>`;
+}
+
+// ---------- Pool (egen sak vid farmors hus, djuren kan bada) ----------
+export function poolSVG() {
+  return `<svg viewBox="352 268 242 72" xmlns="http://www.w3.org/2000/svg">
+    <path d="M398 292 H548 L586 334 H360Z" fill="#efe9dd" stroke="#efe9dd" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M398 292 H548 L586 334 H360Z" fill="none" stroke="#d6cfbf" stroke-width="2" stroke-linejoin="round" transform="translate(0 4)" opacity=".7"/>
+    <path d="M406 300 H540 L568 327 H380Z" fill="#46bfe8"/><path d="M406 300 H540 L546 306 H400Z" fill="#7fd9f3"/>
+    <path d="M406 300 H540 L568 327 H380Z" fill="none" stroke="#2fa7d2" stroke-width="2.5" stroke-linejoin="round"/>
+    <g class="ripples"><path d="M412 308 q8 -4 16 0 t16 0 t16 0 M470 322 q10 -4 20 0 t20 0 t20 0 M404 322 q8 -3 16 0 t16 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/></g>
+    <g class="ring"><ellipse cx="478" cy="314" rx="15" ry="6" fill="none" stroke="#ff6b8b" stroke-width="7"/><ellipse cx="478" cy="314" rx="15" ry="6" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="7 8.7"/></g>
+    <path d="M557 300 Q551 288 559 288 Q564 290 562 300 M567 303 Q561 291 569 291 Q574 293 572 303 M555 297 H575" stroke="#c9ced6" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+
+// ---------- Ortsskylt ----------
+export function placeSignSVG(name) {
+  const w = Math.max(120, name.length * 15 + 30);
+  return `<svg viewBox="0 0 ${w} 150" xmlns="http://www.w3.org/2000/svg"><rect x="${w / 2 - 4}" y="40" width="8" height="110" rx="3" fill="#8a8f98"/>
+    <rect x="4" y="6" width="${w - 8}" height="46" rx="8" fill="#2f6fb8" stroke="#fff" stroke-width="4"/>
+    <text x="${w / 2}" y="38" text-anchor="middle" font-family="ui-rounded, system-ui, sans-serif" font-weight="800" font-size="24" fill="#fff">${name}</text></svg>`;
+}
+
+// ---------- Häst (från sidan, vänd åt höger) ----------
+export function horseSVG() {
+  return `<svg viewBox="0 0 180 150" xmlns="http://www.w3.org/2000/svg"><ellipse cx="86" cy="146" rx="64" ry="4" fill="rgba(0,0,0,.14)"/>
+    <path d="M34 70 Q14 74 12 108 Q18 96 24 92 Q22 104 26 112 Q30 92 38 82Z" fill="#4a2e1e"/>
+    <g fill="#8a5232"><rect x="40" y="92" width="14" height="48" rx="6"/><rect x="60" y="94" width="14" height="46" rx="6"/><rect x="104" y="94" width="14" height="46" rx="6"/><rect x="122" y="92" width="14" height="48" rx="6"/></g>
+    <g fill="#3a2a22"><rect x="40" y="134" width="14" height="8" rx="3"/><rect x="60" y="134" width="14" height="8" rx="3"/><rect x="104" y="134" width="14" height="8" rx="3"/><rect x="122" y="134" width="14" height="8" rx="3"/></g>
+    <g fill="#fff"><rect x="60" y="126" width="14" height="8"/><rect x="122" y="126" width="14" height="8"/></g>
+    <rect x="30" y="58" width="116" height="50" rx="25" fill="#a8683f"/>
+    <path d="M118 74 Q128 38 146 22 L162 32 Q150 56 142 84Z" fill="#a8683f"/>
+    <path d="M140 22 Q158 12 172 30 Q178 44 172 52 Q164 58 156 50 Q150 38 140 30Z" fill="#a8683f"/>
+    <ellipse cx="168" cy="48" rx="9" ry="7.5" fill="#c99a78"/><circle cx="170" cy="46" r="1.7" fill="#4a2e1e"/>
+    <path d="M148 18 L146 6 L156 16Z" fill="#a8683f"/><path d="M149 15 L148 9 L153 14Z" fill="#e0b090"/>
+    <path d="M142 18 Q130 26 126 44 Q122 60 116 70 Q130 60 136 46 Q140 34 150 24Z" fill="#4a2e1e"/>
+    <path d="M150 26 Q154 20 160 22" stroke="#4a2e1e" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="156" cy="32" r="3" fill="#1d1b1f"/><circle cx="157" cy="31" r="1" fill="#fff"/>
+    <path d="M162 26 l6 4 -7 2z" fill="#fff"/>
+    <ellipse cx="70" cy="74" rx="16" ry="8" fill="#fff" opacity=".12"/></svg>`;
+}
+
+// ---------- Tomatplanta i odlingslåda (tomaterna plockas som äpplen) ----------
+export function tomatoSVG() {
+  const t = [[30, 58], [52, 40], [74, 62], [90, 44], [44, 82], [82, 86]];
+  return `<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">
+    <path d="M26 128 V20 M60 128 V12 M94 128 V22" stroke="#b08458" stroke-width="4" stroke-linecap="round"/>
+    <path d="M26 120 Q14 90 30 70 Q46 50 34 28 M60 120 Q76 96 58 72 Q42 50 62 22 M94 120 Q108 92 90 70 Q76 52 92 30" stroke="#3f8f4a" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <g fill="#4aa85a">${[[18, 96], [38, 64], [22, 40], [70, 92], [48, 58], [70, 30], [104, 96], [80, 60], [100, 38], [56, 108]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="11" ry="6.5" transform="rotate(${i % 2 ? 30 : -30} ${x} ${y})"/>`).join('')}</g>
+    ${t.map(([x, y]) => `<g class="tapple" data-fruit="tomato"><circle cx="${x}" cy="${y}" r="13" fill="transparent"/><circle class="ap" cx="${x}" cy="${y}" r="8.5" fill="#e8402f"/><circle cx="${x - 3}" cy="${y - 3}" r="2.2" fill="#fff" opacity=".5"/><path d="M${x - 5} ${y - 8} l5 3 l5 -3 l-3 4 l3 3 l-5 -2 l-5 2 l3 -3z" fill="#2f7d3a"/></g>`).join('')}
+    <rect x="6" y="122" width="108" height="26" rx="5" fill="#9b6b4a"/><path d="M6 134 H114" stroke="#7a5236" stroke-width="2"/><rect x="2" y="118" width="116" height="8" rx="3" fill="#b4825a"/>
+  </svg>`;
+}
+export const TOMATO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="9.5" fill="#e8402f"/><circle cx="8.5" cy="10.5" r="2.4" fill="#fff" opacity=".5"/><path d="M6.5 5.5 l5.5 3 l5.5 -3 l-3 4 l3 2.5 l-5.5 -1.5 l-5.5 1.5 l3 -2.5z" fill="#2f7d3a"/></svg>';
+
+// ---------- Bajs (försvinner när man trycker) ----------
+export const poopSVG = () => `<svg viewBox="0 0 60 50" xmlns="http://www.w3.org/2000/svg"><ellipse cx="30" cy="47" rx="24" ry="3" fill="rgba(0,0,0,.15)"/>
+  <path d="M8 44 Q4 34 16 32 Q12 22 24 20 Q22 8 32 6 Q36 14 40 18 Q50 20 46 30 Q58 32 52 44Z" fill="#7a4a2a"/>
+  <path d="M14 36 Q30 40 46 34 M20 26 Q30 29 40 25" stroke="#5c3520" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <circle cx="24" cy="30" r="3.4" fill="#fff"/><circle cx="36" cy="30" r="3.4" fill="#fff"/><circle cx="24.6" cy="30.6" r="1.6" fill="#222"/><circle cx="36.6" cy="30.6" r="1.6" fill="#222"/>
+  <path d="M25 37 Q30 40 35 37" stroke="#3a2214" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+
+// ---------- Fordon som kör förbi (sedda från sidan, vända åt höger) ----------
+const wheel = (cx, cy, r, hub) => `<g class="wh" style="transform-origin:${cx}px ${cy}px"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#23252b"/>${Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5; return `<path d="M${cx + Math.cos(a) * r * .82} ${cy + Math.sin(a) * r * .82} L${cx + Math.cos(a) * r} ${cy + Math.sin(a) * r}" stroke="#3a3d45" stroke-width="${r * .18}"/>`; }).join('')}<circle cx="${cx}" cy="${cy}" r="${r * .55}" fill="${hub}"/><path d="M${cx - r * .5} ${cy} H${cx + r * .5} M${cx} ${cy - r * .5} V${cy + r * .5}" stroke="${hub === '#ffd23f' ? '#e0a800' : '#9aa0aa'}" stroke-width="${r * .12}"/><circle cx="${cx}" cy="${cy}" r="${r * .16}" fill="#6b6f78"/></g>`;
+const driver = (p, x, y, s, skin) => `${personSVG(p, { head: true, attrs: `x="${x}" y="${y}" width="${s}" height="${s}"` })}
+  <g class="drv-arm" style="transform-origin:${x + s * .78}px ${y + s * .98}px"><path d="M${x + s * .78} ${y + s * .98} Q${x + s * 1.02} ${y + s * .86} ${x + s * 1.06} ${y + s * .52}" stroke="${p.shirt || '#4d6a80'}" stroke-width="${s * .15}" fill="none" stroke-linecap="round"/><circle cx="${x + s * 1.07}" cy="${y + s * .46}" r="${s * .1}" fill="${skin}"/></g>`;
+
+export function tractorSVG(p) {
+  return `<svg viewBox="0 0 210 150" xmlns="http://www.w3.org/2000/svg" overflow="visible"><ellipse cx="105" cy="146" rx="96" ry="4" fill="rgba(0,0,0,.15)"/>
+    <rect x="150" y="36" width="7" height="40" rx="3" fill="#3a3d45"/><rect x="147" y="32" width="13" height="6" rx="2" fill="#2b2d33"/>
+    <rect x="24" y="12" width="84" height="10" rx="4" fill="#2f8f3f"/>
+    <rect x="30" y="20" width="72" height="80" rx="4" fill="#cfeaf7" opacity=".6"/>
+    ${driver(p, 44, 22, 40, p.skin)}
+    <path d="M30 20 V100 M102 20 V100" stroke="#2f8f3f" stroke-width="7"/>
+    <rect x="96" y="70" width="98" height="38" rx="10" fill="#3fa34d"/><rect x="186" y="74" width="10" height="30" rx="3" fill="#2b2d33"/>
+    <path d="M100 78 H182" stroke="#fff" stroke-width="3" opacity=".35" stroke-linecap="round"/>
+    <rect x="26" y="88" width="80" height="24" rx="6" fill="#3fa34d"/>
+    <path d="M18 104 Q18 58 64 58 Q110 58 110 104" fill="none" stroke="#2f8f3f" stroke-width="10"/>
+    ${wheel(64, 106, 38, '#ffd23f')}${wheel(170, 124, 20, '#ffd23f')}
+    <path d="M150 104 Q170 94 190 104" fill="none" stroke="#2f8f3f" stroke-width="7"/></svg>`;
+}
+export function excavatorSVG(p) {
+  return `<svg viewBox="0 0 250 160" xmlns="http://www.w3.org/2000/svg" overflow="visible"><ellipse cx="110" cy="156" rx="100" ry="4" fill="rgba(0,0,0,.15)"/>
+    <rect x="18" y="118" width="170" height="34" rx="17" fill="#3a3d45"/>
+    ${[38, 70, 102, 134, 166].map(x => wheel(x, 135, 12, '#8b909a')).join('')}
+    <rect x="20" y="104" width="160" height="16" rx="5" fill="#2b2d33"/>
+    <rect x="96" y="58" width="90" height="48" rx="8" fill="#ffc21a"/><rect x="150" y="40" width="7" height="22" rx="3" fill="#3a3d45"/>
+    <rect x="16" y="70" width="32" height="36" rx="8" fill="#e0a800"/>
+    <rect x="36" y="16" width="66" height="10" rx="4" fill="#e0a800"/>
+    <rect x="40" y="22" width="58" height="70" rx="4" fill="#cfeaf7" opacity=".6"/>
+    ${driver(p, 48, 34, 42, p.skin)}
+    <path d="M40 22 V104 M98 22 V104" stroke="#ffc21a" stroke-width="7"/><rect x="36" y="88" width="66" height="18" rx="4" fill="#ffc21a"/>
+    <g class="boom" style="transform-origin:150px 70px"><path d="M150 70 L206 22" stroke="#ffc21a" stroke-width="16" stroke-linecap="round"/><path d="M206 22 L228 84" stroke="#e0a800" stroke-width="12" stroke-linecap="round"/>
+      <path d="M216 84 Q232 76 244 86 L240 104 Q226 108 214 98Z" fill="#555a63"/><path d="M216 100 l3 7 M224 102 l3 7 M232 101 l3 7" stroke="#555a63" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="206" cy="22" r="5" fill="#3a3d45"/></g></svg>`;
+}
+export function planeSVG() {
+  return `<svg viewBox="0 0 300 90" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+    <path d="M6 44 H96" stroke="#d6dde6" stroke-width="2"/><rect x="0" y="30" width="96" height="28" rx="6" fill="#ff8fab"/><text x="48" y="50" text-anchor="middle" font-family="ui-rounded,system-ui,sans-serif" font-weight="800" font-size="17" fill="#fff">♥ NOVA ♥</text>
+    <path d="M96 44 H124" stroke="#9aa0aa" stroke-width="1.5"/>
+    <path d="M130 46 Q130 30 160 30 H250 Q284 32 292 48 Q284 60 250 60 H160 Q130 60 130 46Z" fill="#fff" stroke="#d6dde6" stroke-width="2"/>
+    <path d="M132 46 L124 18 H142 L162 36Z" fill="#4d96ff"/><path d="M190 46 L214 80 H232 L222 46Z" fill="#4d96ff"/><path d="M196 44 L218 14 H234 L224 44Z" fill="#3b82e6" opacity=".7"/>
+    ${[180, 200, 220, 240, 258].map(x => `<circle cx="${x}" cy="42" r="5" fill="#9fd2f5"/>`).join('')}<path d="M268 36 Q284 38 288 46 H268Z" fill="#9fd2f5"/>
+    <path d="M150 56 H262" stroke="#ff6b8b" stroke-width="4" stroke-linecap="round"/>
+    <g class="prop" style="transform-origin:293px 48px"><ellipse cx="293" cy="48" rx="3" ry="16" fill="#555a63"/></g></svg>`;
+}
+
+// ---------- Flicka med röda flätor som springer runt (vänd åt höger) ----------
+export function runnerSVG() {
+  return `<svg viewBox="0 0 120 170" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+    <g class="rleg rl-a" style="transform-origin:54px 106px"><rect x="48" y="104" width="12" height="46" rx="6" fill="#3a2a22"/><path d="M44 150 Q44 142 56 142 H66 Q76 144 76 152 Q76 158 66 158 H48 Q44 158 44 150Z" fill="#1f1f24"/></g>
+    <g class="rleg rl-b" style="transform-origin:66px 106px"><rect x="60" y="104" width="12" height="46" rx="6" fill="#fff"/>${[110, 120, 130, 140].map(y => `<rect x="60" y="${y}" width="12" height="5" fill="#2b2b30"/>`).join('')}<path d="M56 150 Q56 142 68 142 H80 Q92 144 92 152 Q92 158 82 158 H60 Q56 158 56 150Z" fill="#1f1f24"/></g>
+    <g class="rarm ra-a" style="transform-origin:46px 76px"><path d="M46 76 L30 98" stroke="#f6d3b8" stroke-width="8" stroke-linecap="round"/></g>
+    <path d="M44 68 H76 L86 112 Q60 118 34 112Z" fill="#e7b62c"/><path d="M44 68 H76 L78 80 H42Z" fill="#3f8fc9"/>
+    <rect x="62" y="90" width="12" height="12" rx="2" fill="#d9483b"/><rect x="40" y="96" width="10" height="10" rx="2" fill="#3f8fc9"/>
+    <path d="M63 91 h10 M64 95 h8" stroke="#fff" stroke-width="1" stroke-dasharray="2 2" opacity=".7"/>
+    <g class="rarm ra-b" style="transform-origin:74px 76px"><path d="M74 76 L92 92" stroke="#f6d3b8" stroke-width="8" stroke-linecap="round"/></g>
+    <!-- flätor som står rakt ut -->
+    <path d="M38 34 L6 18" stroke="#e0632a" stroke-width="9" stroke-linecap="round"/><path d="M82 34 L114 18" stroke="#e0632a" stroke-width="9" stroke-linecap="round"/>
+    <path d="M30 26 l4 6 M22 22 l4 6 M90 26 l-4 6 M98 22 l-4 6" stroke="#b84a1c" stroke-width="2"/>
+    <circle cx="8" cy="19" r="4" fill="#4aa85a"/><circle cx="112" cy="19" r="4" fill="#4aa85a"/>
+    <circle cx="60" cy="42" r="25" fill="#f6d3b8"/>
+    <path d="M35 40 Q34 14 60 14 Q86 14 85 40 Q78 26 60 24 Q44 26 35 40Z" fill="#e0632a"/>
+    <circle cx="51" cy="43" r="3.6" fill="#2a221e"/><circle cx="71" cy="43" r="3.6" fill="#2a221e"/><circle cx="52.2" cy="41.8" r="1.2" fill="#fff"/><circle cx="72.2" cy="41.8" r="1.2" fill="#fff"/>
+    <g fill="#c9784f">${[[45, 52], [49, 55], [42, 55], [75, 52], [71, 55], [78, 55]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.1"/>`).join('')}</g>
+    <path d="M50 56 Q60 66 70 56 Q60 60 50 56Z" fill="#c94b5c"/><path d="M50 56 Q60 66 70 56" stroke="#7a2f3a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="60" cy="50" r="2.4" fill="#e9a88a"/></svg>`;
+}
+
+// ---------- Inomhus ----------
+export const bedSVG = (c = '#ff8fab') => `<svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="104" cy="114" rx="96" ry="5" fill="rgba(0,0,0,.12)"/>
+  <rect x="2" y="4" width="22" height="110" rx="10" fill="#b9845a"/><circle cx="13" cy="4" r="9" fill="#c99467"/>
+  <rect x="182" y="46" width="16" height="68" rx="7" fill="#b9845a"/>
+  <rect x="16" y="70" width="174" height="30" rx="8" fill="#c99467"/>
+  <rect x="18" y="58" width="172" height="22" rx="10" fill="#fff"/>
+  <ellipse cx="46" cy="58" rx="26" ry="12" fill="#fff" stroke="#e8e2ea" stroke-width="2"/></svg>`;
+export const blanketSVG = (c = '#ff8fab') => `<svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+  <path d="M74 52 Q132 44 190 54 V96 Q132 102 70 96 Q64 74 74 52Z" fill="${c}"/>
+  <path d="M74 52 Q132 44 190 54 V62 Q132 54 74 62Z" fill="#fff" opacity=".5"/>
+  <g fill="#fff" opacity=".55">${[[100, 76], [130, 70], [160, 80], [118, 88], [176, 66], [146, 90]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4"/>`).join('')}</g></svg>`;
+export const lampSVG = () => `<svg viewBox="0 0 80 150" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+  <path d="M40 0 V70" stroke="#6b6f85" stroke-width="3"/>
+  <circle class="glow" cx="40" cy="96" r="44" fill="#fff3a0" opacity=".45"/>
+  <path d="M14 98 Q14 66 40 66 Q66 66 66 98Z" fill="#ffd23f" stroke="#e0a800" stroke-width="3"/>
+  <ellipse class="bulb" cx="40" cy="100" rx="11" ry="8" fill="#fff7c8"/></svg>`;
+export const shelfSVG = () => `<svg viewBox="0 0 200 70" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="52" width="200" height="12" rx="4" fill="#b9845a"/><path d="M24 64 L36 70 M176 64 L164 70" stroke="#8f6340" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="70" cy="50" rx="52" ry="8" fill="#fff" stroke="#e3e0da" stroke-width="2"/></svg>`;
+export const HOTDOG = `<svg viewBox="0 0 80 40" xmlns="http://www.w3.org/2000/svg"><path d="M8 22 Q8 34 40 34 Q72 34 72 22Z" fill="#e8b46a"/><rect x="4" y="13" width="72" height="13" rx="6.5" fill="#c9573a"/><path d="M12 15 q6 4 12 0 t12 0 t12 0 t12 0 t10 0" stroke="#ffd23f" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M8 20 Q8 10 40 10 Q72 10 72 20 Q60 16 40 16 Q20 16 8 20Z" fill="#f2c47e"/></svg>`;
+export const NAPP = `<svg viewBox="0 0 60 50" xmlns="http://www.w3.org/2000/svg"><ellipse cx="30" cy="40" rx="12" ry="7" fill="#f6e3b0" opacity=".9"/><path d="M4 22 Q4 8 30 8 Q56 8 56 22 Q56 34 30 34 Q4 34 4 22Z" fill="#ff8fab"/><path d="M4 22 Q4 8 30 8 Q56 8 56 22" fill="none" stroke="#fff" stroke-width="3" opacity=".5"/><circle cx="30" cy="21" r="8" fill="#fff"/><circle cx="30" cy="21" r="4" fill="#ffd23f"/><path d="M22 4 Q30 -4 38 4" stroke="#7fc8f8" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+export const stairsSVG = () => `<svg viewBox="0 0 160 300" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+  <path d="M0 300 V250 H30 V200 H60 V150 H90 V100 H120 V50 H150 V0 H160 V300Z" fill="#c99467"/>
+  ${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${i * 30}" y="${250 - i * 50}" width="${i < 5 ? 34 : 10}" height="8" rx="3" fill="#a9754a"/>`).join('')}
+  <path d="M10 220 L140 -30" stroke="#fff" stroke-width="6" stroke-linecap="round"/>${[0, 1, 2, 3, 4].map(i => { const x = 15 + i * 30; return `<path d="M${x} ${250 - i * 50} V${(220 - (x - 10) * 250 / 130).toFixed(1)}" stroke="#fff" stroke-width="4"/>`; }).join('')}
+  <g class="up-arrow"><circle cx="110" cy="190" r="24" fill="#fff" opacity=".9"/><path d="M110 176 L122 192 H114 V204 H106 V192 H98Z" fill="#ff8fab"/></g></svg>`;
+export const ladderDownSVG = () => `<svg viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg" overflow="visible"><rect x="4" y="100" width="112" height="56" rx="8" fill="#5a3f2c"/><path d="M14 104 H106 V150 H14Z" fill="#2b2018"/>
+  ${[0, 1, 2].map(i => `<rect x="30" y="${112 + i * 13}" width="60" height="5" rx="2" fill="#b9845a"/>`).join('')}
+  <g class="up-arrow"><circle cx="60" cy="60" r="26" fill="#fff" opacity=".9"/><path d="M60 76 L73 59 H64 V46 H56 V59 H47Z" fill="#ff8fab"/></g></svg>`;
+
+// Vinden hos farmor: snedtak, reglar, plankor, färgburk, verktygslåda
+export function atticHTML() {
+  return `<div class="attic-roof l"></div><div class="attic-roof r"></div>
+    <div class="studs">${Array.from({ length: 9 }, (_, i) => `<i style="left:${i * 12.5}%"></i>`).join('')}<div class="boards"></div></div>
+    <svg class="planks" viewBox="0 0 160 70" xmlns="http://www.w3.org/2000/svg">${[0, 1, 2, 3].map(i => `<rect x="${4 + i * 3}" y="${50 - i * 13}" width="${150 - i * 6}" height="14" rx="3" fill="${i % 2 ? '#e0b47a' : '#d3a46a'}" stroke="#b7864f" stroke-width="1.5"/>`).join('')}</svg>
+    <svg class="bucket" viewBox="0 0 80 90" xmlns="http://www.w3.org/2000/svg"><path d="M10 26 H70 L64 86 H16Z" fill="#cfd5dd"/><ellipse cx="40" cy="26" rx="30" ry="8" fill="#6fa4d6"/><path d="M10 26 Q40 -6 70 26" stroke="#8b909a" stroke-width="3" fill="none"/><path d="M30 26 Q32 44 28 52 Q26 56 30 56 Q34 56 32 50 Q30 40 34 26" fill="#6fa4d6"/></svg>
+    <svg class="toolbox" viewBox="0 0 110 70" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="24" width="102" height="44" rx="6" fill="#e2483c"/><path d="M36 24 V12 H74 V24" stroke="#555a63" stroke-width="6" fill="none"/><rect x="4" y="38" width="102" height="5" fill="#b8352b"/><path d="M80 24 L96 2" stroke="#8b909a" stroke-width="5" stroke-linecap="round"/></svg>
+    <svg class="worklamp" viewBox="0 0 60 120" xmlns="http://www.w3.org/2000/svg"><path d="M30 50 L10 118 M30 50 L50 118 M30 50 L30 118" stroke="#3a3d45" stroke-width="4"/><circle cx="30" cy="30" r="30" fill="#fff3a0" opacity=".35"/><rect x="14" y="16" width="32" height="30" rx="6" fill="#ffc21a"/><rect x="19" y="21" width="22" height="20" rx="3" fill="#fff7c8"/></svg>`;
+}
+// Farfars hammararm (läggs ovanpå figuren, viewBox 100x168)
+export const hammerArm = (shirt, skin) => `<g class="hammer-arm" style="transform-origin:76px 84px"><path d="M76 84 Q92 96 96 82" stroke="${shirt}" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="97" cy="78" r="6.2" fill="${skin}"/>
+  <path d="M97 80 L101 52" stroke="#9b6b4a" stroke-width="5" stroke-linecap="round"/><rect x="91" y="44" width="22" height="10" rx="3" fill="#6b6f78" transform="rotate(8 102 49)"/></g>`;
+
+// ---------- Spelikoner för de nya spelen ----------
+export function gameIcon2(g) {
+  const i = {
+    digger: '<rect x="8" y="64" width="64" height="18" rx="9" fill="#3a3d45"/><rect x="14" y="40" width="44" height="26" rx="6" fill="#ffc21a"/><rect x="18" y="20" width="24" height="24" rx="4" fill="#ffc21a"/><rect x="22" y="24" width="16" height="14" rx="3" fill="#cfeaf7"/><path d="M52 46 L74 22 L88 52" stroke="#e0a800" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 52 Q92 48 96 58 L90 70 Q82 70 78 62Z" fill="#555a63"/><ellipse cx="80" cy="88" rx="16" ry="6" fill="#9b6b4a"/>',
+    feed: '<path d="M14 40 L22 14 L38 32Z M86 40 L78 14 L62 32Z" fill="#c9915e"/><ellipse cx="50" cy="52" rx="34" ry="30" fill="#e0b07a"/><circle cx="38" cy="48" r="5" fill="#2a221e"/><circle cx="62" cy="48" r="5" fill="#2a221e"/><ellipse cx="50" cy="62" rx="8" ry="6" fill="#3a2a22"/><path d="M60 80 L88 80" stroke="#fff" stroke-width="10" stroke-linecap="round"/><circle cx="58" cy="76" r="6" fill="#fff"/><circle cx="58" cy="85" r="6" fill="#fff"/><circle cx="90" cy="76" r="6" fill="#fff"/><circle cx="90" cy="85" r="6" fill="#fff"/>',
+    count: '<rect x="10" y="10" width="80" height="80" rx="18" fill="#fff" stroke="#4d96ff" stroke-width="6"/><circle cx="30" cy="30" r="9" fill="#ff6b6b"/><circle cx="50" cy="50" r="9" fill="#ffd23f"/><circle cx="70" cy="70" r="9" fill="#6bcb77"/>'
+  }[g];
+  return i ? `<svg viewBox="0 0 100 100">${i}</svg>` : null;
+}

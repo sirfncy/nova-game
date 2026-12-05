@@ -1,0 +1,54 @@
+/* Räkna – spelets egna stilar (prefix cnt-) */
+.cnt-stage { position: absolute; inset: 0; transition: opacity .35s; }
+.cnt-stage.cnt-out { opacity: 0; pointer-events: none; }
+
+/* Sakerna man räknar */
+.cnt-thing { position: absolute; touch-action: none; animation: cnt-in .45s cubic-bezier(.3,1.5,.5,1) backwards; }
+.cnt-thing::before { content: ''; position: absolute; inset: -12%; border-radius: 50%; } /* större träffyta */
+.cnt-body { width: 100%; height: 100%; transform-origin: 50% 90%; }
+.cnt-body svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 .8vh 0 rgba(0,0,0,.12)); }
+.cnt-thing.cnt-on .cnt-body svg { filter: drop-shadow(0 0 1.6vh #fff) drop-shadow(0 0 .6vh #ffe680) brightness(1.08); }
+.cnt-body.cnt-hop { animation: cnt-hop .4s ease-out; }
+.cnt-body.cnt-jump { animation: cnt-jump .6s ease-out; }
+.cnt-num { position: absolute; left: 50%; top: -9vh; width: 8vh; height: 8vh; margin-left: -4vh; border-radius: 50%; background: #fff; color: #ff6b8b; font: 900 5.6vh/8vh system-ui, sans-serif; text-align: center; box-shadow: 0 .6vh 0 rgba(0,0,0,.12); opacity: 0; transform: scale(.3); transition: opacity .2s, transform .3s cubic-bezier(.3,1.8,.5,1); pointer-events: none; }
+.cnt-thing.cnt-on .cnt-num { opacity: 1; transform: scale(1); }
+
+/* Svarskort: tärningsprickar + liten siffra */
+.cnt-card { position: absolute; touch-action: none; background: #fff; border-radius: 4vh; box-shadow: 0 1.2vh 0 rgba(0,0,0,.12), inset 0 0 0 .7vh #ffe9a8; display: flex; flex-direction: column; align-items: center; justify-content: center; animation: cnt-in .45s cubic-bezier(.3,1.5,.5,1) backwards; }
+.cnt-card:active { transform: scale(.96); }
+.cnt-dice { width: 78%; aspect-ratio: 1; }
+.cnt-dice svg { width: 100%; height: 100%; display: block; }
+.cnt-digit { font: 900 4.4vh/1 system-ui, sans-serif; color: #9a9ab0; margin-top: -.6vh; pointer-events: none; }
+.cnt-card.cnt-wobble { animation: cnt-wobble .5s ease-in-out; }
+.cnt-card.cnt-hint { animation: cnt-hint 1.1s ease-in-out infinite; }
+.cnt-card.cnt-right, .cnt-board.cnt-right { animation: cnt-yay .7s ease-out; box-shadow: 0 0 0 1.2vh #fff, 0 0 5vh 2vh #ffe680; }
+
+/* Mata-omgången */
+.cnt-board { position: absolute; transform: translateX(-50%); display: flex; align-items: center; gap: calc(var(--ds) * .3); padding: 1.4vh 2.4vh; background: #fff; border-radius: 5vh; box-shadow: 0 1vh 0 rgba(0,0,0,.12); pointer-events: none; animation: cnt-in .45s cubic-bezier(.3,1.5,.5,1) backwards; }
+.cnt-board i { width: var(--ds); height: var(--ds); border-radius: 50%; border: .7vh dashed #c9b3ff; box-sizing: border-box; transition: background .2s, border-color .2s, transform .3s cubic-bezier(.3,1.8,.5,1); }
+.cnt-board i.cnt-full { background: #ff5e5e; border: .7vh solid #ff5e5e; transform: scale(1.12); }
+.cnt-board b { font: 900 4vh/1 system-ui, sans-serif; color: #9a9ab0; margin-left: 1vh; }
+.cnt-monster { position: absolute; touch-action: none; transform-origin: 50% 100%; animation: cnt-in .5s cubic-bezier(.3,1.5,.5,1) backwards, cnt-breathe 2.4s ease-in-out .5s infinite; }
+.cnt-monster svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 1.2vh 0 rgba(0,0,0,.12)); }
+.cnt-monster .cnt-mouth { transform-origin: 100px 128px; }
+.cnt-monster.cnt-chomp .cnt-mouth { animation: cnt-chomp .35s ease-in-out; }
+.cnt-monster.cnt-giggle { animation: cnt-wobble .5s ease-in-out; }
+.cnt-monster.cnt-happy { animation: cnt-jump .7s ease-out 2; }
+.cnt-say { position: absolute; right: -4%; top: -6%; padding: 1vh 2.4vh; background: #fff; border-radius: 3vh; font: 900 4.4vh/1 system-ui, sans-serif; color: #9b6bff; box-shadow: 0 .6vh 0 rgba(0,0,0,.12); opacity: 0; transform: scale(.3); transition: opacity .25s, transform .35s cubic-bezier(.3,1.8,.5,1); pointer-events: none; }
+.cnt-monster.cnt-happy .cnt-say { opacity: 1; transform: scale(1); }
+.cnt-apple { position: absolute; z-index: 3; touch-action: none; animation: cnt-in .4s cubic-bezier(.3,1.5,.5,1) backwards; }
+.cnt-apple::before { content: ''; position: absolute; inset: -15%; } /* större träffyta */
+.cnt-apple svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 .6vh 0 rgba(0,0,0,.15)); }
+.cnt-apple.drag { transform: scale(1.2); z-index: 20; }
+.cnt-apple.cnt-back { transition: left .25s ease-out, top .25s ease-out; }
+.cnt-apple.cnt-eaten { transition: left .3s ease-in, top .3s ease-in, transform .3s ease-in, opacity .3s; transform: scale(.2); opacity: 0; }
+.cnt-apple.cnt-rest { opacity: .45; transition: opacity .4s; }
+
+@keyframes cnt-in { from { transform: scale(0); opacity: 0; } }
+@keyframes cnt-hop { 35% { transform: translateY(-3vh) scale(1.08, .94); } 70% { transform: translateY(0) scale(.96, 1.05); } }
+@keyframes cnt-jump { 30% { transform: translateY(-8vh) rotate(-6deg); } 60% { transform: translateY(0) scale(1.06, .92); } 80% { transform: translateY(-1.5vh) rotate(3deg); } }
+@keyframes cnt-wobble { 20% { transform: rotate(-5deg); } 40% { transform: rotate(4deg); } 60% { transform: rotate(-3deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes cnt-hint { 50% { transform: scale(1.08); box-shadow: 0 1.2vh 0 rgba(0,0,0,.12), 0 0 4vh 1.4vh #ffe680; } }
+@keyframes cnt-yay { 40% { transform: scale(1.15) rotate(-3deg); } 70% { transform: scale(.97); } }
+@keyframes cnt-chomp { 30% { transform: scaleY(.15); } 60% { transform: scaleY(1.1); } }
+@keyframes cnt-breathe { 50% { transform: scale(1.02, .98); } }

@@ -1,11 +1,13 @@
 // Offline-cache: visar cache direkt och uppdaterar i bakgrunden (ladda om två gånger efter ändring).
-const CACHE = 'nova-v26';
+const CACHE = 'nova-v27';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
-  'js/main.js', 'js/data.js', 'js/art.js', 'js/audio.js', 'js/fx.js', 'js/drag.js',
+  'css/games.css', 'css/feed.css', 'css/count.css',
+  'js/main.js', 'js/data.js', 'js/art.js', 'js/art2.js', 'js/audio.js', 'js/fx.js', 'js/drag.js',
   'js/games/puzzle.js', 'js/games/bubbles.js', 'js/games/xylophone.js', 'js/games/shapes.js',
+  'js/games/digger.js', 'js/games/feed.js', 'js/games/count.js',
   'assets/photos/nova1.jpg', 'assets/photos/nova2.jpg', 'assets/photos/nova3.jpg',
-  'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'
+  'icons/nova-180.png?v=2', 'icons/nova-192.png?v=2', 'icons/nova-512.png?v=2'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

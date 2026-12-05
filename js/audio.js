@@ -6,7 +6,7 @@ export function unlock() {
     if (ac.state !== 'running') ac.resume();
   } catch (e) {}
 }
-function tone(freq, { at = 0, dur = 0.25, type = 'sine', vol = 0.22, to = null } = {}) {
+export function tone(freq, { at = 0, dur = 0.25, type = 'sine', vol = 0.22, to = null } = {}) {
   if (!ac) return;
   const t = ac.currentTime + at;
   const o = ac.createOscillator(), g = ac.createGain();
@@ -39,5 +39,16 @@ export const sfx = {
   rustle() { [0, 0.08, 0.16, 0.24].forEach(t => tone(900 + Math.random() * 600, { at: t, dur: 0.07, type: 'triangle', vol: 0.05, to: 400 })); },
   munch() { [0, 0.14, 0.28].forEach(t => tone(180, { at: t, dur: 0.08, type: 'square', vol: 0.12, to: 90 })); },
   bonk() { tone(220, { dur: 0.18, type: 'triangle', vol: 0.2, to: 160 }); },
+  vroom() { tone(70, { dur: 0.9, type: 'sawtooth', vol: 0.09, to: 160 }); tone(140, { dur: 0.9, type: 'square', vol: 0.04, to: 300 }); },
+  putt() { [0, 0.16, 0.32, 0.48].forEach(t => tone(90, { at: t, dur: 0.09, type: 'square', vol: 0.08, to: 60 })); },
+  splash() { [0, 0.05, 0.1, 0.16].forEach((t, i) => tone(1400 - i * 220 + Math.random() * 200, { at: t, dur: 0.12, type: 'triangle', vol: 0.09, to: 300 })); },
+  snore() { tone(110, { dur: 0.8, type: 'sawtooth', vol: 0.05, to: 150 }); tone(220, { at: 0.9, dur: 0.6, type: 'triangle', vol: 0.05, to: 140 }); },
+  neigh() { tone(900, { dur: 0.25, type: 'sawtooth', vol: 0.08, to: 1300 }); [0.22, 0.32, 0.42, 0.52].forEach((t, i) => tone(1100 - i * 120, { at: t, dur: 0.1, type: 'sawtooth', vol: 0.07, to: 700 - i * 60 })); },
+  giggle() { [0, 0.11, 0.22, 0.33].forEach((t, i) => tone(880 + i * 90, { at: t, dur: 0.09, type: 'triangle', vol: 0.14, to: 1100 + i * 90 })); },
+  click() { tone(1800, { dur: 0.03, type: 'square', vol: 0.08 }); tone(900, { at: 0.04, dur: 0.03, type: 'square', vol: 0.06 }); },
+  plane() { tone(220, { dur: 2.2, type: 'sawtooth', vol: 0.025, to: 180 }); tone(330, { dur: 2.2, type: 'triangle', vol: 0.03, to: 270 }); },
+  poof() { tone(600, { dur: 0.18, type: 'triangle', vol: 0.15, to: 1500 }); tone(1200, { at: 0.08, dur: 0.2, vol: 0.1, to: 2400 }); },
+  yum() { tone(523, { dur: 0.18, vol: 0.18 }); tone(784, { at: 0.16, dur: 0.3, vol: 0.18 }); },
+  hammer() { tone(260, { dur: 0.06, type: 'square', vol: 0.18, to: 120 }); tone(1600, { dur: 0.04, type: 'triangle', vol: 0.08, to: 900 }); },
   win() { [0, 2, 4, 7, 4, 7].forEach((n, i) => tone(MAJ[n], { at: i * 0.13, dur: 0.45, vol: 0.25 })); tone(1318.5, { at: 0.85, dur: 0.8, vol: 0.2 }); }
 };

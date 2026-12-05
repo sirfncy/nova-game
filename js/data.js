@@ -5,8 +5,9 @@
 //    person.image  -> bild på personen (genomskinlig PNG), t.ex. 'assets/people/mormor.png'
 //    house.photo   -> foto till pusslet, t.ex. 'assets/photos/mormor.jpg' (house.photos = lista, slumpas)
 //    kind: 'dog' ger hundkropp; house.pictures = ritade pussel ('family','echo','kada','meadow','cat','fish')
-//  game: 'puzzle' | 'bubbles' | 'xylophone' | 'shapes'
-//  style: 'cottage' | 'tall' | 'flat' | 'barn' | 'villa' | 'tower'
+//  game: 'puzzle' | 'bubbles' | 'xylophone' | 'shapes' | 'digger' | 'feed' | 'count'
+//  style: 'cottage' | 'tall' | 'flat' | 'barn' | 'villa' | 'redhouse' | 'bungalow' | 'gambrel' | 'gbg'
+//  place: ortsnamn som visas på en skylt före huset · upstairs: personer på övervåningen
 //  size:  1 = vuxen, 0.65 = barn, 0.45 = bebis
 // ============================================================
 // Alla ritas i stilen "mjuk & rund" (art.js). Se kommentaren vid softPersonSVG för alla egenskaper.
@@ -33,9 +34,9 @@ export const HOUSES = [
     family: [CHARACTERS.mamma, CHARACTERS.nova, CHARACTERS.pappa, CHARACTERS.kada, CHARACTERS.echo]
   },
   {
-    id: 'mormor', style: 'tower', car: { kind: 'suv', color: '#fbfbf8', label: 'Volvo' }, wall: '#b23a2e', roof: '#5b2a24', door: '#f4efe4',
+    id: 'mormor', style: 'redhouse', car: { kind: 'suv', color: '#fbfbf8', label: 'Volvo' }, wall: '#b23a2e', roof: '#5a2a24', door: '#f4efe4',
     room: { wall: '#fbeee6', floor: '#c9a582', theme: 'mormor' },
-    game: 'bubbles', photo: null, image: null,
+    game: 'bubbles', photo: null, image: null, tractor: true,
     family: [
       { name: 'Mormor', skin: '#f1c3a3', hair: '#a8603c', hairStyle: 'bob', eyes: '#6f9fc8', lashes: true, smile: 'grin',
         glasses: true, glassesStyle: 'square', glassesColor: '#1d1a1a', glassesWidth: 2.4,
@@ -47,9 +48,9 @@ export const HOUSES = [
     ]
   },
   {
-    id: 'farmor', style: 'pool', scale: 0.78, signX: 0.375, car: { kind: 'tesla', color: '#d8232a', label: 'Tesla' }, wall: '#c3c7ce', roof: '#4a4d56', door: '#fff3e0',
+    id: 'farmor', style: 'bungalow', pool: true, car: { kind: 'tesla', color: '#d8232a', label: 'Tesla' }, wall: '#4a5566', roof: '#2b2f36', door: '#fbfbf8',
     room: { wall: '#ffd9d3', floor: '#d9a27a', theme: 'farmor' },
-    game: 'shapes', photo: null, image: null,
+    game: 'digger', photo: null, image: null,
     family: [
       // Efter referensfoto: vinterkläder, hon med pannband/glasögon/stor glad min, han med mössa och stort grått skägg.
       { name: 'Farmor', skin: '#f3cdb3', hair: '#b88f63', hairStyle: 'shoulder', wavy: true, hat: 'headband', hatColor: '#a9abb0',
@@ -57,11 +58,46 @@ export const HOUSES = [
         glasses: true, glassesColor: '#b8a47e', glassesWidth: 1.3,
         shirt: '#243449', puffy: true, sleeves: 'long', scarf: '#bcbfc5', gloves: '#2a2a2f',
         pants: '#6d7558', shoes: '#3a3532', broad: 1.2, size: 1, image: null },
+      { name: 'Spöket', kind: 'cat', coat: '#8a5a3a', stripe: '#5c3a22', chest: '#ecd8bd', eyeColor: '#d9c24a', size: 0.5, image: null }
+    ],
+    // Ovanvåningen renoveras – där står farfar och hamrar
+    upstairs: [
       { name: 'Farfar', skin: '#f0c4a2', hair: '#dcdce1', hat: 'beanie', hatColor: '#1f3338', hatBand: '#9a9b94', beard: true,
         eyes: '#6c9bc4', smile: 'smile',
         shirt: '#7d5a34', fleece: true, zip: '#f28a1e', sleeves: 'long', broad: 1.28,
-        pants: '#574738', cargo: true, shoes: '#2b2622', size: 1.06, image: null },
-      { name: 'Spöket', kind: 'cat', coat: '#8a5a3a', stripe: '#5c3a22', chest: '#ecd8bd', eyeColor: '#d9c24a', size: 0.5, image: null }
+        pants: '#574738', cargo: true, shoes: '#2b2622', size: 1.06, image: null }
+    ]
+  },
+  // ---------- Tyringe: My, Dennis och hunden Edie (utseenden kommer senare) ----------
+  {
+    id: 'tyringe', place: 'Tyringe', style: 'gambrel', pet: { name: 'Edie', kind: 'dog', coat: '#d9b48a', ear: '#a8764c', blaze: '#fff6ec', chest: '#fff6ec', cheek: '#c9935f', brow: null, nose: '#3a2a22', size: 0.7 },
+    poop: true, wall: '#f1e6b4', roof: '#3d2c27', door: '#fbfbf8',
+    room: { wall: '#fff6dc', floor: '#d8b48c', theme: 'tyringe' },
+    game: 'feed', image: null,
+    family: [
+      { name: 'My', skin: '#f3cdb0', hair: '#7a5236', hairStyle: 'long', eyes: '#5a7a4a', lashes: true, outfit: 'tee', shirt: '#f4a6b8', legs: 'pants', pants: '#3d4a78', shoes: '#ffffff', size: 1, image: null },
+      { name: 'Dennis', skin: '#efc2a2', hair: '#4a3426', hairStyle: 'short', eyes: '#4f6f8f', stubble: true, shirt: '#5f8fb8', pants: '#2b2f3a', shoes: '#3a3330', size: 1.05, image: null },
+      { name: 'Edie', kind: 'dog', coat: '#d9b48a', ear: '#a8764c', blaze: '#fff6ec', chest: '#fff6ec', cheek: '#c9935f', brow: null, nose: '#3a2a22', size: 0.6, image: null }
+    ]
+  },
+  // ---------- Tyringe: nytt hus, familj och utseende kommer senare ----------
+  {
+    id: 'tyringe2', style: 'cottage', wall: '#cfe3c6', roof: '#7a5a48', door: '#fff3e0',
+    room: { wall: '#eef6ff', floor: '#cfa77f', theme: 'tyringe2' },
+    game: 'shapes', image: null,
+    family: []
+  },
+  // ---------- Göteborg: Hannah, Niklas, Oscar, Max och katten Elsie (utseenden kommer senare) ----------
+  {
+    id: 'gbg', place: 'Göteborg', style: 'gbg', car: { kind: 'tesla', color: '#ece9e2', label: 'Bil' }, wall: '#c6cbd1', roof: '#b4483a', door: '#f7f2e4',
+    room: { wall: '#f3f6fa', floor: '#c99a6e', theme: 'gbg' },
+    game: 'count', image: null,
+    family: [
+      { name: 'Hannah', skin: '#f3cdb0', hair: '#c89b5e', hairStyle: 'long', wavy: true, eyes: '#4f86b8', lashes: true, outfit: 'dress', shirt: '#7fb89a', shoes: '#e8d2c2', size: 1, image: null },
+      { name: 'Niklas', skin: '#f1c7a3', hair: '#6b4a2f', hairStyle: 'short', eyes: '#4f6f8f', beard: true, shirt: '#2f3d55', pants: '#4a5568', shoes: '#ffffff', size: 1.05, image: null },
+      { name: 'Oscar', kid: true, skin: '#f6d3b8', hair: '#d9b36a', hairStyle: 'short', eyes: '#4f86b8', cheeksStrong: true, shirt: '#ffb347', pants: '#3d4a78', shoes: '#4d96ff', size: 0.78, image: null },
+      { name: 'Max', kid: true, skin: '#f6d3b8', hair: '#c9a05a', hairStyle: 'short', eyes: '#4f86b8', cheeksStrong: true, shirt: '#6bcb77', legs: 'shorts', pants: '#3d4a78', shoes: '#ff6b6b', size: 0.66, image: null },
+      { name: 'Elsie', kind: 'cat', coat: '#9a9fa6', chest: '#f1f1f1', eyeColor: '#7fbf4a', size: 0.46, image: null }
     ]
   }
 ];
