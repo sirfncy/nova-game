@@ -416,7 +416,7 @@ html, body { background: #5fc16f; }
 @keyframes swingy { 0%, 100% { transform: rotate(-26deg); } 50% { transform: rotate(26deg); } }
 
 /* Novas rum: TV på väggen och bollen på golvet, allt på en skärm (ingen bläddring i sidled) */
-.t-nova .tvset { left: 44%; bottom: auto; top: 35%; width: min(22vh, 17vw); }
+.t-nova .tvset { left: 45%; bottom: auto; top: 24%; width: min(24vh, 18vw); }
 .t-nova .tvset .tv-stand, .t-nova .tvset .tv-table { display: none; }
 .t-nova .sofa { display: none; }
 .t-nova .ballx { left: 68%; bottom: 13%; }
