@@ -7,26 +7,37 @@ export default function start(root, ctx) {
   root.style.background = 'linear-gradient(#fff0d9, #ffe3f0)';
   const wrap = document.createElement('div');
   wrap.className = 'xylo';
-  const bars = COLORS.map((c, i) => {
+  const lv = ctx.level || 0, nBars = [4, 6, 8][lv], goal = [5, 8, 10][lv];
+  const IDX = nBars === 8 ? [0, 1, 2, 3, 4, 5, 6, 7] : Array.from({ length: nBars }, (_, k) => Math.round(k * 7 / (nBars - 1)));
+  const bars = IDX.map((ci, i) => {
+    const c = COLORS[ci];
     const b = document.createElement('div');
     b.className = 'bar';
     b.style.background = c;
-    b.style.height = 78 - i * 6 + '%';
+    b.style.height = 78 - ci * 6 + '%';
     b.dataset.i = i;
     wrap.append(b);
     return b;
   });
   root.append(wrap);
 
-  let notes = 0;
+  let notes = 0, target = -1;
+  function nextTarget() {
+    let t;
+    do { t = Math.floor(Math.random() * nBars); } while (t === target);
+    bars.forEach(b => b.classList.remove('target'));
+    target = t;
+    bars[t].classList.add('target');
+  }
+  nextTarget();
   const last = new Map();
   function hit(i, x, y) {
     const b = bars[i];
-    sfx.note(i);
+    sfx.note(IDX[i]);
     b.classList.add('hit');
     setTimeout(() => b.classList.remove('hit'), 140);
-    burst(x, y, { n: 6, r: 50, colors: [COLORS[i], '#fff'] });
-    if (++notes % 25 === 0) ctx.win({ exit: false });
+    burst(x, y, { n: 6, r: 50, colors: [COLORS[IDX[i]], '#fff'] });
+    if (i === target) { if (++notes >= goal) { bars.forEach(b => b.classList.remove('target')); target = -1; ctx.win({ exit: true }); } else nextTarget(); }
   }
   function at(e) {
     const el = document.elementFromPoint(e.clientX, e.clientY);

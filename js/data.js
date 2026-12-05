@@ -33,7 +33,7 @@ export const HOUSES = [
     family: [CHARACTERS.mamma, CHARACTERS.nova, CHARACTERS.pappa, CHARACTERS.kada, CHARACTERS.echo]
   },
   {
-    id: 'mormor', style: 'tower', wall: '#b23a2e', roof: '#5b2a24', door: '#3f5f73',
+    id: 'mormor', style: 'tower', car: { kind: 'suv', color: '#fbfbf8', label: 'Volvo' }, wall: '#b23a2e', roof: '#5b2a24', door: '#3f5f73',
     room: { wall: '#fbeee6', floor: '#c9a582' },
     game: 'bubbles', photo: null, image: null,
     family: [
@@ -47,7 +47,7 @@ export const HOUSES = [
     ]
   },
   {
-    id: 'farmor', style: 'pool', wall: '#c3c7ce', roof: '#4a4d56', door: '#fff3e0',
+    id: 'farmor', style: 'pool', scale: 0.78, car: { kind: 'tesla', color: '#d8232a', label: 'Tesla' }, wall: '#c3c7ce', roof: '#4a4d56', door: '#fff3e0',
     room: { wall: '#ffd9d3', floor: '#d9a27a' },
     game: 'shapes', photo: null, image: null,
     family: [
@@ -56,10 +56,10 @@ export const HOUSES = [
         eyes: '#7b9bb0', lashes: true, smile: 'grin', cheeksStrong: true,
         glasses: true, glassesColor: '#b8a47e', glassesWidth: 1.3,
         shirt: '#243449', puffy: true, sleeves: 'long', scarf: '#bcbfc5', gloves: '#2a2a2f',
-        pants: '#6d7558', shoes: '#3a3532', size: 1, image: null },
+        pants: '#6d7558', shoes: '#3a3532', broad: 1.2, size: 1, image: null },
       { name: 'Farfar', skin: '#f0c4a2', hair: '#dcdce1', hat: 'beanie', hatColor: '#1f3338', hatBand: '#9a9b94', beard: true,
         eyes: '#6c9bc4', smile: 'smile',
-        shirt: '#7d5a34', fleece: true, zip: '#f28a1e', sleeves: 'long', broad: 1.08,
+        shirt: '#7d5a34', fleece: true, zip: '#f28a1e', sleeves: 'long', broad: 1.28,
         pants: '#574738', cargo: true, shoes: '#2b2622', size: 1.06, image: null },
       { name: 'Spöket', kind: 'cat', coat: '#8e949d', stripe: '#6f7580', chest: '#dde0e5', eyeColor: '#d9c24a', size: 0.5, image: null }
     ]

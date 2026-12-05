@@ -8,6 +8,7 @@ import xylophone from './games/xylophone.js';
 import shapes from './games/shapes.js';
 
 const GAMES = { puzzle, bubbles, xylophone, shapes };
+const LEVELS = { puzzle: 3, bubbles: 3, xylophone: 3, shapes: 3 };
 const $ = s => document.querySelector(s);
 const world = $('#world'), scroller = $('#scroller'), street = $('#street');
 const roomEl = $('#room'), gameEl = $('#game'), back = $('#back'), irisEl = $('#iris'), hint = $('#hint');
@@ -47,6 +48,7 @@ function buildWorld() {
     const btn = document.createElement('button');
     btn.className = 'house';
     btn.style.setProperty('--d', i * 1.3 + 's');
+    if (h.scale) btn.style.height = `calc(var(--hh) * ${h.scale})`;
     btn.setAttribute('aria-label', h.family.map(p => p.name).join(' & '));
     btn.innerHTML = h.image ? `<img src="${h.image}" alt="" draggable="false">` : art.houseSVG(h);
     btn.addEventListener('click', () => knock(h, lot, btn));
@@ -56,6 +58,18 @@ function buildWorld() {
     sign.innerHTML = h.family.map(p => `<div class="head">${art.personSVG(p, { head: true })}</div>`).join('');
     lot.append(sign);
     street.append(lot);
+    if (h.car) {
+      const car = document.createElement('button');
+      car.className = 'car';
+      car.style.height = h.car.kind === 'suv' ? '15vh' : '12vh';
+      car.setAttribute('aria-label', h.car.label || 'Bil');
+      car.innerHTML = art.carSVG(h.car.kind, h.car.color);
+      car.addEventListener('click', () => {
+        sfx.honk();
+        car.classList.remove('honk'); void car.offsetWidth; car.classList.add('honk');
+      });
+      street.append(car);
+    }
     street.append(item(decor[i % decor.length](), decorH[i % decor.length]));
     if (i % 2 === 0) street.append(item(art.bushSVG(), '9vh'));
   });
@@ -91,6 +105,26 @@ function onScroll() {
 }
 scroller.addEventListener('scroll', onScroll, { passive: true });
 
+// Dra gatan med mus (touch/penna scrollar redan nativt)
+{
+  let down = null, dragged = false;
+  scroller.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    down = { x: e.clientX, sl: scroller.scrollLeft }; dragged = false;
+  });
+  window.addEventListener('pointermove', e => {
+    if (!down) return;
+    const dx = e.clientX - down.x;
+    if (!dragged && Math.abs(dx) > 6) { dragged = true; scroller.classList.add('grabbing'); }
+    if (dragged) scroller.scrollLeft = down.sl - dx;
+  });
+  const stop = () => { down = null; scroller.classList.remove('grabbing'); };
+  window.addEventListener('pointerup', stop);
+  window.addEventListener('pointercancel', stop);
+  // Svälj klicket efter en drag så man inte råkar öppna ett hus
+  scroller.addEventListener('click', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
+}
+
 // ---------- Övergång (iris) ----------
 async function iris(x, y, mid) {
   irisEl.getAnimations().forEach(a => a.cancel());
@@ -118,7 +152,7 @@ async function knock(h, lot, btn) {
   if (busy) return;
   busy = true;
   hint.classList.add('gone');
-  const n = pickKnocks();
+  const n = 1; // ett knack räcker
   const hasDoor = !!lot.querySelector('.door-leaf');
   lot.classList.add('knocking'); // stoppar husets vickning – bara dörren rör sig
   for (let i = 0; i < n; i++) {
@@ -182,7 +216,7 @@ function openRoom(h) {
   toy.className = 'toy';
   toy.setAttribute('aria-label', 'Lek');
   toy.innerHTML = art.gameIcon(h.game);
-  toy.addEventListener('click', () => { sfx.hello(); startGame(); });
+  toy.addEventListener('click', () => { sfx.hello(); startGame(0); });
   room.append(toy);
   roomEl.append(room);
   setState('room');
@@ -199,21 +233,29 @@ function greet() {
 }
 
 // ---------- Spel ----------
-let cleanup = null, exitTimer = null;
-function startGame() {
+let cleanup = null, exitTimer = null, curLevel = 0;
+function startGame(level = 0) {
   stopGame();
   gameEl.innerHTML = '';
+  const total = LEVELS[current.game] || 1;
+  curLevel = level;
   const root = document.createElement('div');
   root.className = 'gameroot';
   gameEl.append(root);
   setState('game');
   const ctx = {
-    house: current,
+    house: current, level, levels: total,
     win({ exit }) {
       confetti(); sfx.win();
-      if (exit) { addStar(current.id); exitTimer = setTimeout(() => leaveGame(true), 2600); }
+      if (!exit) return;
+      if (level + 1 < total) exitTimer = setTimeout(() => startGame(level + 1), 2200);
+      else { addStar(current.id); exitTimer = setTimeout(() => leaveGame(true), 2600); }
     }
   };
+  const badge = document.createElement('div');
+  badge.className = 'lvl';
+  badge.innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i <= level ? 'on' : ''}">⭐</i>`).join('');
+  gameEl.append(badge);
   cleanup = GAMES[current.game](root, ctx) || null;
 }
 function stopGame() {
@@ -248,7 +290,7 @@ back.addEventListener('click', () => {
 let rt;
 addEventListener('resize', () => {
   clearTimeout(rt);
-  rt = setTimeout(() => { sizeLayers(); if (state === 'game') startGame(); }, 250);
+  rt = setTimeout(() => { sizeLayers(); if (state === 'game') startGame(curLevel); }, 250);
 });
 
 buildWorld();
