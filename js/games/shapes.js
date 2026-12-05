@@ -3,35 +3,39 @@ import { shapePath } from '../art.js';
 import { sfx } from '../audio.js';
 import { burst } from '../fx.js';
 
-const KINDS = ['circle', 'square', 'triangle', 'star', 'heart'];
-const COLORS = { circle: '#ff6b6b', square: '#4d96ff', triangle: '#ffd93d', star: '#ff9f1c', heart: '#ff7ab8' };
+const KINDS = ['circle', 'square', 'triangle', 'star', 'heart', 'diamond', 'moon', 'drop'];
+const COLORS = { circle: '#ff6b6b', square: '#4d96ff', triangle: '#ffd93d', star: '#ff9f1c', heart: '#ff7ab8', diamond: '#6bcb77', moon: '#9b6bff', drop: '#4dc9c9' };
 
 export default function start(root, ctx) {
   root.style.background = 'linear-gradient(#e7f6ff, #fff5d9)';
   const vw = innerWidth, vh = innerHeight;
-  const n = 3 + Math.min(ctx.level || 0, 2);
-  const s = Math.min(vw / (n * 1.45 + 0.6), vh * 0.2);
+  const n = [3, 4, 5, 6, 7, 8][Math.min(ctx.level || 0, 5)];
+  const rows = n > 5 ? 2 : 1, per = Math.ceil(n / rows);
+  const s = Math.min(vw / (per * 1.45 + 0.6), vh * (rows > 1 ? 0.15 : 0.2));
   const gap = s * 1.45;
-  const mid = (n - 1) / 2;
   const pick = [...KINDS].sort(() => Math.random() - 0.5).slice(0, n);
   const order = [...pick].sort(() => Math.random() - 0.5);
   const land = vw > vh;
-  const slotY = vh * (land ? 0.27 : 0.25), pieceY = vh * (land ? 0.62 : 0.6);
+  const slotY = vh * (rows > 1 ? 0.13 : land ? 0.27 : 0.25), pieceY = vh * (rows > 1 ? 0.56 : land ? 0.62 : 0.6);
+  const pos = (i, baseY) => {
+    const r = Math.floor(i / per), c = i % per, cnt = Math.min(per, n - r * per);
+    return [vw / 2 + (c - (cnt - 1) / 2) * gap - s / 2, baseY + r * s * 1.3];
+  };
   const svg = (k, fill) => `<svg viewBox="0 0 100 100"><g fill="${fill || 'none'}">${shapePath(k)}</g></svg>`;
   const slots = {};
   let placed = 0;
 
   pick.forEach((k, i) => {
-    const x = vw / 2 + (i - mid) * gap - s / 2;
+    const [x, sy] = pos(i, slotY);
     const d = document.createElement('div');
     d.className = 'slotshape';
-    d.style.cssText = `left:${x}px;top:${slotY}px;width:${s}px;height:${s}px;`;
+    d.style.cssText = `left:${x}px;top:${sy}px;width:${s}px;height:${s}px;`;
     d.innerHTML = svg(k);
     root.append(d);
-    slots[k] = { x, y: slotY };
+    slots[k] = { x, y: sy };
   });
   order.forEach((k, i) => {
-    const x0 = vw / 2 + (i - mid) * gap - s / 2, y0 = pieceY + (Math.random() - 0.5) * vh * 0.06;
+    const [x0, py] = pos(i, pieceY), y0 = py + (Math.random() - 0.5) * vh * 0.03;
     const d = document.createElement('div');
     d.className = 'shape';
     d.style.cssText = `left:${x0}px;top:${y0}px;width:${s}px;height:${s}px;`;

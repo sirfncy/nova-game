@@ -7,7 +7,7 @@ export default function start(root, ctx) {
   const kind = house.pictures ? house.pictures[Math.floor(Math.random() * house.pictures.length)] : house.picture;
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const src = (house.photos && house.photos.length) ? pick(house.photos) : house.photo || pictureURI(kind || 'meadow');
-  const [cols, rows] = [[2, 2], [3, 2], [3, 3]][Math.min(ctx.level || 0, 2)];
+  const [cols, rows] = [[2, 2], [3, 2], [3, 3], [4, 3], [4, 4], [5, 4]][Math.min(ctx.level || 0, 5)];
   let dead = false;
   const img = new Image();
   img.onload = () => { if (!dead) build(img.naturalWidth / img.naturalHeight || 4 / 3); };

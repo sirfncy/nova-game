@@ -61,7 +61,7 @@ export const HOUSES = [
         eyes: '#6c9bc4', smile: 'smile',
         shirt: '#7d5a34', fleece: true, zip: '#f28a1e', sleeves: 'long', broad: 1.28,
         pants: '#574738', cargo: true, shoes: '#2b2622', size: 1.06, image: null },
-      { name: 'Spöket', kind: 'cat', coat: '#8e949d', stripe: '#6f7580', chest: '#dde0e5', eyeColor: '#d9c24a', size: 0.5, image: null }
+      { name: 'Spöket', kind: 'cat', coat: '#8a5a3a', stripe: '#5c3a22', chest: '#ecd8bd', eyeColor: '#d9c24a', size: 0.5, image: null }
     ]
   }
 ];

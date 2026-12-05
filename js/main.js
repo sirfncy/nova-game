@@ -8,7 +8,7 @@ import xylophone from './games/xylophone.js';
 import shapes from './games/shapes.js';
 
 const GAMES = { puzzle, bubbles, xylophone, shapes };
-const LEVELS = { puzzle: 3, bubbles: 3, xylophone: 3, shapes: 3 };
+const LEVELS = { puzzle: 6, bubbles: 6, xylophone: 6, shapes: 6 };
 const $ = s => document.querySelector(s);
 const world = $('#world'), scroller = $('#scroller'), street = $('#street');
 const roomEl = $('#room'), gameEl = $('#game'), back = $('#back'), irisEl = $('#iris'), hint = $('#hint');
@@ -61,7 +61,7 @@ function buildWorld() {
     if (h.car) {
       const car = document.createElement('button');
       car.className = 'car';
-      car.style.height = h.car.kind === 'suv' ? '15vh' : '12vh';
+      car.style.height = h.car.kind === 'suv' ? '16vh' : '13vh';
       car.setAttribute('aria-label', h.car.label || 'Bil');
       car.innerHTML = art.carSVG(h.car.kind, h.car.color);
       car.addEventListener('click', () => {

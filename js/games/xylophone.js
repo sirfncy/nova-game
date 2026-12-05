@@ -7,7 +7,7 @@ export default function start(root, ctx) {
   root.style.background = 'linear-gradient(#fff0d9, #ffe3f0)';
   const wrap = document.createElement('div');
   wrap.className = 'xylo';
-  const lv = ctx.level || 0, nBars = [4, 6, 8][lv], goal = [5, 8, 10][lv];
+  const lv = ctx.level || 0, nBars = [4, 6, 8, 8, 8, 8][lv], goal = [5, 8, 10, 14, 18, 24][lv];
   const IDX = nBars === 8 ? [0, 1, 2, 3, 4, 5, 6, 7] : Array.from({ length: nBars }, (_, k) => Math.round(k * 7 / (nBars - 1)));
   const bars = IDX.map((ci, i) => {
     const c = COLORS[ci];

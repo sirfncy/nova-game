@@ -5,8 +5,8 @@ export default function start(root, ctx) {
   root.style.setProperty('--bg', 'linear-gradient(#d9f0ff, #fff0f8)');
   root.style.background = 'linear-gradient(#d9f0ff, #fff0f8)';
   let pops = 0;
-  const lv = ctx.level || 0, goal = [8, 12, 16][lv];
-  const sizeK = [1, 0.8, 0.65][lv], speed = [1, 0.8, 0.65][lv];
+  const lv = ctx.level || 0, goal = [8, 12, 16, 20, 25, 30][lv];
+  const sizeK = [1, 0.85, 0.75, 0.66, 0.58, 0.5][lv], speed = [1, 0.85, 0.72, 0.62, 0.55, 0.48][lv];
   const spawn = () => {
     if (root.querySelectorAll('.bubble').length >= 9) return;
     const b = document.createElement('div');
@@ -30,6 +30,6 @@ export default function start(root, ctx) {
     root.append(b);
   };
   spawn(); spawn();
-  const t = setInterval(spawn, [750, 600, 480][lv]);
+  const t = setInterval(spawn, [750, 630, 530, 450, 390, 330][lv]);
   return () => clearInterval(t);
 }

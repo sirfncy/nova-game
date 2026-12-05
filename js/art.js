@@ -296,14 +296,20 @@ export function personSVG(p, { head = false, attrs = '' } = {}) {
 }
 
 // ---------- Hus ----------
-const win = (x, y, w, h, dots = true) => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff"/><rect x="${x + 5}" y="${y + 5}" width="${w - 10}" height="${h - 10}" rx="5" fill="#bfe6ff"/><path d="M${x + w / 2} ${y + 5}V${y + h - 5}M${x + 5} ${y + h / 2}H${x + w - 5}" stroke="#fff" stroke-width="4"/><rect x="${x - 4}" y="${y + h}" width="${w + 8}" height="9" rx="4" fill="#fff"/>${dots ? `<circle cx="${x + 12}" cy="${y + h + 1}" r="5" fill="#ff6b8b"/><circle cx="${x + w / 2}" cy="${y + h - 1}" r="5" fill="#ffd23f"/><circle cx="${x + w - 12}" cy="${y + h + 1}" r="5" fill="#ff6b8b"/>` : ''}</g>`;
+const win = (x, y, w, h, dots = true) => `<g><rect x="${x}" y="${y + 2}" width="${w}" height="${h}" rx="8" fill="rgba(0,0,0,.12)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff"/><rect x="${x + 5}" y="${y + 5}" width="${w - 10}" height="${h - 10}" rx="5" fill="url(#glass)"/><path d="M${x + 9} ${y + h - 8} L${x + 9 + Math.min(14, w / 3)} ${y + 8}" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/><path d="M${x + 5} ${y + 5} Q${x + 13} ${y + h * 0.42} ${x + 8} ${y + h * 0.62} L${x + 5} ${y + h * 0.62}Z M${x + w - 5} ${y + 5} Q${x + w - 13} ${y + h * 0.42} ${x + w - 8} ${y + h * 0.62} L${x + w - 5} ${y + h * 0.62}Z" fill="#fff" opacity=".55"/><path d="M${x + w / 2} ${y + 5}V${y + h - 5}M${x + 5} ${y + h / 2}H${x + w - 5}" stroke="#fff" stroke-width="4"/><rect x="${x - 4}" y="${y + h}" width="${w + 8}" height="9" rx="4" fill="#fff"/>${dots ? `<circle cx="${x + 12}" cy="${y + h + 1}" r="5" fill="#ff6b8b"/><circle cx="${x + w / 2}" cy="${y + h - 1}" r="5" fill="#ffd23f"/><circle cx="${x + w - 12}" cy="${y + h + 1}" r="5" fill="#ff6b8b"/>` : ''}</g>`;
 
 const door = (x, y, w, h, c, extra = '') => {
   { const nw = w * 1.3, nh = h * 1.12; x -= (nw - w) / 2; y -= nh - h; w = nw; h = nh; } // större dörrar
   const r = Math.min(w / 2, 28);
   const d = `M${x} ${y + h}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h}Z`;
-  return `<g class="door"><path d="${d}" fill="#ffd98a"/><path d="${d}" fill="#5a3a2e" opacity=".35"/>
-    <g class="door-leaf"><path d="${d}" fill="${c}"/>${extra}<circle cx="${x + w - 12}" cy="${y + h * 0.55}" r="5" fill="#ffd23f"/></g></g>`;
+  const e = 5, rf = Math.min(r, w / 2) + e;
+  const frame = `M${x - e} ${y + h}V${y + r}Q${x - e} ${y - e} ${x + r} ${y - e}H${x + w - r}Q${x + w + e} ${y - e} ${x + w + e} ${y + r}V${y + h}Z`;
+  return `<path d="M${x + w * 0.05} ${y + h} H${x + w * 0.95} L${x + w * 1.3} 340 H${x - w * 0.3}Z" fill="#e9dcc3"/>
+    <path d="${frame}" fill="#fbf8f0"/><rect x="${x - e - 3}" y="${y + h - 1}" width="${w + 2 * e + 6}" height="6" rx="3" fill="#c3c7ce"/>
+    <g class="door"><path d="${d}" fill="#ffd98a"/><path d="${d}" fill="#5a3a2e" opacity=".35"/>
+    <g class="door-leaf"><path d="${d}" fill="${c}"/><path d="${d}" fill="none" stroke="rgba(0,0,0,.14)" stroke-width="2.5"/>${extra}
+      <rect x="${x + w * 0.16}" y="${y + h * 0.66}" width="${w * 0.68}" height="${h * 0.26}" rx="4" fill="none" stroke="rgba(0,0,0,.14)" stroke-width="2"/>
+      <circle cx="${x + w - 12}" cy="${y + h * 0.55}" r="5" fill="#ffd23f"/><circle cx="${x + w - 13.5}" cy="${y + h * 0.55 - 1.5}" r="1.7" fill="#fff" opacity=".8"/></g></g>`;
 };
 
 export function houseSVG(h) {
@@ -415,7 +421,11 @@ export function houseSVG(h) {
         ${win(62, 204, 60, 58)}${win(238, 204, 60, 58)}
         ${door(150, 232, 60, 100, dc)}`;
   }
-  return `<svg class="house-svg" viewBox="0 0 ${W} 340" xmlns="http://www.w3.org/2000/svg">${shadow}${inner}</svg>`;
+  const defs = `<defs><linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8f0ff"/><stop offset="1" stop-color="#9fd2f5"/></linearGradient></defs>`;
+  const puffs = sx => `<g class="smoke" fill="#fff"><circle cx="${sx}" cy="0" r="7"/><circle cx="${sx + 6}" cy="-14" r="9"/><circle cx="${sx + 14}" cy="-30" r="11"/></g>`;
+  const smoke = { cottage: [269, 40], tower: [200 + 60 + 76, 14], pool: [513, 72] }[h.style];
+  const sm = smoke ? `<g transform="translate(${smoke[0] - (smoke[0])} ${smoke[1]})">${puffs(smoke[0])}</g>` : '';
+  return `<svg class="house-svg" viewBox="0 0 ${W} 340" xmlns="http://www.w3.org/2000/svg">${defs}${shadow}${inner}${sm}</svg>`;
 }
 
 // ---------- Natur ----------
@@ -453,6 +463,9 @@ export function shapePath(k) {
     case 'circle': return '<circle cx="50" cy="50" r="42"/>';
     case 'square': return '<rect x="10" y="10" width="80" height="80" rx="14"/>';
     case 'triangle': return '<path d="M50 10 L92 88 L8 88Z" stroke-linejoin="round" stroke-width="8"/>';
+    case 'diamond': return '<path d="M50 6 L92 50 L50 94 L8 50Z" stroke-linejoin="round" stroke-width="8"/>';
+    case 'moon': return '<path d="M62 8 A42 42 0 1 0 92 66 A34 34 0 0 1 62 8Z" stroke-linejoin="round"/>';
+    case 'drop': return '<path d="M50 6 C50 6 14 46 14 64 A36 36 0 0 0 86 64 C86 46 50 6 50 6Z"/>';
     case 'heart': return '<path d="M50 90 C8 60 6 28 28 18 C40 13 50 22 50 32 C50 22 60 13 72 18 C94 28 92 60 50 90Z"/>';
     default: { // star
       let pts = '';
@@ -493,18 +506,18 @@ export function pictureURI(kind = 'meadow') {
 
 // ---------- Bilar (sedda från sidan, vänd åt höger) ----------
 export function carSVG(kind, color) {
-  const wheel = cx => `<g><circle cx="${cx}" cy="64" r="17" fill="#23252b"/><circle cx="${cx}" cy="64" r="9" fill="#cfd3da"/><circle cx="${cx}" cy="64" r="3" fill="#8b909a"/></g>`;
-  if (kind === 'suv') return `<svg viewBox="0 0 220 84" xmlns="http://www.w3.org/2000/svg"><ellipse cx="110" cy="80" rx="100" ry="4" fill="rgba(0,0,0,.15)"/>
-    <path d="M6 58 Q6 42 20 40 L50 36 L62 16 Q65 11 72 11 H148 Q157 11 162 17 L182 38 L204 42 Q214 46 214 58 V68 H6Z" fill="${color}" stroke="#cfd3da" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="M66 18 L58 36 H106 V18Z M113 18 H150 L168 36 H113Z" fill="#b9dcf0"/><path d="M109 16 V38" stroke="${color}" stroke-width="4"/>
-    <path d="M62 11 H150" stroke="#9aa0aa" stroke-width="3.5" stroke-linecap="round"/>
-    <rect x="6" y="46" width="6" height="14" rx="2" fill="#e8483f"/><path d="M198 46 h12 v6 h-12z" fill="#fff6c0" stroke="#c9ced6" stroke-width="1.5"/><path d="M200 49 h9" stroke="#bcc3cc" stroke-width="1.5"/>
-    <path d="M110 46 H122" stroke="#b8bcc4" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="52" cy="64" r="22" fill="${color}"/><circle cx="168" cy="64" r="22" fill="${color}"/>${wheel(52)}${wheel(168)}</svg>`;
-  return `<svg viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg"><ellipse cx="110" cy="77" rx="100" ry="4" fill="rgba(0,0,0,.15)"/>
-    <path d="M8 56 Q8 42 24 39 L60 33 Q80 12 114 12 Q148 12 166 31 L196 38 Q212 42 212 56 V66 H8Z" fill="${color}" stroke="rgba(0,0,0,.15)" stroke-width="1.5" stroke-linejoin="round"/>
-    <path d="M72 32 Q88 19 114 19 Q142 19 156 32Z" fill="#cfe9f7"/><path d="M114 19 V32" stroke="${color}" stroke-width="3.5"/>
-    <path d="M30 44 H190" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
-    <path d="M202 44 Q210 45 211 50 L198 48Z" fill="#fff6c0"/><rect x="8" y="46" width="7" height="8" rx="3" fill="#ff8a8a"/>
-    <circle cx="52" cy="62" r="21" fill="${color}"/><circle cx="168" cy="62" r="21" fill="${color}"/>${wheel(52).replace(/cy="64"/g, 'cy="62"')}${wheel(168).replace(/cy="64"/g, 'cy="62"')}</svg>`;
+  const wheel = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#23252b"/><circle cx="${cx}" cy="${cy}" r="${r * 0.55}" fill="#d4d8df"/><circle cx="${cx}" cy="${cy}" r="${r * 0.18}" fill="#8b909a"/>`;
+  if (kind === 'suv') return `<svg viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg"><ellipse cx="110" cy="85" rx="102" ry="4.5" fill="rgba(0,0,0,.15)"/>
+    <path d="M12 66 Q4 66 4 56 Q4 44 18 42 L46 38 Q52 36 56 28 Q62 10 80 10 H146 Q160 10 168 22 L182 40 Q214 44 216 60 Q216 72 204 72 H16 Q12 72 12 66Z" fill="${color}" stroke="#c9ced6" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M70 18 Q62 20 58 34 H106 V16 H78Q73 16 70 18Z M114 16 H146 Q154 16 158 22 L170 34 H114Z" fill="#b9dcf0"/><path d="M110 14 V36" stroke="${color}" stroke-width="4"/>
+    <path d="M66 7 Q108 3 150 8" stroke="#9aa0aa" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <rect x="5" y="46" width="7" height="14" rx="3.5" fill="#e8483f"/><path d="M200 46 Q212 46 213 52 Q213 56 200 55Z" fill="#fff6c0" stroke="#c9ced6" stroke-width="1.5"/>
+    <path d="M110 48 H124" stroke="#b8bcc4" stroke-width="3" stroke-linecap="round"/>
+    <path d="M30 72 Q30 42 54 42 Q78 42 78 72Z M142 72 Q142 42 166 42 Q190 42 190 72Z" fill="#2b2d33" opacity=".92"/>${wheel(54, 70, 20)}${wheel(166, 70, 20)}</svg>`;
+  return `<svg viewBox="0 0 220 84" xmlns="http://www.w3.org/2000/svg"><ellipse cx="110" cy="80" rx="102" ry="4.5" fill="rgba(0,0,0,.15)"/>
+    <path d="M12 68 Q4 68 5 58 Q6 46 24 43 L58 36 Q78 10 114 10 Q150 10 168 34 L196 40 Q216 44 215 60 Q214 70 204 70 H16 Q12 70 12 68Z" fill="${color}" stroke="rgba(0,0,0,.15)" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M70 34 Q86 17 114 17 Q144 17 158 34Z" fill="#cfe9f7"/><path d="M114 17 V34" stroke="${color}" stroke-width="3.5"/>
+    <path d="M26 50 Q110 44 196 50" stroke="rgba(255,255,255,.3)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M204 46 Q213 47 214 53 L200 52Z" fill="#fff6c0"/><rect x="5" y="49" width="8" height="9" rx="4" fill="#ff8a8a"/>
+    <path d="M30 70 Q30 42 54 42 Q78 42 78 70Z M142 70 Q142 42 166 42 Q190 42 190 70Z" fill="#2b2d33" opacity=".92"/>${wheel(54, 67, 19)}${wheel(166, 67, 19)}</svg>`;
 }
