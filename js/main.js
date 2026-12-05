@@ -18,6 +18,25 @@ const roomEl = $('#room'), gameEl = $('#game'), back = $('#back'), irisEl = $('#
 document.addEventListener('pointerdown', unlock, { capture: true });
 document.addEventListener('touchend', unlock, { capture: true });
 
+// ---------- Tryck med flera fingrar ----------
+// Webbläsarens 'click' tappas bort när flera fingrar är på skärmen, så vi bygger
+// egna 'tap'-händelser per finger (pointerId) och sväljer de vanliga klicken.
+{
+  const downs = new Map();
+  document.addEventListener('pointerdown', e => downs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: Date.now(), el: e.target }), true);
+  document.addEventListener('pointerup', e => {
+    const d = downs.get(e.pointerId); downs.delete(e.pointerId);
+    if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || Date.now() - d.t > 800) return;
+    const el = d.el.isConnected ? d.el : document.elementFromPoint(e.clientX, e.clientY);
+    el && el.dispatchEvent(new CustomEvent('tap', { bubbles: true, detail: { x: e.clientX, y: e.clientY } }));
+  }, true);
+  document.addEventListener('pointercancel', e => downs.delete(e.pointerId), true);
+  document.addEventListener('click', e => { if (e.isTrusted && e.detail > 0) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
+
+// Försök låsa till liggande (fungerar i installerad app/helskärm där det stöds)
+document.addEventListener('pointerdown', () => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }, { once: true });
+
 // ---------- Framsteg ----------
 const stars = (() => { try { return JSON.parse(localStorage.getItem('nova.stars') || '{}'); } catch (e) { return {}; } })();
 const addStar = id => { stars[id] = (stars[id] || 0) + 1; try { localStorage.setItem('nova.stars', JSON.stringify(stars)); } catch (e) {} };
@@ -43,7 +62,7 @@ function makeCow(flip) {
   cow.style.height = '15vh';
   cow.setAttribute('aria-label', 'Ko');
   cow.innerHTML = art.cowSVG();
-  cow.addEventListener('click', () => { sfx.moo(); wiggle(cow); });
+  cow.addEventListener('tap', () => { sfx.moo(); wiggle(cow); });
   return cow;
 }
 function wiggle(el) { el.classList.remove('munch'); void el.offsetWidth; el.classList.add('munch'); }
@@ -65,7 +84,7 @@ function buildWorld() {
     if (h.scale) btn.style.height = `calc(var(--hh) * ${h.scale})`;
     btn.setAttribute('aria-label', h.family.map(p => p.name).join(' & '));
     btn.innerHTML = h.image ? `<img src="${h.image}" alt="" draggable="false">` : art.houseSVG(h);
-    btn.addEventListener('click', () => knock(h, lot, btn));
+    btn.addEventListener('tap', () => knock(h, lot, btn));
     lot.append(btn);
     const sign = document.createElement('div');
     sign.className = 'sign';
@@ -79,7 +98,7 @@ function buildWorld() {
       pet.style.height = '15vh';
       pet.setAttribute('aria-label', h.pet.name);
       pet.innerHTML = art.personSVG(h.pet);
-      pet.addEventListener('click', () => {
+      pet.addEventListener('tap', () => {
         sfx.bark();
         pet.classList.remove('bark'); void pet.offsetWidth; pet.classList.add('bark');
       });
@@ -91,7 +110,7 @@ function buildWorld() {
       car.style.height = h.car.kind === 'suv' ? '16vh' : '13vh';
       car.setAttribute('aria-label', h.car.label || 'Bil');
       car.innerHTML = art.carSVG(h.car.kind, h.car.color);
-      car.addEventListener('click', () => {
+      car.addEventListener('tap', () => {
         sfx.honk();
         car.classList.remove('honk'); void car.offsetWidth; car.classList.add('honk');
       });
@@ -128,23 +147,32 @@ function makeApple(x, y) {
   const size = el.offsetHeight;
   el.style.left = x - size / 2 + 'px';
   el.style.top = y - size / 2 + 'px';
-  el.addEventListener('pointerdown', e => {
+  el.addEventListener('pointerdown', e => dragApple(el, e));
+  return el;
+}
+function dragApple(el, e) {
+  {
+    const size = el.offsetHeight, pid = e.pointerId;
     e.preventDefault(); e.stopPropagation();
     el.setPointerCapture(e.pointerId);
     el.getAnimations().forEach(a => a.cancel());
     el.classList.add('drag');
     sfx.boing(3);
     const mv = ev => {
+      if (ev.pointerId !== pid) return;
       const sr = street.getBoundingClientRect();
       const cx = Math.max(4, Math.min(innerWidth - 4, ev.clientX)), cy = Math.max(vhPx(8), Math.min(innerHeight - 4, ev.clientY));
       el.style.left = cx - sr.left - size / 2 + 'px';
       el.style.top = cy - sr.top - size / 2 + 'px';
     };
-    const up = () => {
+    const up = ev => {
+      if (ev.pointerId !== pid) return;
       el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
       el.classList.remove('drag');
       const ar = el.getBoundingClientRect(), ax = ar.left + ar.width / 2, ay = ar.top + ar.height / 2;
-      const cow = [...street.querySelectorAll('.cow, .pet')].find(c => { const r = c.getBoundingClientRect(); return ax > r.left && ax < r.right && ay > r.top && ay < r.bottom + vhPx(4); });
+      // Närmaste djur inom en generös radie äter äpplet
+      const near = c => { const r = c.getBoundingClientRect(); return Math.hypot(Math.max(r.left - ax, 0, ax - r.right), Math.max(r.top - ay, 0, ay - r.bottom)); };
+      const cow = [...street.querySelectorAll('.cow, .pet')].map(c => [c, near(c)]).filter(([, d]) => d < vhPx(14)).sort((a, b) => a[1] - b[1])[0]?.[0];
       if (cow) {
         const r = cow.getBoundingClientRect();
         el.remove();
@@ -156,17 +184,17 @@ function makeApple(x, y) {
       dropApple(el);
     };
     el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-  });
-  return el;
+  }
 }
-street.addEventListener('click', e => {
+street.addEventListener('pointerdown', e => {
   const g = e.target.closest && e.target.closest('.tapple');
   if (!g || g.dataset.gone) return;
   g.dataset.gone = 1;
   const r = g.querySelector('.ap').getBoundingClientRect(), sr = street.getBoundingClientRect();
   g.style.display = 'none';
   sfx.pop();
-  dropApple(makeApple(r.left + r.width / 2 - sr.left, r.top + r.height / 2 - sr.top));
+  const el = makeApple(r.left + r.width / 2 - sr.left, r.top + r.height / 2 - sr.top);
+  dragApple(el, e); // dra direkt från trädet – släpps den utan att flyttas trillar den ner
   setTimeout(() => { g.style.display = ''; delete g.dataset.gone; }, 30000);
 });
 
@@ -187,7 +215,7 @@ function flyer(emoji, x, y, { dx = 0, dy = -60, dur = 2600, size = 5 } = {}) {
   }
   d.animate(frames, { duration: dur, easing: 'ease-in' }).onfinish = () => d.remove();
 }
-street.addEventListener('click', e => {
+street.addEventListener('tap', e => {
   if (e.target.closest('.tapple')) return;
   const it = e.target.closest('.item[data-kind]');
   if (!it) return;
@@ -262,7 +290,7 @@ scroller.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('pointerup', stop);
   window.addEventListener('pointercancel', stop);
   // Svälj klicket efter en drag så man inte råkar öppna ett hus
-  scroller.addEventListener('click', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
+  scroller.addEventListener('tap', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
 }
 
 // ---------- Övergång (iris) ----------
@@ -341,7 +369,7 @@ function openRoom(h) {
     f.style.setProperty('--s', p.size || 1);
     f.style.setProperty('--d', i * 0.4 + 's');
     f.innerHTML = art.personSVG(p);
-    f.addEventListener('click', e => {
+    f.addEventListener('tap', e => {
       if (p.kind !== 'dog') { f.classList.remove('jump'); void f.offsetWidth; f.classList.add('jump'); }
       if (p.kind === 'dog') { sfx.bark(); f.classList.remove('bark'); void f.offsetWidth; f.classList.add('bark'); }
       else if (p.kind === 'cat') sfx.meow();
@@ -356,7 +384,7 @@ function openRoom(h) {
   toy.className = 'toy';
   toy.setAttribute('aria-label', 'Lek');
   toy.innerHTML = art.gameIcon(h.game);
-  toy.addEventListener('click', () => { sfx.hello(); startGame(0); });
+  toy.addEventListener('tap', () => { sfx.hello(); startGame(0); });
   room.append(toy);
   roomEl.append(room);
   setState('room');
@@ -412,7 +440,7 @@ function leaveGame(celebrate) {
   }
 }
 
-back.addEventListener('click', () => {
+back.addEventListener('tap', () => {
   if (busy) return;
   const r = back.getBoundingClientRect();
   const x = r.left + r.width / 2, y = r.top + r.height / 2;
