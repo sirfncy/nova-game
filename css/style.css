@@ -341,7 +341,7 @@ html, body { background: #5fc16f; }
 .room.wide { right: auto; width: 200vw; }
 .room.wide .fam { right: auto; width: 100vw; }
 .room.wide .shelf { right: 102.5vw; }
-.room.wide .toy { right: 105vw; }
+.room.wide .toy { position: fixed; right: max(2.5vw, env(safe-area-inset-right)); bottom: 3vh; width: min(15vh, 17vw); height: min(15vh, 17vw); padding: 0; box-sizing: border-box; }
 .room.wide .bunting { width: 100vw; }
 .room.wide .frame { right: 4%; }
 .nudge-r { position: fixed; right: 2vh; top: 50%; z-index: 20; font-size: 8vh; color: #fff; text-shadow: 0 .6vh 0 rgba(0,0,0,.2); pointer-events: none; animation: nudge-r 1.4s ease-in-out infinite; }

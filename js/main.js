@@ -625,7 +625,7 @@ function openRoom(h, up) {
   // Hylla med korv med bröd (och Novas napp)
   const shelf = el('shelf', art2.shelfSVG());
   [10, 30, 50].forEach((x, i) => {
-    const [fname, fsvg] = art2.foodFor(h.id)[i];
+    const [fname, fsvg] = art2.foodFor(up ? 'attic' : h.id)[i];
     const f = el('food', fsvg, 'button');
     f.style.left = x + '%'; f.style.bottom = 30 + i % 2 * 6 + '%';
     f.setAttribute('aria-label', fname);
