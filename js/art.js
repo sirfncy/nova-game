@@ -96,6 +96,7 @@ function catSVG(p, head, attrs = '') {
 //  wreath (midsommarkrans, true eller lista med färger)
 //  fleece (lurvig jacka, zip = dragkedjefärg) · puffy (dunparkas med huva) · scarf (halsduk) · gloves (handskfärg) · cargo (benfickor) · broad (bredare kropp, t.ex. 1.1)
 function softPersonSVG(p, head, attrs) {
+  const upper = head === 'upper'; if (upper) head = false; // 'upper' = huvud + överkropp (förarna i maskinerna)
   const SK = p.skin || '#f1c7a3', SKS = darken(SK, 0.9), HR = p.hair || '#6b4a2f';
   const HRL = darken(HR, HR > '#a' ? 1.12 : 1.45), BRW = p.brows || darken(HR, 0.72);
   const CAP = p.hatColor || '#1c1c21', CAPH = '#3a3a44';
@@ -285,7 +286,7 @@ function softPersonSVG(p, head, attrs) {
     ? `<g fill="none" stroke="${GC}" stroke-width="${GW}" stroke-linejoin="round"><rect x="31.5" y="${ey - 6}" width="15" height="11.5" rx="3.6"/><rect x="53.5" y="${ey - 6}" width="15" height="11.5" rx="3.6"/><path d="M46.5 ${ey - 1.5} Q50 ${ey - 3.5} 53.5 ${ey - 1.5} M31.5 ${ey - 3} L27.5 ${ey - 4} M68.5 ${ey - 3} L72.5 ${ey - 4}"/></g>`
     : `<g fill="none" stroke="${GC}" stroke-width="${GW}"><circle cx="39" cy="${ey}" r="6.4"/><circle cx="61" cy="${ey}" r="6.4"/><path d="M45.4 ${ey} Q50 ${ey - 2} 54.6 ${ey}"/></g>`;
 
-  const vb = head ? '12 0 76 76' : '0 0 100 168';
+  const vb = head ? '12 0 76 76' : upper ? '4 0 92 112' : '0 0 100 168';
   return `<svg class="fig-svg" ${attrs} viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">
   <g ${headT}>${brim}${back}</g>
   ${body}

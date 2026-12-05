@@ -271,8 +271,8 @@ export const poopSVG = () => `<svg viewBox="0 0 60 50" xmlns="http://www.w3.org/
 
 // ---------- Fordon som kör förbi (sedda från sidan, vända åt höger) ----------
 const wheel = (cx, cy, r, hub) => `<g class="wh" style="transform-origin:${cx}px ${cy}px"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#23252b"/>${Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5; return `<path d="M${cx + Math.cos(a) * r * .82} ${cy + Math.sin(a) * r * .82} L${cx + Math.cos(a) * r} ${cy + Math.sin(a) * r}" stroke="#3a3d45" stroke-width="${r * .18}"/>`; }).join('')}<circle cx="${cx}" cy="${cy}" r="${r * .55}" fill="${hub}"/><path d="M${cx - r * .5} ${cy} H${cx + r * .5} M${cx} ${cy - r * .5} V${cy + r * .5}" stroke="${hub === '#ffd23f' ? '#e0a800' : '#9aa0aa'}" stroke-width="${r * .12}"/><circle cx="${cx}" cy="${cy}" r="${r * .16}" fill="#6b6f78"/></g>`;
-const driver = (p, x, y, s, skin) => `${personSVG(p, { head: true, attrs: `x="${x}" y="${y}" width="${s}" height="${s}"` })}
-  <g class="drv-arm" style="transform-origin:${x + s * .78}px ${y + s * .98}px"><path d="M${x + s * .78} ${y + s * .98} Q${x + s * 1.02} ${y + s * .86} ${x + s * 1.06} ${y + s * .52}" stroke="${p.shirt || '#4d6a80'}" stroke-width="${s * .15}" fill="none" stroke-linecap="round"/><circle cx="${x + s * 1.07}" cy="${y + s * .46}" r="${s * .1}" fill="${skin}"/></g>`;
+const driver = (p, x, y, s, skin) => `${personSVG(p, { head: 'upper', attrs: `x="${x}" y="${y}" width="${s * 1.3}" height="${s * 1.3 * 112 / 92}"` })}
+  <g class="drv-arm" style="transform-origin:${x + s * 1.0}px ${y + s * 1.15}px"><path d="M${x + s * 1.0} ${y + s * 1.15} Q${x + s * 1.3} ${y + s * 1.0} ${x + s * 1.34} ${y + s * .62}" stroke="${p.shirt || '#4d6a80'}" stroke-width="${s * .17}" fill="none" stroke-linecap="round"/><circle cx="${x + s * 1.35}" cy="${y + s * .55}" r="${s * .11}" fill="${skin}"/></g>`;
 
 export function tractorSVG(p) {
   return `<svg viewBox="0 0 210 150" xmlns="http://www.w3.org/2000/svg" overflow="visible"><ellipse cx="105" cy="146" rx="96" ry="4" fill="rgba(0,0,0,.15)"/>
@@ -284,8 +284,8 @@ export function tractorSVG(p) {
     <rect x="96" y="70" width="98" height="38" rx="10" fill="#3fa34d"/><rect x="186" y="74" width="10" height="30" rx="3" fill="#2b2d33"/>
     <path d="M100 78 H182" stroke="#fff" stroke-width="3" opacity=".35" stroke-linecap="round"/>
     <rect x="26" y="88" width="80" height="24" rx="6" fill="#3fa34d"/>
-    <path d="M18 104 Q18 58 64 58 Q110 58 110 104" fill="none" stroke="#2f8f3f" stroke-width="10"/>
-    ${wheel(64, 106, 38, '#ffd23f')}${wheel(170, 124, 20, '#ffd23f')}
+    <path d="M22 110 Q22 74 64 74 Q106 74 106 110" fill="none" stroke="#2f8f3f" stroke-width="10"/>
+    ${wheel(64, 111, 33, '#ffd23f')}${wheel(170, 124, 20, '#ffd23f')}
     <path d="M150 104 Q170 94 190 104" fill="none" stroke="#2f8f3f" stroke-width="7"/></svg>`;
 }
 export function excavatorSVG(p) {
