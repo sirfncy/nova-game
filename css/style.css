@@ -189,3 +189,11 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
 .room .frame.f2 { left: 31%; right: auto; top: 17%; width: min(12vh, 14vw); }
 .room .vase { position: absolute; left: 60%; bottom: 20%; width: min(10vh, 11vw); }
 .room .star-l { position: absolute; left: 44%; top: 15%; width: min(9vh, 10vw); animation: bob 4s ease-in-out infinite; }
+
+.item[data-kind] { cursor: pointer; transform-origin: 50% 100%; }
+.item.shake { animation: shake .6s ease-in-out; }
+@keyframes shake { 20%, 60% { transform: rotate(-3deg); } 40%, 80% { transform: rotate(3deg); } }
+.item.boing { animation: boingy .5s ease-out; }
+@keyframes boingy { 30% { transform: scale(1.1, .85); } 60% { transform: scale(.95, 1.12); } }
+.item[data-kind=lamp].on svg { filter: drop-shadow(0 0 2.5vh #ffe24a) drop-shadow(0 0 5vh #fff3a0) brightness(1.15); }
+.flyer { position: fixed; line-height: 1; }

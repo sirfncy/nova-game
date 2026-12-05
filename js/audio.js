@@ -35,6 +35,8 @@ export const sfx = {
   bark() { [0, 0.17].forEach(t => { tone(560, { at: t, dur: 0.11, type: 'sawtooth', vol: 0.2, to: 260 }); tone(280, { at: t, dur: 0.11, type: 'square', vol: 0.08, to: 150 }); }); },
   meow() { tone(620, { dur: 0.5, type: 'triangle', vol: 0.18, to: 880 }); tone(880, { at: 0.35, dur: 0.4, type: 'triangle', vol: 0.15, to: 520 }); },
   moo() { tone(150, { dur: 0.9, type: 'sawtooth', vol: 0.1, to: 105 }); tone(300, { dur: 0.9, type: 'triangle', vol: 0.08, to: 210 }); },
+  tweet() { [0, 0.16, 0.32].forEach((t, i) => tone(2200 + i * 250, { at: t, dur: 0.1, vol: 0.12, to: 3200 })); },
+  rustle() { [0, 0.08, 0.16, 0.24].forEach(t => tone(900 + Math.random() * 600, { at: t, dur: 0.07, type: 'triangle', vol: 0.05, to: 400 })); },
   munch() { [0, 0.14, 0.28].forEach(t => tone(180, { at: t, dur: 0.08, type: 'square', vol: 0.12, to: 90 })); },
   bonk() { tone(220, { dur: 0.18, type: 'triangle', vol: 0.2, to: 160 }); },
   win() { [0, 2, 4, 7, 4, 7].forEach((n, i) => tone(MAJ[n], { at: i * 0.13, dur: 0.45, vol: 0.25 })); tone(1318.5, { at: 0.85, dur: 0.8, vol: 0.2 }); }

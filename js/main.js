@@ -25,10 +25,13 @@ const addStar = id => { stars[id] = (stars[id] || 0) + 1; try { localStorage.set
 // ---------- Gatan ----------
 const decor = [() => art.treeSVG(0), art.bushSVG, art.flowersSVG, art.lampSVG, () => art.treeSVG(1), art.bushSVG, () => art.treeSVG(3), art.flowersSVG];
 const decorH = ['34vh', '9vh', '8vh', '24vh', '30vh', '10vh', '30vh', '8vh'];
+const decorK = ['tree', 'bush', 'flowers', 'lamp', 'tree', 'bush', 'tree', 'flowers'];
 
-function item(html, h) {
+function item(html, h, kind) {
   const d = document.createElement('div');
   d.className = 'item';
+  if (!kind) kind = html.includes('viewBox="0 0 120 200"') ? 'tree' : html.includes('0 0 140 60') ? 'flowers' : html.includes('0 0 120 70') ? 'bush' : html.includes('0 0 50 200') ? 'lamp' : '';
+  if (kind) d.dataset.kind = kind;
   d.style.height = h;
   d.innerHTML = html;
   return d;
@@ -94,7 +97,7 @@ function buildWorld() {
       });
       street.append(car);
     }
-    street.append(item(decor[i % decor.length](), decorH[i % decor.length]));
+    street.append(item(decor[i % decor.length](), decorH[i % decor.length], decorK[i % decor.length]));
     if (i % 2 === 0) street.append(item(art.bushSVG(), '9vh'));
     street.append(item(art.treeSVG(i % 2 ? 4 : 1), '32vh'));
     if (i < 2) street.append(makeCow(i === 1));
@@ -141,12 +144,13 @@ function makeApple(x, y) {
       el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
       el.classList.remove('drag');
       const ar = el.getBoundingClientRect(), ax = ar.left + ar.width / 2, ay = ar.top + ar.height / 2;
-      const cow = [...street.querySelectorAll('.cow')].find(c => { const r = c.getBoundingClientRect(); return ax > r.left && ax < r.right && ay > r.top && ay < r.bottom + vhPx(4); });
+      const cow = [...street.querySelectorAll('.cow, .pet')].find(c => { const r = c.getBoundingClientRect(); return ax > r.left && ax < r.right && ay > r.top && ay < r.bottom + vhPx(4); });
       if (cow) {
         const r = cow.getBoundingClientRect();
         el.remove();
-        sfx.munch(); setTimeout(sfx.moo, 450);
-        wiggle(cow); hearts(r.left + r.width / 2, r.top + r.height * 0.2);
+        sfx.munch();
+        if (cow.classList.contains('pet')) { setTimeout(sfx.bark, 450); cow.classList.remove('bark'); void cow.offsetWidth; cow.classList.add('bark'); }
+        else { setTimeout(sfx.moo, 450); wiggle(cow); } hearts(r.left + r.width / 2, r.top + r.height * 0.2);
         return;
       }
       dropApple(el);
@@ -164,6 +168,54 @@ street.addEventListener('click', e => {
   sfx.pop();
   dropApple(makeApple(r.left + r.width / 2 - sr.left, r.top + r.height / 2 - sr.top));
   setTimeout(() => { g.style.display = ''; delete g.dataset.gone; }, 30000);
+});
+
+// ---------- Fler saker att trycka på utomhus ----------
+function shake(el, cls = 'shake') { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function flyer(emoji, x, y, { dx = 0, dy = -60, dur = 2600, size = 5 } = {}) {
+  const d = document.createElement('div');
+  d.className = 'flyer';
+  d.textContent = emoji;
+  d.style.cssText = `left:${x}px;top:${y}px;font-size:${size}vh`;
+  document.getElementById('fx').append(d);
+  const W = (dx || (Math.random() < .5 ? -1 : 1) * innerWidth * .4), H = vhPx(dy);
+  const flip = W > 0 ? -1 : 1;
+  const frames = [];
+  for (let i = 0; i <= 10; i++) {
+    const t = i / 10;
+    frames.push({ transform: `translate(calc(-50% + ${W * t}px), calc(-50% + ${H * t + Math.sin(t * 12) * vhPx(3)}px)) scaleX(${flip}) scale(${.6 + t * .6})`, opacity: t > .85 ? (1 - t) / .15 : 1 });
+  }
+  d.animate(frames, { duration: dur, easing: 'ease-in' }).onfinish = () => d.remove();
+}
+street.addEventListener('click', e => {
+  if (e.target.closest('.tapple')) return;
+  const it = e.target.closest('.item[data-kind]');
+  if (!it) return;
+  const r = it.getBoundingClientRect(), cx = r.left + r.width / 2;
+  switch (it.dataset.kind) {
+    case 'bush':
+      shake(it); sfx.tweet();
+      flyer('🐦', cx, r.top + r.height * .4, { dy: -55, size: 6 });
+      break;
+    case 'flowers':
+      shake(it, 'boing'); sfx.pling((Math.random() * 8) | 0);
+      flyer(['🦋', '🐝', '🐞'][(Math.random() * 3) | 0], cx, r.top, { dy: -45, dur: 3200 });
+      break;
+    case 'lamp':
+      it.classList.toggle('on'); sfx.pling(it.classList.contains('on') ? 4 : 0);
+      break;
+    case 'tree':
+      shake(it); sfx.rustle();
+      for (let i = 0; i < 6; i++) setTimeout(() => {
+        const l = document.createElement('div');
+        l.className = 'flyer'; l.textContent = ['🍃', '🍂'][i % 2];
+        l.style.cssText = `left:${r.left + r.width * (.2 + Math.random() * .6)}px;top:${r.top + r.height * .3}px;font-size:4vh`;
+        document.getElementById('fx').append(l);
+        l.animate([{ transform: 'translate(-50%,0) rotate(0)', opacity: 1 }, { transform: `translate(calc(-50% + ${(Math.random() - .5) * 120}px), ${r.height * .6}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }],
+          { duration: 1800, easing: 'ease-in' }).onfinish = () => l.remove();
+      }, i * 120);
+      break;
+  }
 });
 
 // ---------- Bakgrund med parallax ----------
