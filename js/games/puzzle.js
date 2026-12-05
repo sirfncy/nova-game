@@ -26,7 +26,7 @@ export default function start(root, ctx) {
     const bx = (vw - bw) / 2, by = land ? (vh - bh) / 2 + vh * 0.03 : vh * 0.13;
     const pw = bw / cols, ph = bh / rows;
 
-    const board = div('board', bx, by, bw, bh);
+    const board = div('pboard', bx, by, bw, bh);
     root.append(board);
     const pad = Math.max(pw, ph) * 0.27, W = pw + 2 * pad, H = ph + 2 * pad;
     // Jämna kanter: tabbar (+1) och hål (-1) slumpas mellan grannar

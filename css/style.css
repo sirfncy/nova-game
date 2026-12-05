@@ -101,7 +101,7 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
 .piece.snap, .jp.snap, .shape.snap { transition: left .2s ease-out, top .2s ease-out, transform .2s; }
 .piece.placed { box-shadow: none; border-radius: 0; pointer-events: none; }
 .slot { position: absolute; border: 3px dashed rgba(0,0,0,.25); border-radius: 12px; background-repeat: no-repeat; opacity: .28; filter: grayscale(1); }
-.board { position: absolute; border-radius: 18px; background: rgba(255,255,255,.7); box-shadow: 0 0 0 10px #fff, 0 10px 30px rgba(0,0,0,.18); }
+.pboard { position: absolute; border-radius: 18px; background: rgba(255,255,255,.7); box-shadow: 0 0 0 10px #fff, 0 10px 30px rgba(0,0,0,.18); }
 
 .bubble { position: absolute; bottom: 0; border-radius: 50%; touch-action: none; animation: rise var(--t) linear forwards; box-shadow: inset -.8vh -.8vh 2vh rgba(255,255,255,.55), inset .6vh .6vh 1.4vh rgba(255,255,255,.7); }
 @keyframes rise { from { transform: translateY(0); } to { transform: translateY(calc(-100vh - 200px)); } }
