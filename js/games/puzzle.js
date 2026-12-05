@@ -2,12 +2,17 @@ import { makeDrag } from '../drag.js';
 import { pictureURI } from '../art.js';
 import { sfx } from '../audio.js';
 
+let lastSrc = null;
+
 export default function start(root, ctx) {
   const { house } = ctx;
   const kind = house.pictures ? house.pictures[Math.floor(Math.random() * house.pictures.length)] : house.picture;
   const pick = a => a[Math.floor(Math.random() * a.length)];
-  const src = (house.photos && house.photos.length) ? pick(house.photos) : house.photo || pictureURI(kind || 'meadow');
-  const [cols, rows] = [[2, 2], [3, 2], [3, 3], [4, 3], [4, 4], [5, 4]][Math.min(ctx.level || 0, 5)];
+  const choices = (house.photos && house.photos.length) ? house.photos : [house.photo || pictureURI(kind || 'meadow')];
+  const fresh = choices.filter(c => c !== lastSrc);
+  const src = pick(fresh.length ? fresh : choices);
+  lastSrc = src; // aldrig samma bild två gånger i rad
+  const [cols, rows] = [[2, 2], [3, 2], [2, 3], [3, 3]][Math.min(ctx.level || 0, 3)];
   let dead = false;
   const img = new Image();
   img.onload = () => { if (!dead) build(img.naturalWidth / img.naturalHeight || 4 / 3); };

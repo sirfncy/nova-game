@@ -338,7 +338,7 @@ export function houseSVG(h) {
       const dx = 120, cx = 200 + dx / 2, R = 356 + dx;
       const boards = Array.from({ length: 39 }, (_, i) => `<path d="M${50 + i * 11} 96 V330" stroke="#000" stroke-width="1.2" opacity=".1"/>`).join('');
       const tw = (x, y, w, h) => `<rect x="${x - 4}" y="${y - 4}" width="${w + 8}" height="${h + 8}" rx="4" fill="#fbfaf6"/>${win(x, y, w, h, false)}`;
-      const cols = [87, 181, 275, 369];
+      const cols = [98, 228, 358];
       inner = `<rect x="${cx + 62}" y="22" width="28" height="58" fill="#8f3a2f"/><rect x="${cx + 56}" y="16" width="40" height="11" rx="4" fill="#6f2b23"/>
         <rect x="44" y="92" width="${R - 44}" height="240" rx="4" fill="${wall}"/>${boards}
         <path d="M44 92 L${cx} 30 L${R} 92Z" fill="${wall}"/>
@@ -349,9 +349,8 @@ export function houseSVG(h) {
         <circle cx="${cx}" cy="70" r="15" fill="#fbfaf6"/><circle cx="${cx}" cy="70" r="10" fill="#bfe6ff"/><path d="M${cx} 60 V80 M${cx - 10} 70 H${cx + 10}" stroke="#fbfaf6" stroke-width="3"/>
         ${cols.map(x => tw(x, 110, 64, 44)).join('')}
         ${cols.map(x => tw(x, 186, 64, 44)).join('')}
-        ${[62, 146].map(x => tw(x, 262, 64, 40) + tw(2 * cx - x - 64, 262, 64, 40)).join('')}
-        <rect x="${cx - 44}" y="234" width="88" height="98" rx="4" fill="#fbfaf6"/>
-        ${door(cx - 28, 256, 56, 76, dc, `<rect x="${cx - 18}" y="266" width="36" height="22" rx="4" fill="#bfe6ff" opacity=".9"/>`)}
+        ${[88].map(x => tw(x, 262, 64, 40) + tw(2 * cx - x - 64, 262, 64, 40)).join('')}
+        ${door(cx - 26, 256, 52, 76, dc, `<rect x="${cx - 14}" y="268" width="28" height="30" rx="14" fill="#bfe6ff" opacity=".9"/><path d="M${cx} 268 V298 M${cx - 14} 283 H${cx + 14}" stroke="#fbfaf6" stroke-width="2.5"/>`)}
         <rect x="${cx - 40}" y="326" width="80" height="8" rx="3" fill="#9a9ea6"/>`; break;
     }
     case 'villa': { // långt enplanshus med solceller (familjen Seres)
@@ -393,13 +392,8 @@ export function houseSVG(h) {
         <rect x="24" y="158" width="12" height="174" rx="3" fill="${trim}"/><rect x="624" y="158" width="12" height="174" rx="3" fill="${trim}"/>
         <rect x="30" y="242" width="600" height="7" fill="${trim}"/>
         <circle cx="${cx}" cy="136" r="13" fill="${trim}"/><circle cx="${cx}" cy="136" r="9" fill="#bfe6ff"/><path d="M${cx} 127 V145 M${cx - 9} 136 H${cx + 9}" stroke="${trim}" stroke-width="2.6"/>
-        ${row(170, 46)}${row(262, 40)}
-        <rect x="298" y="156" width="64" height="86" rx="4" fill="${trim}"/><rect x="304" y="162" width="52" height="74" rx="3" fill="#bfe6ff"/>
-        <path d="M${cx} 162 V236 M304 198 H356" stroke="${trim}" stroke-width="3.5"/>
+        ${row(170, 46)}${row(262, 40)}${tw(cx - 27, 172, 54, 46)}
         ${door(304, 252, 52, 80, dc, `<rect x="312" y="262" width="36" height="20" rx="4" fill="#bfe6ff" opacity=".9"/>`)}
-        <rect x="272" y="250" width="6" height="82" rx="2" fill="${trim}"/><rect x="382" y="250" width="6" height="82" rx="2" fill="${trim}"/>
-        <rect x="264" y="236" width="132" height="14" rx="4" fill="${wood}"/><rect x="264" y="246" width="132" height="4" rx="2" fill="${woodD}" opacity=".5"/>
-        ${balusters}<rect x="272" y="212" width="116" height="7" rx="3.5" fill="${wood}"/><rect x="270" y="208" width="7" height="30" rx="3" fill="${wood}"/><rect x="383" y="208" width="7" height="30" rx="3" fill="${wood}"/>
         <rect x="290" y="326" width="80" height="8" rx="3" fill="#9a9ea6"/>
         <rect x="282" y="310" width="20" height="18" rx="4" fill="#b9714a"/><circle cx="292" cy="304" r="8" fill="#ff7aa2"/><circle cx="286" cy="300" r="5.5" fill="#ffd23f"/><circle cx="298" cy="300" r="5.5" fill="#fff"/>
         <rect x="358" y="310" width="20" height="18" rx="4" fill="#b9714a"/><circle cx="368" cy="304" r="8" fill="#ffd23f"/><circle cx="362" cy="300" r="5.5" fill="#ff7aa2"/><circle cx="374" cy="300" r="5.5" fill="#fff"/>
@@ -432,7 +426,7 @@ export function houseSVG(h) {
 export function treeSVG(v = 0) {
   const cols = [['#5fbf6a', '#4aa85a'], ['#7ccf8a', '#5fbf6a'], ['#ff9fb8', '#f27a9b']][v % 3];
   if (v % 4 === 3) return `<svg viewBox="0 0 120 200"><rect x="52" y="140" width="16" height="56" rx="5" fill="#9b6b4a"/><path d="M60 8 L100 80 H20Z M60 50 L108 126 H12Z" fill="#3f9d6a"/></svg>`;
-  return `<svg viewBox="0 0 120 200"><rect x="52" y="100" width="16" height="96" rx="6" fill="#9b6b4a"/><circle cx="60" cy="72" r="52" fill="${cols[0]}"/><circle cx="36" cy="92" r="30" fill="${cols[1]}"/><circle cx="86" cy="86" r="32" fill="${cols[1]}"/>${v % 3 === 2 ? '' : '<circle cx="48" cy="60" r="7" fill="#ff5e5e"/><circle cx="78" cy="78" r="7" fill="#ff5e5e"/>'}</svg>`;
+  return `<svg viewBox="0 0 120 200"><rect x="52" y="100" width="16" height="96" rx="6" fill="#9b6b4a"/><circle cx="60" cy="72" r="52" fill="${cols[0]}"/><circle cx="36" cy="92" r="30" fill="${cols[1]}"/><circle cx="86" cy="86" r="32" fill="${cols[1]}"/>${v % 3 === 2 ? '' : [[48, 60], [78, 78], [64, 44], [30, 86], [92, 98]].map(([x, y]) => `<g class="tapple"><circle cx="${x}" cy="${y}" r="13" fill="transparent"/><circle class="ap" cx="${x}" cy="${y}" r="7.5" fill="#ff5e5e"/><circle cx="${x - 2.4}" cy="${y - 2.6}" r="2" fill="#fff" opacity=".55"/><path d="M${x} ${y - 7} q1 -4 4 -5" stroke="#6b4a2e" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`).join('')}</svg>`;
 }
 export const bushSVG = () => `<svg viewBox="0 0 120 70"><circle cx="30" cy="42" r="26" fill="#4aa85a"/><circle cx="62" cy="34" r="30" fill="#5fbf6a"/><circle cx="92" cy="44" r="24" fill="#4aa85a"/></svg>`;
 export const flowersSVG = () => `<svg viewBox="0 0 140 60">${[[20, '#ff6b8b'], [55, '#ffd23f'], [90, '#c77dff'], [120, '#ff9f1c']].map(([x, c], i) => `<path d="M${x} 58V${28 + (i % 2) * 8}" stroke="#3f9d6a" stroke-width="4"/><circle cx="${x}" cy="${24 + (i % 2) * 8}" r="11" fill="${c}"/><circle cx="${x}" cy="${24 + (i % 2) * 8}" r="4.5" fill="#fff6c9"/>`).join('')}</svg>`;

@@ -7,6 +7,10 @@ export default function start(root, ctx) {
   let pops = 0;
   const lv = ctx.level || 0, goal = [8, 12, 16, 20, 25, 30][lv];
   const sizeK = [1, 0.85, 0.75, 0.66, 0.58, 0.5][lv], speed = [1, 0.85, 0.72, 0.62, 0.55, 0.48][lv];
+  const count = document.createElement('div');
+  count.className = 'count';
+  count.textContent = `0/${goal}`;
+  root.append(count);
   const spawn = () => {
     if (root.querySelectorAll('.bubble').length >= 9) return;
     const b = document.createElement('div');
@@ -18,14 +22,17 @@ export default function start(root, ctx) {
     b.addEventListener('animationend', () => b.remove());
     b.addEventListener('pointerdown', e => {
       e.preventDefault();
-      if (b.dataset.popped) return;
+      if (b.dataset.popped || pops >= goal) return;
       b.dataset.popped = 1;
       const r = b.getBoundingClientRect();
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       burst(cx, cy, { n: 12, r: r.width * 0.7, colors: [`hsl(${hue},90%,70%)`, '#fff', `hsl(${hue + 40},90%,75%)`] });
       sfx.pop();
       b.animate([{ transform: getComputedStyle(b).transform + ' scale(1)', opacity: 1 }, { transform: getComputedStyle(b).transform + ' scale(1.5)', opacity: 0 }], { duration: 160 }).onfinish = () => b.remove();
-      if (++pops === goal) ctx.win({ exit: true });
+      pops++;
+      count.textContent = `${pops}/${goal}`;
+      count.classList.remove('bump'); void count.offsetWidth; count.classList.add('bump');
+      if (pops === goal) ctx.win({ exit: true });
     });
     root.append(b);
   };

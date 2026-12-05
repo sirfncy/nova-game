@@ -33,11 +33,11 @@ export const HOUSES = [
     family: [CHARACTERS.mamma, CHARACTERS.nova, CHARACTERS.pappa, CHARACTERS.kada, CHARACTERS.echo]
   },
   {
-    id: 'mormor', style: 'tower', car: { kind: 'suv', color: '#fbfbf8', label: 'Volvo' }, wall: '#b23a2e', roof: '#5b2a24', door: '#3f5f73',
+    id: 'mormor', style: 'tower', car: { kind: 'suv', color: '#fbfbf8', label: 'Volvo' }, wall: '#b23a2e', roof: '#5b2a24', door: '#f4efe4',
     room: { wall: '#fbeee6', floor: '#c9a582' },
     game: 'bubbles', photo: null, image: null,
     family: [
-      { name: 'Mormor', skin: '#f1c3a3', hair: '#a8603c', hairStyle: 'pixie', eyes: '#6f9fc8', lashes: true, smile: 'grin',
+      { name: 'Mormor', skin: '#f1c3a3', hair: '#a8603c', hairStyle: 'bob', eyes: '#6f9fc8', lashes: true, smile: 'grin',
         glasses: true, glassesStyle: 'square', glassesColor: '#1d1a1a', glassesWidth: 2.4,
         shirt: '#fbfaf6', print: 'breton', stripeColor: '#1f2433', sleeves: 'long', legs: 'skirt', pants: '#1f2a3d',
         necklace: '#c9ccd2', pendant: 'ring', shoes: '#f4f1ea', size: 1, image: null },

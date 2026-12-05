@@ -8,7 +8,7 @@ import xylophone from './games/xylophone.js';
 import shapes from './games/shapes.js';
 
 const GAMES = { puzzle, bubbles, xylophone, shapes };
-const LEVELS = { puzzle: 6, bubbles: 6, xylophone: 6, shapes: 6 };
+const LEVELS = { puzzle: 4, bubbles: 6, xylophone: 6, shapes: 6 };
 const $ = s => document.querySelector(s);
 const world = $('#world'), scroller = $('#scroller'), street = $('#street');
 const roomEl = $('#room'), gameEl = $('#game'), back = $('#back'), irisEl = $('#iris'), hint = $('#hint');
@@ -72,11 +72,65 @@ function buildWorld() {
     }
     street.append(item(decor[i % decor.length](), decorH[i % decor.length]));
     if (i % 2 === 0) street.append(item(art.bushSVG(), '9vh'));
+    street.append(item(art.treeSVG(i % 2 ? 4 : 1), '32vh'));
   });
   street.append(item(art.treeSVG(0), '36vh'));
   street.append(item(art.flowersSVG(), '8vh'));
   street.append(item(art.treeSVG(2), '30vh'));
 }
+
+// ---------- Äpplen ----------
+const APPLE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="9" fill="#ff5e5e"/><circle cx="9" cy="11" r="2.4" fill="#fff" opacity=".55"/><path d="M12 6 q1 -4 5 -5" stroke="#6b4a2e" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+const vhPx = n => innerHeight * n / 100;
+function restTop(size) { return street.clientHeight - vhPx(17 + Math.random() * 4) - size; }
+function dropApple(el) {
+  const size = el.offsetHeight, from = parseFloat(el.style.top), rest = restTop(size);
+  if (from >= rest - 2) return;
+  el.style.top = rest + 'px';
+  const bounce = vhPx(3);
+  el.animate([{ transform: `translateY(${from - rest}px)`, easing: 'cubic-bezier(.5,0,1,.6)' }, { transform: 'translateY(0)', offset: .62 },
+    { transform: `translateY(${-bounce}px)`, easing: 'ease-out', offset: .78 }, { transform: 'translateY(0)', easing: 'ease-in' }],
+    { duration: 700 }).onfinish = () => sfx.pling(2);
+}
+function makeApple(x, y) {
+  const el = document.createElement('div');
+  el.className = 'apple';
+  el.innerHTML = APPLE;
+  street.append(el);
+  const size = el.offsetHeight;
+  el.style.left = x - size / 2 + 'px';
+  el.style.top = y - size / 2 + 'px';
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation();
+    el.setPointerCapture(e.pointerId);
+    el.getAnimations().forEach(a => a.cancel());
+    el.classList.add('drag');
+    sfx.boing(3);
+    const mv = ev => {
+      const sr = street.getBoundingClientRect();
+      const cx = Math.max(4, Math.min(innerWidth - 4, ev.clientX)), cy = Math.max(vhPx(8), Math.min(innerHeight - 4, ev.clientY));
+      el.style.left = cx - sr.left - size / 2 + 'px';
+      el.style.top = cy - sr.top - size / 2 + 'px';
+    };
+    const up = () => {
+      el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+      el.classList.remove('drag');
+      dropApple(el);
+    };
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  });
+  return el;
+}
+street.addEventListener('click', e => {
+  const g = e.target.closest && e.target.closest('.tapple');
+  if (!g || g.dataset.gone) return;
+  g.dataset.gone = 1;
+  const r = g.querySelector('.ap').getBoundingClientRect(), sr = street.getBoundingClientRect();
+  g.style.display = 'none';
+  sfx.pop();
+  dropApple(makeApple(r.left + r.width / 2 - sr.left, r.top + r.height / 2 - sr.top));
+  setTimeout(() => { g.style.display = ''; delete g.dataset.gone; }, 30000);
+});
 
 // ---------- Bakgrund med parallax ----------
 const layers = [...document.querySelectorAll('.par')];
