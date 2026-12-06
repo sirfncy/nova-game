@@ -440,7 +440,7 @@ Object.values(FAMILY).forEach(p => {
   figMenu.append(b);
 });
 document.body.append(figBtn, figMenu);
-figBtn.addEventListener('click', () => { sfx.boing && sfx.boing(1); figMenu.hidden = !figMenu.hidden; });
+figBtn.addEventListener('tap', () => { sfx.boing && sfx.boing(1); figMenu.hidden = !figMenu.hidden; });
 function syncFigUI() { const w = state === 'world'; figBtn.hidden = !w; if (!w) figMenu.hidden = true; }
 
 // ---------- Bilarna kör iväg och kommer tillbaka ----------
