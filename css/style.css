@@ -430,12 +430,12 @@ html, body { background: #5fc16f; }
 #figmenu { position: fixed; bottom: max(15vh, 90px); left: max(2vh, env(safe-area-inset-left)); max-width: 94vw; max-height: calc(82vh - 90px); overflow-y: auto; display: grid; grid-template-columns: repeat(6, 14vh); gap: 1.4vh; padding: 2vh; background: #fff; border-radius: 4vh; box-shadow: 0 1vh 0 rgba(0,0,0,.15); z-index: 31; transition: opacity .2s; }
 #figmenu[hidden] { display: none; }
 #figmenu.dim { opacity: .15; }
-.fig { width: 100%; height: 14.5vh; border: 0; background: linear-gradient(#f6f9fd, #e8f0fa); border-radius: 3vh; padding: 1.2vh 1vh 1vh; touch-action: none; display: flex; flex-direction: column; align-items: center; justify-content: space-between; font: 800 2.1vh ui-rounded, system-ui, sans-serif; color: #3a4a66; box-shadow: inset 0 -.5vh 0 rgba(0,0,0,.06); }
-.fig .fig-head { flex: 1; margin-bottom: .8vh; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
-.fig svg { height: 100%; width: 100%; display: block; overflow: hidden; }
-.fig span { line-height: 1; }
-.fig.placed { background: linear-gradient(#e6f8e3, #cdeec8); }
+.mfig { width: 100%; height: 14.5vh; border: 0; background: linear-gradient(#f6f9fd, #e8f0fa); border-radius: 3vh; padding: 1.2vh 1vh 1vh; touch-action: none; display: flex; flex-direction: column; align-items: center; justify-content: space-between; font: 800 2.1vh ui-rounded, system-ui, sans-serif; color: #3a4a66; box-shadow: inset 0 -.5vh 0 rgba(0,0,0,.06); }
+.mfig .fig-head { flex: 1; margin-bottom: .8vh; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+.mfig svg { height: 100%; width: 100%; display: block; overflow: hidden; }
+.mfig span { line-height: 1; }
+.mfig.placed { background: linear-gradient(#e6f8e3, #cdeec8); }
 .fig-ghost { position: fixed; z-index: 60; pointer-events: none; height: 18vh; transform: translate(-50%, -85%); filter: drop-shadow(0 2vh 1vh rgba(0,0,0,.25)); }
 .fig-ghost svg { height: 100%; width: auto; }
 
-.fig.animal .fig-head svg { transform: scale(.8); }
+.mfig.animal .fig-head svg { transform: scale(.8); }
