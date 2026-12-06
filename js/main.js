@@ -422,7 +422,7 @@ function spawnFigure(p, cx) {
   sfx.boing && sfx.boing(1); restart(a, 'bark');
   refreshMenu();
 }
-const figBtn = el('button', '🧑‍🤝‍🧑'); figBtn.id = 'figbtn'; figBtn.setAttribute('aria-label', 'Figurer');
+const figBtn = el('button', '<svg viewBox="0 0 100 100"><circle cx="35" cy="34" r="14" fill="#ff8fab"/><path d="M12 80 Q12 52 35 52 Q58 52 58 80Z" fill="#ff8fab"/><circle cx="68" cy="40" r="12" fill="#6fb8ff"/><path d="M46 82 Q46 58 68 58 Q90 58 90 82Z" fill="#6fb8ff"/></svg>'); figBtn.id = 'figbtn'; figBtn.setAttribute('aria-label', 'Figurer');
 const figMenu = el('div'); figMenu.id = 'figmenu'; figMenu.hidden = true;
 function refreshMenu() { figMenu.querySelectorAll('.fig').forEach(b => b.classList.toggle('placed', !!spawned[b.dataset.n])); }
 Object.values(FAMILY).forEach(p => {
