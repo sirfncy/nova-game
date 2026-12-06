@@ -147,8 +147,8 @@ function softPersonSVG(p, head, attrs) {
   if (p.print === 'flowers') topSVG += [[38, 84], [55, 82], [46, 94], [62, 96], [36, 103], [53, 106], [66, 87], [43, 108]]
     .map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="2" fill="${i % 2 ? '#f2a7c3' : '#f6c1a0'}"/><circle cx="${x + 2.4}" cy="${y + 1.6}" r="1" fill="#7cbf8e"/>`).join('');
   if (p.print === 'stripes') topSVG += [36, 42, 48, 54, 60, 66].map(x => `<path d="M${x} 76 V112" stroke="${topS}" stroke-width="1.6"/>`).join('');
-  if (p.print === 'leopard') topSVG += `<clipPath id="lpc-${outfit}"><path d="${tee}"/></clipPath><g clip-path="url(#lpc-${outfit})">` + Array.from({ length: 30 }, (_, i) => {
-      const x = 22 + (i * 37) % 57, y = 77 + (i * 23) % 36, r = 1.5 + (i % 3) * 0.5;
+  if (p.print === 'leopard') topSVG += `<clipPath id="lpc-${outfit}"><path d="${tee}"/></clipPath><g clip-path="url(#lpc-${outfit})">` + Array.from({ length: 34 }, (_, i) => {
+      const x = 21 + ((i * 0.618034) % 1) * 58, y = 77 + ((i + 0.5) / 34) * 36, r = 1.2 + (i % 3) * 0.4;
       return `<circle cx="${x}" cy="${y}" r="${r}" fill="#d9952f"/><path d="M${x - r - .6} ${y + .4} A${r + .6} ${r + .6} 0 0 1 ${x + r} ${y - r}" stroke="#2a1d14" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M${x + r + .5} ${y + .6} A${r + .6} ${r + .6} 0 0 1 ${x - .4} ${y + r + .6}" stroke="#2a1d14" stroke-width="1" fill="none" stroke-linecap="round"/>`;
     }).join('') + '</g>';
   // inner: skjorta under öppen kavaj (V i halsen)
@@ -185,6 +185,14 @@ function softPersonSVG(p, head, attrs) {
     : `<path d="M44 72 Q50 79.5 56 72" stroke="${NC}" stroke-width="1.2" fill="none"/>`;
 
   const sleeveStripe = (d) => p.print === 'breton' && p.sleeves === 'long' ? `<path d="${d}" stroke="${SC}" stroke-width="10" stroke-dasharray="2.6 3.4" stroke-dashoffset="-1" fill="none"/>` : '';
+  // leopardfläckar längs ärmen (M x y Q cx cy x y eller M x y L x y)
+  const sleeveSpots = (d) => {
+    if (p.print !== 'leopard' || p.sleeves !== 'long') return '';
+    const n = d.match(/-?[\d.]+/g).map(Number), q = n.length === 6;
+    const pt = t => q ? [0, 1].map(k => (1 - t) ** 2 * n[k] + 2 * (1 - t) * t * n[2 + k] + t * t * n[4 + k]) : [0, 1].map(k => n[k] + (n[2 + k] - n[k]) * t);
+    return [0.12, 0.38, 0.62, 0.88].map((t, i) => { const [x, y] = pt(t), ox = i % 2 ? 1.6 : -1.6, r = 1.2 + (i % 2) * 0.3;
+      return `<circle cx="${x + ox}" cy="${y}" r="${r}" fill="#d9952f"/><path d="M${x + ox - r - .5} ${y + .3} A${r + .5} ${r + .5} 0 0 1 ${x + ox + r} ${y - r}" stroke="#2a1d14" stroke-width="1" fill="none" stroke-linecap="round"/>`; }).join('');
+  };
   const bs = kid ? 0.78 : 1, hs = kid ? 1.22 : 1;
   const bodyT = kid ? `transform="translate(50 162) scale(.9 ${bs}) translate(-50 -162)"` : '';
   const neckY = 162 - 96 * bs;
@@ -194,12 +202,12 @@ function softPersonSVG(p, head, attrs) {
   const body = head ? '' : `<g ${bodyT || bodyB}>
     ${bottoms}${shoes}
     <path d="M29 82 Q19 98 21 115" stroke="${armC}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>
-    ${sleeveStripe('M29 82 Q19 98 21 115')}${p.tattoo === 'left' ? tatL : ''}${watchL}
+    ${sleeveStripe('M29 82 Q19 98 21 115')}${sleeveSpots('M29 82 Q19 98 21 115')}${p.tattoo === 'left' ? tatL : ''}${watchL}
     <circle cx="21.5" cy="117" r="${p.gloves ? 6.4 : 5.6}" fill="${HAND}"/>
-    <g class="arm-r"><path d="M71 82 Q81 98 79 115" stroke="${armC}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>${sleeveStripe('M71 82 Q81 98 79 115')}
+    <g class="arm-r"><path d="M71 82 Q81 98 79 115" stroke="${armC}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>${sleeveStripe('M71 82 Q81 98 79 115')}${sleeveSpots('M71 82 Q81 98 79 115')}
       ${p.tattoo === 'right' || p.tattoo === true ? (p.tattooDesign === 'compass' ? tatCompassR : tatR) : ''}${watchR}<circle cx="78.6" cy="117" r="${p.gloves ? 6.4 : 5.6}" fill="${HAND}"/></g>
-    <g class="arm-wave"><path d="M71 83 Q83 86 88 77" stroke="${armC}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>
-      <g class="fore"><path d="M88 77 L90 53" stroke="${armC}" stroke-width="${aw}" fill="none" stroke-linecap="round"/><circle cx="90" cy="48.5" r="${p.gloves ? 6.4 : 5.8}" fill="${HAND}"/></g></g>
+    <g class="arm-wave"><path d="M71 83 Q83 86 88 77" stroke="${armC}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>${sleeveSpots('M71 83 Q83 86 88 77')}
+      <g class="fore"><path d="M88 77 L90 53" stroke="${armC}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>${sleeveSpots('M88 77 L90 53')}<circle cx="90" cy="48.5" r="${p.gloves ? 6.4 : 5.8}" fill="${HAND}"/></g></g>
     ${hood}${topSVG}
     <path d="M44 63 H56 V74 Q50 78 44 74Z" fill="${SKS}"/>${neckline}${jacket}${collar}${necklace}${scarf}
   </g>`;
