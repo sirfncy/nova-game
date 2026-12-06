@@ -311,8 +311,10 @@ street.addEventListener('pointerdown', e => {
     if (left < sr.left) p.x += sr.left - left;
     if (left + r0.width > sr.right) p.x -= left + r0.width - sr.right;
     a._p = p; setT(a, p);
-  }, () => {
-    a._drag = false;
+    if (a.classList.contains('spawn')) figBtn.classList.toggle('hot', overMenu(ev));
+  }, ev => {
+    a._drag = false; figBtn.classList.remove('hot');
+    if (moved && a.classList.contains('spawn') && overMenu(ev)) { putBack(a); return; }
     if (a._w) { a._w.x = a._p.x; clearTimeout(a._w.timer); a._w.timer = setTimeout(a._w.loop, rnd(6000, 10000)); }
     if (!moved) return;
     a.classList.remove('lifted');
@@ -403,6 +405,16 @@ function tryBathe(a) {
 
 // ---------- Figurmeny: dra fram alla personer och djur till gatan (en av varje) ----------
 const spawned = {};
+const inRect = (r, ev) => ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+function overMenu(ev) { return inRect(figBtn.getBoundingClientRect(), ev) || (!figMenu.hidden && inRect(figMenu.getBoundingClientRect(), ev)); }
+function putBack(a) {
+  figBtn.classList.remove('hot');
+  const name = a.getAttribute('aria-label'); delete spawned[name];
+  sfx.boing && sfx.boing(0);
+  const r = figBtn.getBoundingClientRect(), ar = a.getBoundingClientRect();
+  a.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: `translate(${r.left + r.width / 2 - ar.left - ar.width / 2}px, ${r.top + r.height / 2 - ar.top - ar.height / 2}px) scale(.1)`, opacity: .2 }], { duration: 350, easing: 'ease-in' }).onfinish = () => a.remove();
+  refreshMenu();
+}
 function spawnFigure(p, cx) {
   let a = spawned[p.name];
   const pet = p.kind === 'dog' || p.kind === 'cat';

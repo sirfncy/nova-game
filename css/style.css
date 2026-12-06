@@ -439,3 +439,4 @@ html, body { background: #5fc16f; }
 .fig-ghost svg { height: 100%; width: auto; }
 
 .mfig.animal .fig-head svg { transform: scale(.8); }
+#figbtn.hot { transform: scale(1.2); background: #d9f5d6; }

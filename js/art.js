@@ -87,7 +87,7 @@ function catSVG(p, head, attrs = '') {
 // ---------- Personer ----------
 // Egenskaper (alla valfria):
 //  skin, hair, eyes, hairStyle: short | long | bob | bun | bald | curly | pigtails | pixie, wavy, hat: 'cap-back', hatColor
-//  outfit: tee | ruffle | dress | tank, shirt, sleeves: 'long', print: 'flowers' | 'stripes' | 'breton' (tvärrandig, stripeColor), pleats, collar
+//  outfit: tee | ruffle | dress | tank, shirt, sleeves: 'long', print: 'flowers' | 'stripes' | 'breton' (tvärrandig, stripeColor) | 'leopard', inner (skjortfärg under kavaj), pleats, collar
 //  legs: pants | shorts | skirt | bare (standard: bare till klänning, annars pants), pants, shoes, bow
 //  stubble, beard, sideburns, brows, lashes, freckles, glasses, glassesStyle: 'square', glassesColor, glassesWidth, shades (bågfärg, solglasögon på huvudet)
 //  necklace (true | färg), pendant: 'ring', tattoo: 'right' | 'left', watch: färg, watchSide: 'left', smile: grin | tongue | smile
@@ -147,6 +147,12 @@ function softPersonSVG(p, head, attrs) {
   if (p.print === 'flowers') topSVG += [[38, 84], [55, 82], [46, 94], [62, 96], [36, 103], [53, 106], [66, 87], [43, 108]]
     .map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="2" fill="${i % 2 ? '#f2a7c3' : '#f6c1a0'}"/><circle cx="${x + 2.4}" cy="${y + 1.6}" r="1" fill="#7cbf8e"/>`).join('');
   if (p.print === 'stripes') topSVG += [36, 42, 48, 54, 60, 66].map(x => `<path d="M${x} 76 V112" stroke="${topS}" stroke-width="1.6"/>`).join('');
+  if (p.print === 'leopard') topSVG += `<clipPath id="lpc-${outfit}"><path d="${tee}"/></clipPath><g clip-path="url(#lpc-${outfit})">` + Array.from({ length: 30 }, (_, i) => {
+      const x = 22 + (i * 37) % 57, y = 77 + (i * 23) % 36, r = 1.5 + (i % 3) * 0.5;
+      return `<circle cx="${x}" cy="${y}" r="${r}" fill="#d9952f"/><path d="M${x - r - .6} ${y + .4} A${r + .6} ${r + .6} 0 0 1 ${x + r} ${y - r}" stroke="#2a1d14" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M${x + r + .5} ${y + .6} A${r + .6} ${r + .6} 0 0 1 ${x - .4} ${y + r + .6}" stroke="#2a1d14" stroke-width="1" fill="none" stroke-linecap="round"/>`;
+    }).join('') + '</g>';
+  // inner: skjorta under öppen kavaj (V i halsen)
+  if (p.inner) topSVG += `<path d="M42 72 L50 92 L58 72 Q50 78 42 72Z" fill="${p.inner}"/><path d="M42 72 L46.5 79 L50 75Z M58 72 L53.5 79 L50 75Z" fill="${darken(p.inner, 0.85)}"/><path d="M41 72 L50 94 M59 72 L50 94" stroke="${darken(top, 0.7)}" stroke-width="1.3"/>`;
   const SC = p.stripeColor || '#1f2a44';
   if (p.print === 'breton') topSVG += [79, 85, 91, 97, 103, 109].map(y => `<path d="M${y < 92 ? 22 : 29} ${y} H${y < 92 ? 78 : 71}" stroke="${SC}" stroke-width="2.6"/>`).join('')
     .replace(/^/, `<clipPath id="brc-${outfit}"><path d="${outfit === 'dress' ? dress : tee}"/></clipPath><g clip-path="url(#brc-${outfit})">`) + '</g>';
