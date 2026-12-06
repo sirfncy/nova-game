@@ -417,7 +417,17 @@ function spawnFigure(p, cx) {
     spawned[p.name] = a;
   }
   const sr = street.getBoundingClientRect(), w = a.offsetWidth || vhPx(8);
-  const x = clamp(cx - sr.left - w / 2, 0, street.scrollWidth - w);
+  const max = street.scrollWidth - w, gap = vhPx(1);
+  const others = Object.values(spawned).filter(o => o !== a).map(o => [o._p.x, o._p.x + (o.offsetWidth || vhPx(8))]);
+  const free = x => others.every(([l, r]) => x + w + gap <= l || x >= r + gap);
+  const x0 = clamp(cx - sr.left - w / 2, 0, max);
+  // Lägg bredvid de som redan står där: prova åt höger/vänster i växande steg
+  let x = x0;
+  for (let i = 1; !free(x) && i < 60; i++) {
+    const step = (w + gap) * Math.ceil(i / 2) * (i % 2 ? 1 : -1);
+    const t = x0 + step;
+    if (t >= 0 && t <= max && free(t)) { x = t; break; }
+  }
   a._p = { x, y: 0 }; a.style.translate = `${x}px 0px`; a.style.clipPath = ''; a.classList.remove('swim');
   sfx.boing && sfx.boing(1); restart(a, 'bark');
   refreshMenu();
