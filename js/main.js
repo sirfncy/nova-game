@@ -426,7 +426,7 @@ const figBtn = el('button', '<svg viewBox="0 0 100 100"><circle cx="35" cy="34" 
 const figMenu = el('div'); figMenu.id = 'figmenu'; figMenu.hidden = true;
 function refreshMenu() { figMenu.querySelectorAll('.fig').forEach(b => b.classList.toggle('placed', !!spawned[b.dataset.n])); }
 Object.values(FAMILY).forEach(p => {
-  const b = el('button', `<div class="fig-svg">${art.personSVG(p, { head: true })}</div><span>${p.name}</span>`, 'button');
+  const b = el('button', `<div class="fig-head">${art.personSVG(p, { head: true })}</div><span>${p.name}</span>`, 'button');
   b.className = 'fig'; b.dataset.n = p.name;
   b.addEventListener('pointerdown', e => {
     e.preventDefault(); b.setPointerCapture(e.pointerId);

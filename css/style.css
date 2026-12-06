@@ -427,11 +427,13 @@ html, body { background: #5fc16f; }
 #figbtn { position: fixed; bottom: max(2vh, env(safe-area-inset-bottom)); left: max(2vh, env(safe-area-inset-left)); width: 11vh; height: 11vh; min-width: 70px; min-height: 70px; border-radius: 50%; background: #fff; box-shadow: 0 .8vh 0 rgba(0,0,0,.15); z-index: 30; padding: 1.4vh; border: 0; }
 #figbtn svg { width: 100%; height: 100%; display: block; }
 #figbtn:active { transform: scale(.92); }
-#figmenu { position: fixed; bottom: max(15vh, 90px); left: max(2vh, env(safe-area-inset-left)); max-width: 92vw; display: flex; flex-wrap: wrap; gap: 1.2vh; padding: 1.6vh; background: #fff; border-radius: 3vh; box-shadow: 0 1vh 0 rgba(0,0,0,.15); z-index: 31; transition: opacity .2s; }
+#figmenu { position: fixed; bottom: max(15vh, 90px); left: max(2vh, env(safe-area-inset-left)); max-width: 94vw; max-height: calc(82vh - 90px); overflow-y: auto; display: grid; grid-template-columns: repeat(6, 14vh); gap: 1.4vh; padding: 2vh; background: #fff; border-radius: 4vh; box-shadow: 0 1vh 0 rgba(0,0,0,.15); z-index: 31; transition: opacity .2s; }
 #figmenu[hidden] { display: none; }
 #figmenu.dim { opacity: .15; }
-.fig { width: 12vh; border: 0; background: #f3f7fb; border-radius: 2vh; padding: .8vh; touch-action: none; display: flex; flex-direction: column; align-items: center; font: 700 2vh ui-rounded, system-ui, sans-serif; color: #345; }
-.fig .fig-svg { height: 10vh; width: 100%; } .fig svg { height: 100%; width: 100%; }
-.fig.placed { background: #d9f5d6; }
+.fig { width: 100%; height: 14.5vh; border: 0; background: linear-gradient(#f6f9fd, #e8f0fa); border-radius: 3vh; padding: 1.2vh 1vh 1vh; touch-action: none; display: flex; flex-direction: column; align-items: center; justify-content: space-between; font: 800 2.1vh ui-rounded, system-ui, sans-serif; color: #3a4a66; box-shadow: inset 0 -.5vh 0 rgba(0,0,0,.06); }
+.fig .fig-head { flex: 1; margin-bottom: .8vh; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+.fig svg { height: 100%; width: 100%; display: block; overflow: hidden; }
+.fig span { line-height: 1; }
+.fig.placed { background: linear-gradient(#e6f8e3, #cdeec8); }
 .fig-ghost { position: fixed; z-index: 60; pointer-events: none; height: 18vh; transform: translate(-50%, -85%); filter: drop-shadow(0 2vh 1vh rgba(0,0,0,.25)); }
 .fig-ghost svg { height: 100%; width: auto; }
