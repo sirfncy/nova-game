@@ -437,3 +437,5 @@ html, body { background: #5fc16f; }
 .fig.placed { background: linear-gradient(#e6f8e3, #cdeec8); }
 .fig-ghost { position: fixed; z-index: 60; pointer-events: none; height: 18vh; transform: translate(-50%, -85%); filter: drop-shadow(0 2vh 1vh rgba(0,0,0,.25)); }
 .fig-ghost svg { height: 100%; width: auto; }
+
+.fig.animal .fig-head svg { transform: scale(.8); }

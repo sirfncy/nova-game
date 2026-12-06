@@ -427,7 +427,7 @@ const figMenu = el('div'); figMenu.id = 'figmenu'; figMenu.hidden = true;
 function refreshMenu() { figMenu.querySelectorAll('.fig').forEach(b => b.classList.toggle('placed', !!spawned[b.dataset.n])); }
 Object.values(FAMILY).forEach(p => {
   const b = el('button', `<div class="fig-head">${art.personSVG(p, { head: true })}</div><span>${p.name}</span>`, 'button');
-  b.className = 'fig'; b.dataset.n = p.name;
+  b.className = 'fig' + (p.kind ? ' animal' : ''); b.dataset.n = p.name;
   b.addEventListener('pointerdown', e => {
     e.preventDefault(); b.setPointerCapture(e.pointerId);
     const ghost = el('div', `<div class="fig-svg">${art.personSVG(p)}</div>`); ghost.className = 'fig-ghost'; ghost.hidden = true; document.body.append(ghost);
