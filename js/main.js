@@ -11,9 +11,10 @@ import shapes from './games/shapes.js';
 import digger from './games/digger.js';
 import feed from './games/feed.js';
 import count from './games/count.js';
+import trucks from './games/trucks.js';
 
-const GAMES = { puzzle, bubbles, xylophone, shapes, digger, feed, count };
-const LEVELS = { puzzle: 4, bubbles: 6, xylophone: 6, shapes: 6, digger: 6, feed: 6, count: 6 };
+const GAMES = { puzzle, bubbles, xylophone, shapes, digger, feed, count, trucks };
+const LEVELS = { puzzle: 4, bubbles: 6, xylophone: 6, shapes: 6, digger: 6, feed: 6, count: 6, trucks: 6 };
 const NEW_STYLES = new Set(['redhouse', 'bungalow', 'gambrel', 'gbg']);
 const $ = s => document.querySelector(s);
 const world = $('#world'), scroller = $('#scroller'), street = $('#street');

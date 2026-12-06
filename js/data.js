@@ -5,7 +5,7 @@
 //    person.image  -> bild på personen (genomskinlig PNG), t.ex. 'assets/people/mormor.png'
 //    house.photo   -> foto till pusslet, t.ex. 'assets/photos/mormor.jpg' (house.photos = lista, slumpas)
 //    kind: 'dog' ger hundkropp; house.pictures = ritade pussel ('family','echo','kada','meadow','cat','fish')
-//  game: 'puzzle' | 'bubbles' | 'xylophone' | 'shapes' | 'digger' | 'feed' | 'count'
+//  game: 'puzzle' | 'bubbles' | 'xylophone' | 'shapes' | 'digger' | 'feed' | 'count' | 'trucks'
 //  style: 'cottage' | 'tall' | 'flat' | 'barn' | 'villa' | 'redhouse' | 'bungalow' | 'gambrel' | 'gbg'
 //  place: ortsnamn som visas på en skylt före huset · upstairs: personer på övervåningen
 //  size:  1 = vuxen, 0.65 = barn, 0.45 = bebis
@@ -51,7 +51,7 @@ export const HOUSES = [
   {
     id: 'mormor', street: 'gbg', style: 'redhouse', car: { kind: 'suv', color: '#fbfbf8', label: 'Volvo' }, wall: '#b23a2e', roof: '#5a2a24', door: '#f4efe4',
     room: { wall: '#fbeee6', floor: '#c9a582', theme: 'mormor' },
-    game: 'bubbles', photo: null, image: null, tractor: true,
+    game: 'trucks', photo: null, image: null, tractor: true,
     family: [
       { name: 'Mormor', skin: '#f1c3a3', hair: '#a8603c', hairStyle: 'bob', eyes: '#6f9fc8', lashes: true, smile: 'grin',
         glasses: true, glassesStyle: 'square', glassesColor: '#1d1a1a', glassesWidth: 2.4,

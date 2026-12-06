@@ -22,7 +22,7 @@ Tips: **Guidad åtkomst** (Inställningar → Hjälpmedel) låser iPaden i appen
 | `house.image` | foto/illustration av huset | `assets/houses/mormor.png` |
 | `person.image` | person, genomskinlig PNG (stående, ca 100×168-proportion) | `assets/people/mormor.png` |
 | `house.photo` | foto till pusslet | `assets/photos/mormor.jpg` |
-| `game` | `puzzle`, `bubbles`, `xylophone`, `shapes`, `digger` (grävmaskin), `feed` (mata djuren), `count` (räkna) | |
+| `game` | `puzzle`, `bubbles`, `xylophone`, `shapes`, `digger` (grävmaskin), `feed` (mata djuren), `count` (räkna), `trucks` (lasta lastbilen) | |
 | `place` | ortsnamn på en skylt före huset | `'Tyringe'` |
 | `upstairs` | personer på övervåningen (trappa i rummet) | farmors hus |
 | `basement` | personer i källaren (lucka i golvet; datorer, spel, godis) | Josefin och Jonatans hus |
