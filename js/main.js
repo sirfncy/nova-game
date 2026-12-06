@@ -105,6 +105,7 @@ function critter(cls, html, h, label) {
   return c;
 }
 function critterSound(c) {
+  if (c._snd) { c._snd(); restart(c, 'bark'); return; }
   if (c.classList.contains('dragon')) dragonRoar();
   else if (c.classList.contains('pet')) { sfx.bark(); restart(c, 'bark'); }
   else if (c.classList.contains('horse')) { sfx.neigh(); restart(c, 'munch'); }
@@ -242,7 +243,7 @@ function makeFruit(x, y, kind) {
   el.addEventListener('pointerdown', e => dragFruit(el, e));
   return el;
 }
-const EATERS = '.cow, .pet, .horse, .runner, .dragon';
+const EATERS = '.cow, .pet, .horse, .runner, .dragon, .spawn';
 function dragFruit(el, e) {
   const size = el.offsetHeight;
   e.preventDefault(); e.stopPropagation();
@@ -328,7 +329,7 @@ street.addEventListener('pointerdown', e => {
   });
 });
 // ---------- Gungan: släpp ett djur på sitsen så gungar det ----------
-const SWINGERS = '.cow, .pet, .horse, .dragon, .runner';
+const SWINGERS = '.cow, .pet, .horse, .dragon, .runner, .spawn';
 function swingGeom(it) {
   const r = it.getBoundingClientRect(), k = r.height / 190;
   return { px: r.left + 80 * k, py: r.top + 22 * k, L: 104 * k, k };
@@ -425,7 +426,8 @@ function spawnFigure(p, cx) {
     a.style.height = (pet ? (p.kind === 'cat' ? 9 : 14) : 17 * (p.size || 1)) + 'vh';
     a.innerHTML = art.personSVG(p);
     street.append(a);
-    a.addEventListener('tap', () => { (p.kind === 'cat' ? sfx.meow : p.kind === 'dog' ? sfx.bark : sfx.giggle)(); restart(a, 'bark'); });
+    a._snd = p.kind === 'cat' ? sfx.meow : p.kind === 'dog' ? sfx.bark : sfx.giggle;
+    a.addEventListener('tap', () => critterSound(a));
     spawned[p.name] = a;
   }
   const sr = street.getBoundingClientRect(), w = a.offsetWidth || vhPx(8);
