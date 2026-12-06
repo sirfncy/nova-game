@@ -768,6 +768,13 @@ function setState(s) {
 
 // ---------- Rummet: flytta människorna, säng, lampa, korv och napp ----------
 const MOUTH = p => p.kind === 'dog' ? [.5, .57] : p.kind === 'cat' ? [.5, .64] : p.kid ? [.5, .5] : [.5, .375];
+// Mun i skärmkoordinater; den som sover ligger roterad -90° och skalad runt mittpunkten
+function mouthPos(f) {
+  const r = f.getBoundingClientRect(), [mx, my] = MOUTH(f._person);
+  if (!f.classList.contains('sleep')) return [r.left + r.width * mx, r.top + r.height * my];
+  const s = parseFloat(f.style.scale) || 1, dx = (mx - .5) * f.offsetWidth * s, dy = (my - .5) * f.offsetHeight * s;
+  return [r.left + r.width / 2 + dy, r.top + r.height / 2 - dx];
+}
 let roomTimers = [], napp = null;
 const later = (fn, ms) => roomTimers.push(setTimeout(fn, ms));
 function clearRoom() { roomTimers.forEach(t => { clearTimeout(t); clearInterval(t); }); roomTimers = []; napp = null; }
@@ -1033,8 +1040,8 @@ function carry(e, html, cls, onHit, onMiss) {
   follow(e, place, ev => {
     const hit = mouthAt(ev.clientX, ev.clientY);
     if (hit) {
-      const r = hit.getBoundingClientRect(), [mx, my] = MOUTH(hit._person);
-      c.animate([{ transform: 'translate(-50%,-50%) scale(1)' }, { transform: 'translate(-50%,-50%) scale(.4)', left: r.left + r.width * mx + 'px', top: r.top + r.height * my + 'px' }], { duration: 160, fill: 'forwards' })
+      const [mxp, myp] = mouthPos(hit);
+      c.animate([{ transform: 'translate(-50%,-50%) scale(1)' }, { transform: 'translate(-50%,-50%) scale(.4)', left: mxp + 'px', top: myp + 'px' }], { duration: 160, fill: 'forwards' })
         .onfinish = () => { c.remove(); onHit(hit); };
     } else {
       sfx.bonk();
@@ -1045,10 +1052,10 @@ function carry(e, html, cls, onHit, onMiss) {
 }
 function mouthAt(x, y) {
   let best = null, bd = 1e9;
-  roomEl.querySelectorAll('.fig:not(.sleep)').forEach(f => {
-    const r = f.getBoundingClientRect(), [mx, my] = MOUTH(f._person);
-    const d = Math.hypot(x - (r.left + r.width * mx), y - (r.top + r.height * my));
-    if (d < Math.max(r.width * .75, vhPx(9)) && d < bd) { bd = d; best = f; }
+  roomEl.querySelectorAll('.fig').forEach(f => {
+    const r = f.getBoundingClientRect(), [px, py] = mouthPos(f);
+    const d = Math.hypot(x - px, y - py);
+    if (d < Math.max(Math.min(r.width, r.height) * .75, vhPx(9)) && d < bd) { bd = d; best = f; }
   });
   return best;
 }
@@ -1056,6 +1063,7 @@ function eat(f) {
   if (napp && napp.parentElement === f) homeNapp(true);
   sfx.munch();
   const r = f.getBoundingClientRect();
+  if (f.classList.contains('sleep')) { setTimeout(sfx.yum, 420); hearts(r.left + r.width / 2, r.top + r.height * .1); return; }
   setTimeout(() => { f._person.kind === 'dog' ? sfx.bark() : f._person.kind === 'cat' ? sfx.meow() : sfx.yum(); restart(f, f._person.kind === 'dog' ? 'bark' : 'jump'); }, 420);
   hearts(r.left + r.width / 2, r.top + r.height * .15);
 }
