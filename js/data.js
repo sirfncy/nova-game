@@ -36,7 +36,7 @@ export const HOUSES = [
   },
   // ---------- Göteborg: Hannah, Niklas, Oscar, Max och katten Elsie (efter foto) ----------
   {
-    id: 'gbg', street: 'gbg', place: 'Göteborg', style: 'gbg', car: { kind: 'tesla', color: '#ece9e2', label: 'Bil' }, wall: '#c6cbd1', roof: '#b4483a', door: '#f7f2e4',
+    id: 'gbg', street: 'gbg', place: 'Göteborg', roundPool: true, style: 'gbg', car: { kind: 'tesla', color: '#ece9e2', label: 'Bil' }, wall: '#c6cbd1', roof: '#b4483a', door: '#f7f2e4',
     room: { wall: '#f3f6fa', floor: '#c99a6e', theme: 'gbg' },
     game: 'xylophone', image: null,
     pet: { name: 'Elsie', kind: 'cat', coat: '#9a9fa6', chest: '#dcdfe3', stripe: '#7d828a', eyeColor: '#7fbf4a', size: 0.5 },

@@ -420,3 +420,17 @@ html, body { background: #5fc16f; }
 .t-nova .tvset .tv-stand, .t-nova .tvset .tv-table { display: none; }
 .t-nova .sofa { display: none; }
 .t-nova .ballx { left: 68%; bottom: 13%; }
+
+/* Figurmeny */
+.spawn { position: absolute; left: 0; bottom: 11.5vh; z-index: 5; }
+.spawn.bark { animation: honk .35s ease-out; }
+#figbtn { position: fixed; top: max(2vh, env(safe-area-inset-top)); right: max(2vh, env(safe-area-inset-right)); width: 11vh; height: 11vh; min-width: 70px; min-height: 70px; border-radius: 50%; background: #fff; box-shadow: 0 .8vh 0 rgba(0,0,0,.15); z-index: 30; font-size: 6vh; line-height: 1; border: 0; }
+#figbtn:active { transform: scale(.92); }
+#figmenu { position: fixed; top: max(15vh, 90px); right: max(2vh, env(safe-area-inset-right)); max-width: 92vw; display: flex; flex-wrap: wrap; gap: 1.2vh; padding: 1.6vh; background: #fff; border-radius: 3vh; box-shadow: 0 1vh 0 rgba(0,0,0,.15); z-index: 31; transition: opacity .2s; }
+#figmenu[hidden] { display: none; }
+#figmenu.dim { opacity: .15; }
+.fig { width: 12vh; border: 0; background: #f3f7fb; border-radius: 2vh; padding: .8vh; touch-action: none; display: flex; flex-direction: column; align-items: center; font: 700 2vh ui-rounded, system-ui, sans-serif; color: #345; }
+.fig .fig-svg { height: 10vh; width: 100%; } .fig svg { height: 100%; width: 100%; }
+.fig.placed { background: #d9f5d6; }
+.fig-ghost { position: fixed; z-index: 60; pointer-events: none; height: 18vh; transform: translate(-50%, -85%); filter: drop-shadow(0 2vh 1vh rgba(0,0,0,.25)); }
+.fig-ghost svg { height: 100%; width: auto; }

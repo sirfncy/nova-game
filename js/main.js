@@ -152,6 +152,7 @@ function buildWorld() {
     if (h.poop) [18, 52, 86].forEach(x => makePoop(lot, x));
     street.append(lot);
     if (h.id === 'nova') areaSign('Tyringe', 1);
+    if (h.roundPool) item(art2.poolRoundSVG(), '14vh', 'pool').classList.add('pool');
     if (h.pool) item(art2.poolSVG(), '13vh', 'pool').classList.add('pool');
     if (h.pet) {
       const pet = critter('pet', art.personSVG(h.pet), h.pet.kind === 'cat' ? '9vh' : '15vh', h.pet.name);
@@ -398,6 +399,48 @@ function tryBathe(a) {
   };
   return true;
 }
+
+// ---------- Figurmeny: dra fram alla personer och djur till gatan (en av varje) ----------
+const spawned = {};
+function spawnFigure(p, cx) {
+  let a = spawned[p.name];
+  const pet = p.kind === 'dog' || p.kind === 'cat';
+  if (!a) {
+    a = document.createElement('button');
+    a.className = 'spawn critter';
+    a.setAttribute('aria-label', p.name);
+    a.style.height = (pet ? (p.kind === 'cat' ? 9 : 14) : 17 * (p.size || 1)) + 'vh';
+    a.innerHTML = art.personSVG(p);
+    street.append(a);
+    a.addEventListener('tap', () => { (p.kind === 'cat' ? sfx.meow : p.kind === 'dog' ? sfx.bark : sfx.giggle)(); restart(a, 'bark'); });
+    spawned[p.name] = a;
+  }
+  const sr = street.getBoundingClientRect(), w = a.offsetWidth || vhPx(8);
+  const x = clamp(cx - sr.left - w / 2, 0, street.scrollWidth - w);
+  a._p = { x, y: 0 }; a.style.translate = `${x}px 0px`; a.style.clipPath = ''; a.classList.remove('swim');
+  sfx.boing && sfx.boing(1); restart(a, 'bark');
+  refreshMenu();
+}
+const figBtn = el('button', '🧑‍🤝‍🧑'); figBtn.id = 'figbtn'; figBtn.setAttribute('aria-label', 'Figurer');
+const figMenu = el('div'); figMenu.id = 'figmenu'; figMenu.hidden = true;
+function refreshMenu() { figMenu.querySelectorAll('.fig').forEach(b => b.classList.toggle('placed', !!spawned[b.dataset.n])); }
+Object.values(FAMILY).forEach(p => {
+  const b = el('button', `<div class="fig-svg">${art.personSVG(p, { head: true })}</div><span>${p.name}</span>`, 'button');
+  b.className = 'fig'; b.dataset.n = p.name;
+  b.addEventListener('pointerdown', e => {
+    e.preventDefault(); b.setPointerCapture(e.pointerId);
+    const ghost = el('div', `<div class="fig-svg">${art.personSVG(p)}</div>`); ghost.className = 'fig-ghost'; ghost.hidden = true; document.body.append(ghost);
+    let moved = false;
+    const mv = ev => { if (!moved && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 12) return; moved = true; ghost.hidden = false; figMenu.classList.add('dim'); ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px'; };
+    const up = ev => { b.removeEventListener('pointermove', mv); b.removeEventListener('pointerup', up); b.removeEventListener('pointercancel', up); ghost.remove(); figMenu.classList.remove('dim');
+      spawnFigure(p, moved ? ev.clientX : innerWidth / 2); figMenu.hidden = true; };
+    b.addEventListener('pointermove', mv); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+  });
+  figMenu.append(b);
+});
+document.body.append(figBtn, figMenu);
+figBtn.addEventListener('click', () => { sfx.boing && sfx.boing(1); figMenu.hidden = !figMenu.hidden; });
+function syncFigUI() { const w = state === 'world'; figBtn.hidden = !w; if (!w) figMenu.hidden = true; }
 
 // ---------- Bilarna kör iväg och kommer tillbaka ----------
 function driveCar(car) {
@@ -695,6 +738,7 @@ function setState(s) {
   roomEl.hidden = s !== 'room';
   gameEl.hidden = s !== 'game';
   back.hidden = s === 'world';
+  syncFigUI();
 }
 
 // ---------- Rummet: flytta människorna, säng, lampa, korv och napp ----------

@@ -222,6 +222,18 @@ export function poolSVG() {
   </svg>`;
 }
 
+// ---------- Rund pool (Hannahs hus) ----------
+export function poolRoundSVG() {
+  return `<svg viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="110" cy="46" rx="104" ry="32" fill="#efe9dd"/><ellipse cx="110" cy="50" rx="104" ry="30" fill="#d6cfbf" opacity=".55"/>
+    <ellipse cx="110" cy="44" rx="92" ry="26" fill="#46bfe8"/><ellipse cx="110" cy="40" rx="92" ry="20" fill="#7fd9f3" opacity=".8"/>
+    <ellipse cx="110" cy="44" rx="92" ry="26" fill="none" stroke="#2fa7d2" stroke-width="3"/>
+    <g class="ripples"><path d="M54 48 q8 -4 16 0 t16 0 M120 56 q10 -4 20 0 t20 0 M80 36 q8 -3 16 0 t16 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".6"/></g>
+    <g class="ring"><ellipse cx="150" cy="44" rx="15" ry="6" fill="none" stroke="#ffd23f" stroke-width="7"/><ellipse cx="150" cy="44" rx="15" ry="6" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="7 8.7"/></g>
+    <path d="M186 40 Q180 24 190 24 Q196 26 194 40 M198 44 Q192 28 202 28 Q207 30 205 44 M184 36 H206" stroke="#c9ced6" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+
 // ---------- Ortsskylt ----------
 export function placeSignSVG(name) {
   const w = Math.max(120, name.length * 15 + 30);
