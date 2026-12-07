@@ -158,6 +158,7 @@ function buildWorld() {
     if (h.pool) item(art2.poolSVG(), '13vh', 'pool').classList.add('pool');
     if (h.pet) {
       const pet = critter('pet', art.personSVG(h.pet), h.pet.kind === 'cat' ? '9vh' : '15vh', h.pet.name);
+      pet._adopt = true; spawned[h.pet.name] = pet;
       pet.addEventListener('tap', () => h.pet.kind === 'cat' ? (sfx.meow(), restart(pet, 'bark')) : critterSound(pet));
       // Husdjuret står utanför dörren (precis till höger om den så dörren går att trycka på)
       const dl = lot.querySelector('.door-leaf');
@@ -312,10 +313,10 @@ street.addEventListener('pointerdown', e => {
     if (left < sr.left) p.x += sr.left - left;
     if (left + r0.width > sr.right) p.x -= left + r0.width - sr.right;
     a._p = p; setT(a, p);
-    if (a.classList.contains('spawn')) figBtn.classList.toggle('hot', overMenu(ev));
+    if (a.classList.contains('spawn') || a._adopt) figBtn.classList.toggle('hot', overMenu(ev));
   }, ev => {
     a._drag = false; figBtn.classList.remove('hot');
-    if (moved && a.classList.contains('spawn') && overMenu(ev)) { putBack(a); return; }
+    if (moved && (a.classList.contains('spawn') || a._adopt) && overMenu(ev)) { putBack(a); return; }
     if (a._w) { a._w.x = a._p.x; clearTimeout(a._w.timer); a._w.timer = setTimeout(a._w.loop, rnd(6000, 10000)); }
     if (!moved) return;
     a.classList.remove('lifted');
@@ -430,9 +431,14 @@ function spawnFigure(p, cx) {
     a.addEventListener('tap', () => critterSound(a));
     spawned[p.name] = a;
   }
+  if (a._adopt) { // husdjuret som stod utanför huset flyttas ut på gatan
+    a._adopt = false; a.classList.add('spawn');
+    a.style.position = ''; a.style.margin = '0'; a.style.bottom = ''; a.style.left = '';
+    street.append(a);
+  }
   const sr = street.getBoundingClientRect(), w = a.offsetWidth || vhPx(8);
   const max = street.scrollWidth - w, gap = vhPx(1);
-  const others = Object.values(spawned).filter(o => o !== a).map(o => [o._p.x, o._p.x + (o.offsetWidth || vhPx(8))]);
+  const others = Object.values(spawned).filter(o => o !== a && o.isConnected).map(o => { const r = o.getBoundingClientRect(); return [r.left - sr.left, r.right - sr.left]; });
   const free = x => others.every(([l, r]) => x + w + gap <= l || x >= r + gap);
   const x0 = clamp(cx - sr.left - w / 2, 0, max);
   // Lägg bredvid de som redan står där: prova åt höger/vänster i växande steg
@@ -1261,6 +1267,7 @@ addEventListener('resize', () => {
 });
 
 buildWorld();
+refreshMenu();
 makeRunner();
 centerNova();
 addEventListener('load', centerNova, { once: true });

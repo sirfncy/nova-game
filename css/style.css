@@ -434,7 +434,8 @@ html, body { background: #5fc16f; }
 .mfig .fig-head { flex: 1; margin-bottom: .8vh; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
 .mfig svg { height: 100%; width: 100%; display: block; overflow: hidden; }
 .mfig span { line-height: 1; }
-.mfig.placed { background: linear-gradient(#e6f8e3, #cdeec8); }
+.mfig.placed { background: #e3e5e9; box-shadow: none; color: #9aa1ad; }
+.mfig.placed .fig-head { filter: grayscale(1); opacity: .45; }
 .fig-ghost { position: fixed; z-index: 60; pointer-events: none; height: 18vh; transform: translate(-50%, -85%); filter: drop-shadow(0 2vh 1vh rgba(0,0,0,.25)); }
 .fig-ghost svg { height: 100%; width: auto; }
 
