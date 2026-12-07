@@ -461,10 +461,23 @@ Object.values(FAMILY).forEach(p => {
   b.addEventListener('pointerdown', e => {
     e.preventDefault(); b.setPointerCapture(e.pointerId);
     const ghost = el('div', `<div class="fig-svg">${art.personSVG(p)}</div>`); ghost.className = 'fig-ghost'; ghost.hidden = true; document.body.append(ghost);
-    let moved = false;
-    const mv = ev => { if (!moved && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 12) return; moved = true; ghost.hidden = false; figMenu.classList.add('dim'); ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px'; };
-    const up = ev => { b.removeEventListener('pointermove', mv); b.removeEventListener('pointerup', up); b.removeEventListener('pointercancel', up); ghost.remove(); figMenu.classList.remove('dim');
-      spawnFigure(p, moved ? ev.clientX : innerWidth / 2); figMenu.hidden = true; };
+    // Sidleds eller håll inne = dra figuren ut · uppåt/nedåt direkt = rulla menyn
+    let mode = e.pointerType === 'mouse' ? 'drag' : '', lastY = e.clientY;
+    const hold = setTimeout(() => { if (!mode) mode = 'drag'; }, 220);
+    const mv = ev => {
+      if (!mode) {
+        const dx = ev.clientX - e.clientX, dy = ev.clientY - e.clientY;
+        if (Math.hypot(dx, dy) < 10) return;
+        mode = Math.abs(dx) > Math.abs(dy) * .8 || figMenu.scrollHeight <= figMenu.clientHeight ? 'drag' : 'scroll';
+        clearTimeout(hold);
+      }
+      if (mode === 'scroll') { figMenu.scrollTop -= ev.clientY - lastY; lastY = ev.clientY; return; }
+      if (mode !== 'dragging' && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 12) return;
+      mode = 'dragging'; ghost.hidden = false; figMenu.classList.add('dim'); ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+    };
+    const up = ev => { clearTimeout(hold); b.removeEventListener('pointermove', mv); b.removeEventListener('pointerup', up); b.removeEventListener('pointercancel', up); ghost.remove(); figMenu.classList.remove('dim');
+      if (mode === 'scroll' || ev.type === 'pointercancel') return;
+      spawnFigure(p, mode === 'dragging' ? ev.clientX : innerWidth / 2); figMenu.hidden = true; };
     b.addEventListener('pointermove', mv); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
   });
   figMenu.append(b);
