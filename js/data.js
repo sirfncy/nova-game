@@ -26,8 +26,23 @@ export const CHARACTERS = {
     cheek: '#c9935f', brow: null, nose: '#8a4f3a', eyeColor: '#4a2a18', patchEye: true, tongue: false, size: 0.55, image: null }
 };
 
-// street: vilken gata huset ligger på ('home' | 'tyringe' | 'gbg'). Hus utan street visas inte (mormor, farmor).
+// street: vilken gata huset ligger på ('west' | 'home' | 'tyringe' | 'gbg'). Hus utan street visas inte (mormor, farmor).
 export const HOUSES = [
+  // ---------- Längst till vänster: Victor, Susanne och dottern Evelin (efter foto) ----------
+  {
+    id: 'victor', street: 'west', style: 'tall', wall: '#5b6b7a', roof: '#2b2d33', door: '#f2d36b',
+    room: { wall: '#efe9f7', floor: '#c9a27c', theme: 'victor' },
+    game: 'bubbles', image: null,
+    family: [
+      { name: 'Victor', skin: '#f0c2a4', hair: '#4a3426', hairStyle: 'long', eyes: '#6f8fa8', beard: true, smile: 'smile',
+        shirt: '#2a2a31', pants: '#26262c', shoes: '#1c1c21', watch: '#2a2a2f', broad: 1.15, size: 1.08, image: null },
+      { name: 'Susanne', skin: '#f6dccb', hair: '#1c1a20', hairStyle: 'bob', eyes: '#5a4a44', lashes: true, smile: 'smile',
+        glasses: true, glassesStyle: 'square', glassesColor: '#1d1a1a', glassesWidth: 1.6,
+        shirt: '#24242a', scarf: '#1d1d22', pants: '#1d1d22', shoes: '#26262c', size: 1, image: null },
+      { name: 'Evelin', kid: true, skin: '#f8d9c4', hair: '#f0d9a0', hairStyle: 'short', eyes: '#6f9fc8', cheeksStrong: true, smile: 'grin',
+        shirt: '#f2a3b8', scarf: '#1d1d22', pants: '#f6c6d2', shoes: '#ece4de', size: 0.66, image: null }
+    ]
+  },
   {
     id: 'nova', street: 'home', style: 'villa', pet: CHARACTERS.kada, wall: '#cdd6e8', roof: '#2b2d33', door: '#fbfbf8',
     room: { wall: '#fff0f3', floor: '#e3b490', theme: 'nova' },

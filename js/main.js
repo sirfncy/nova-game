@@ -128,7 +128,7 @@ function buildWorld() {
   street.append(ground);
   item(art.treeSVG(2), '38vh', 'tree');
   item(art.flowersSVG(), '8vh', 'flowers');
-  const houses = ['gbg', 'home', 'tyringe'].flatMap(g => HOUSES.filter(h => h.street === g));
+  const houses = ['west', 'gbg', 'home', 'tyringe'].flatMap(g => HOUSES.filter(h => h.street === g));
   houses.forEach((h, i) => {
     if (h.id === 'nova') areaSign('Göteborg', -1);
     if (h.id === 'mormor') item(art.treeSVG(5), '36vh', 'tree');
