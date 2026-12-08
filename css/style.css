@@ -284,7 +284,7 @@ html, body { background: #5fc16f; }
 .lamp:not(.on) .glow { opacity: 0; }
 .lamp:not(.on) path { fill: #c9b66a; }
 .lamp:not(.on) .bulb { fill: #ddd; }
-.t-mormor { --lx: 58%; } .t-farmor { --lx: 54%; } .t-tyringe, .t-gbg, .t-tyringe2 { --lx: 42%; } .t-attic { --lx: 30%; }
+.t-mormor { --lx: 58%; } .t-farmor { --lx: 54%; } .t-tyringe, .t-gbg, .t-tyringe2, .t-ghost { --lx: 42%; } .t-attic { --lx: 30%; }
 .room .night { position: absolute; inset: 0; z-index: 20; pointer-events: none; background: radial-gradient(circle at var(--lx, 32%) 14%, rgba(255,240,170,0) 0, rgba(20,24,70,.55) 40%); opacity: 0; transition: opacity .4s; }
 .room.dark .night { opacity: 1; }
 .shelf { position: absolute; right: 2.5vw; top: 42%; width: min(34vh, 27vw); aspect-ratio: 200 / 70; z-index: 7; }

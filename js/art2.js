@@ -35,7 +35,7 @@ const bush = (x, y, w, h, c1, c2) => { let s = ''; const n = Math.max(2, Math.ro
 const puffs = sx => `<g class="smoke" fill="#fff"><circle cx="${sx}" cy="0" r="7"/><circle cx="${sx + 6}" cy="-14" r="9"/><circle cx="${sx + 14}" cy="-30" r="11"/></g>`;
 
 export function houseSVG(h) {
-  const W = { redhouse: 540, bungalow: 660, gambrel: 620, gbg: 540 }[h.style] || 520;
+  const W = { redhouse: 540, bungalow: 660, gambrel: 620, gbg: 540, brick: 620, haunted: 520 }[h.style] || 520;
   let inner = '', smoke = null;
   const wall = h.wall, roof = h.roof, dc = h.door;
   switch (h.style) {
@@ -201,6 +201,113 @@ export function houseSVG(h) {
         <!-- buskar -->
         ${bush(420, 276, 120, 56, '#4f7f46', '#5e8d4f')}${bush(120, 304, 52, 28, '#6b7f4a', '#7f9152')}`;
       smoke = [269, 30];
+      break;
+    }
+    // ---------- Josefin & Jonatan: vitt tegelhus med mörkt tak, inglasad farstukvist med repräcke, grön dörr, nr 7 (efter foto) ----------
+    case 'brick': {
+      const rf = 'M8 184 L92 84 H528 L612 184Z', gr = '#2f4b34';
+      const yew = (cx, w, hgt, id) => {
+        const top = 324 - hgt;
+        const dots = [[-.22, .25], [.18, .4], [-.12, .62], [.2, .8], [-.2, .88], [.02, .12]].map(([dx, dy]) => `<circle cx="${cx + dx * w}" cy="${top + dy * hgt}" r="${w * .09}" fill="#46684a" opacity=".75"/>`).join('');
+        return `<path d="M${cx - w / 2} 326 Q${cx - w / 2 - 5} ${top + hgt * .4} ${cx - w / 2 + 10} ${top + 24} Q${cx} ${top - 10} ${cx + w / 2 - 10} ${top + 24} Q${cx + w / 2 + 5} ${top + hgt * .4} ${cx + w / 2} 326Z" fill="${gr}"/>
+          <path d="M${cx - w * .28} 320 Q${cx - w * .4} ${top + hgt * .5} ${cx - w * .16} ${top + 20}" stroke="#5a7d58" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".55"/>${dots}`;
+      };
+      const rope = `<path d="M38 286 Q69 298 100 286 Q134 298 168 286 Q203 298 238 286 Q269 298 300 286" stroke="#dcc9a0" stroke-width="3.6" fill="none" stroke-linecap="round"/>`;
+      const posts = [34, 100, 168, 238, 300].map(x => `<rect x="${x - 4}" y="272" width="8" height="52" rx="3" fill="#8b7765"/><rect x="${x - 4}" y="272" width="8" height="5" rx="2" fill="#a8927d"/>`).join('');
+      const twig = [[250, 240], [266, 220], [300, 224], [318, 246], [246, 264], [320, 268], [282, 214]];
+      const tree = twig.map(([x, y]) => `<path d="M282 290 Q${(282 + x) / 2 + (y % 3) * 3} ${(290 + y) / 2} ${x} ${y}" stroke="#6b4a3a" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M${x} ${y} l-6 -6 M${x} ${y} l6 -5" stroke="#6b4a3a" stroke-width="1.6" stroke-linecap="round"/>`).join('')
+        + twig.map(([x, y], i) => `<circle cx="${x + (i % 2 ? 5 : -5)}" cy="${y - 5}" r="3.6" fill="${i % 2 ? '#a65a3a' : '#c27a4a'}" opacity=".8"/>`).join('');
+      inner = `
+        <path d="${rf}" fill="${roof}"/>${clipped('br-r', rf, tileRows(0, 620, 90, 184, 9, '#fff'))}
+        <path d="M92 84 H528" stroke="#2a2d33" stroke-width="6" stroke-linecap="round"/>
+        <path d="M30 168 L104 98" stroke="#fff" stroke-width="3" opacity=".12" stroke-linecap="round"/>
+        <path d="M4 187 H616" stroke="${T}" stroke-width="8" stroke-linecap="round"/>
+        <!-- väggar: vit tegel -->
+        <rect x="36" y="190" width="548" height="132" fill="${wall}"/>${clipped('br-w', 'M36 190 H584 V322 H36Z', hLines(36, 584, 198, 322, 9, '#a9a59c', .5, 1.2) + vLines(40, 584, 198, 322, 22, '#a9a59c', .22, 1))}
+        <rect x="36" y="312" width="548" height="12" fill="#d9d8d2"/>
+        <rect x="24" y="186" width="14" height="138" rx="3" fill="#3a4350"/><rect x="582" y="186" width="14" height="138" rx="3" fill="#3a4350"/>
+        <rect x="40" y="186" width="6" height="40" fill="${T}"/><path d="M48 190 V228" stroke="#c9ccd2" stroke-width="3" stroke-linecap="round"/>
+        <!-- farstukvisten: mörk nisch -->
+        <rect x="100" y="200" width="198" height="112" fill="#39424f"/><rect x="100" y="200" width="198" height="10" fill="#2a313b"/>
+        <path d="M110 214 H290 M110 224 H290" stroke="#454f5d" stroke-width="2" opacity=".8"/>
+        <!-- vit adirondackstol -->
+        <path d="M110 306 L118 262 Q130 254 142 258 L148 292 L136 294 L138 306Z" fill="#fff" stroke="#d3d8df" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M120 266 L126 300 M128 262 L134 298 M136 260 L141 296" stroke="#d3d8df" stroke-width="1.6"/><rect x="108" y="288" width="40" height="7" rx="3" fill="#fff" stroke="#d3d8df" stroke-width="1.6"/>
+        <!-- utesoffa -->
+        <rect x="166" y="250" width="116" height="26" rx="8" fill="#3e444d"/><rect x="162" y="268" width="124" height="30" rx="8" fill="#4d535d"/><rect x="170" y="296" width="8" height="10" fill="#2a2d33"/><rect x="270" y="296" width="8" height="10" fill="#2a2d33"/>
+        <path d="M204 252 V296 M244 252 V296" stroke="#3a3f47" stroke-width="2.4"/>
+        <rect x="222" y="258" width="24" height="20" rx="5" fill="#f3d27a"/>
+        <!-- trädäck -->
+        <rect x="24" y="306" width="282" height="18" rx="3" fill="#b98a5e"/><path d="M24 312 H306 M24 318 H306" stroke="#8f663f" stroke-width="1.6" opacity=".6"/>
+        ${posts}${rope}
+        <!-- dörrnischen -->
+        <rect x="306" y="196" width="102" height="126" fill="${T}"/>${clipped('br-n', 'M306 196 H408 V322 H306Z', hLines(306, 408, 204, 322, 9, '#a9a59c', .4, 1.2))}
+        <rect x="306" y="196" width="102" height="9" fill="#e7e5df"/>
+        ${door(322, 236, 44, 86, '#4d6a3c', `<path d="M330 242 V312 M338 242 V312 M346 242 V312 M354 242 V312" stroke="#2f4224" stroke-width="2" opacity=".5"/><circle cx="344" cy="262" r="10" fill="none" stroke="#5f8a52" stroke-width="5"/><circle cx="337" cy="256" r="2.6" fill="#c0392b"/><circle cx="351" cy="268" r="2.6" fill="#c0392b"/><circle cx="344" cy="252" r="2.4" fill="#f4f0e4"/>`)}
+        <rect x="384" y="238" width="14" height="74" rx="2" fill="#2a2d33"/><rect x="386" y="240" width="10" height="70" fill="#cdd9dc"/><path d="M386 300 L396 244" stroke="#fff" stroke-width="2" opacity=".6"/>
+        <rect x="398" y="246" width="14" height="4" rx="1" fill="#2a2d33"/><path d="M400 250 H410 V262 Q405 266 400 262Z" fill="#2a2d33"/><path d="M402 252 H408 V260 Q405 262 402 260Z" fill="#ffe08a"/><circle cx="405" cy="258" r="12" fill="#fff3b0" opacity=".25"/>
+        <text x="426" y="274" font-family="ui-rounded,system-ui,sans-serif" font-size="26" font-weight="700" fill="#77767a">7</text>
+        <rect x="314" y="322" width="70" height="5" rx="2" fill="#aeb3ba"/><rect x="310" y="327" width="78" height="6" rx="2" fill="#9ca1a9"/>
+        <rect x="326" y="316" width="36" height="6" rx="2" fill="#a47a4e"/>
+        <!-- liten snögubbe vid dörren -->
+        <circle cx="404" cy="324" r="7" fill="#fff" stroke="#e1e5ea" stroke-width="1.4"/><circle cx="404" cy="312" r="5" fill="#fff" stroke="#e1e5ea" stroke-width="1.4"/><circle cx="402.4" cy="311" r=".9" fill="#222"/><circle cx="405.6" cy="311" r=".9" fill="#222"/><path d="M404 312.6 L408 313.6" stroke="#ff8a1e" stroke-width="1.6" stroke-linecap="round"/><path d="M399 316 H409" stroke="#c43b3b" stroke-width="2" stroke-linecap="round"/>
+        <!-- fönstret -->
+        <rect x="440" y="228" width="84" height="66" rx="3" fill="${T}" opacity=".0"/>
+        <rect x="446" y="232" width="74" height="58" rx="3" fill="#3f454e"/><rect x="451" y="237" width="64" height="48" rx="2" fill="url(#glass)"/>
+        <path d="M451 237 Q472 268 462 285 H451Z" fill="#e6d2ad" opacity=".9"/><path d="M515 237 Q500 262 506 285 H515Z" fill="#e6d2ad" opacity=".9"/>
+        <path d="M458 280 L466 241" stroke="#fff" stroke-width="2.6" opacity=".4" stroke-linecap="round"/>
+        <rect x="442" y="290" width="82" height="6" rx="2" fill="${T}"/>
+        <!-- buskar och träd -->
+        <path d="M282 324 Q281 304 283 288" stroke="#6b4a3a" stroke-width="6" stroke-linecap="round" fill="none"/>${tree}
+        ${yew(226, 68, 136)}${yew(546, 58, 158)}
+        <ellipse cx="404" cy="332" rx="0" ry="0" fill="none"/>`;
+      break;
+    }
+    // ---------- Spökhuset: sneda väggar, torn, glödande fönster med spöken i ----------
+    case 'haunted': {
+      const ghostIn = (cx, cy, k = 1, tint = '#fff') => `<g transform="translate(${cx} ${cy}) scale(${k})"><path d="M-11 12 V-4 Q-11 -17 0 -17 Q11 -17 11 -4 V12 Q8 7 5.5 12 Q2.7 7 0 12 Q-2.7 7 -5.5 12 Q-8 7 -11 12Z" fill="${tint}"/><ellipse cx="-4.2" cy="-6" rx="2.2" ry="3" fill="#2a2038"/><ellipse cx="4.2" cy="-6" rx="2.2" ry="3" fill="#2a2038"/><ellipse cx="0" cy="1" rx="2" ry="2.6" fill="#7a2f4a"/><ellipse cx="-7" cy="-1.5" rx="2.2" ry="1.4" fill="#ff9db4" opacity=".7"/><ellipse cx="7" cy="-1.5" rx="2.2" ry="1.4" fill="#ff9db4" opacity=".7"/></g>`;
+      const archWin = (x, y, w, h, ghosts, id) => {
+        const r = w / 2, shape = `M${x} ${y + h} V${y + r} A${r} ${r} 0 0 1 ${x + w} ${y + r} V${y + h}Z`;
+        return `<path d="M${x - 6} ${y + h + 4} V${y + r} A${r + 6} ${r + 6} 0 0 1 ${x + w + 6} ${y + r} V${y + h + 4}Z" fill="#2a2038"/>
+          <path d="${shape}" fill="url(#warm)"/><clipPath id="${id}"><path d="${shape}"/></clipPath><g clip-path="url(#${id})">${ghosts}</g>
+          <path d="M${x + w / 2} ${y} V${y + h} M${x} ${y + h * .5} H${x + w}" stroke="#2a2038" stroke-width="4"/>
+          <rect x="${x - 9}" y="${y + h + 2}" width="${w + 18}" height="7" rx="3" fill="#2a2038"/>`;
+      };
+      const bat = (x, y, k = 1) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 0 Q6 -9 12 -2 Q16 -6 20 -2 Q24 -6 28 -2 Q34 -9 40 0 Q33 -1 30 4 Q26 1 20 5 Q14 1 10 4 Q7 -1 0 0Z" fill="#1d1630"/>`;
+      const hy = 'M64 332 L68 154 L388 142 L394 332Z', rf = 'M40 166 L222 38 L412 150Z';
+      inner = `
+        <!-- moln -->
+        <g fill="#7c6a9e" opacity=".85"><ellipse cx="440" cy="46" rx="34" ry="12"/><ellipse cx="462" cy="38" rx="22" ry="12"/><ellipse cx="420" cy="42" rx="18" ry="9"/></g>
+        <path d="M444 50 L436 64 H444 L438 80" stroke="#ffe066" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        ${bat(40, 52)}${bat(486, 112, .8)}${bat(120, 28, .7)}
+        <!-- torn -->
+        <rect x="384" y="106" width="96" height="226" fill="#3e3260"/>${clipped('hh-t', 'M384 106 H480 V332 H384Z', vLines(390, 480, 106, 332, 10, '#000', .16))}
+        <path d="M372 110 L432 22 L492 110Z" fill="${roof}" stroke="${roof}" stroke-width="10" stroke-linejoin="round"/>${clipped('hh-tr', 'M372 110 L432 22 L492 110Z', tileRows(360, 500, 34, 110, 9, '#fff'))}
+        <path d="M432 24 V4" stroke="#2a2038" stroke-width="3"/><path d="M432 4 L452 10 L432 16Z" fill="#ff7aa2"/>
+        ${archWin(412, 140, 40, 56, ghostIn(432, 190, 1.7, '#d8ecff'), 'hh-w3')}
+        <circle cx="432" cy="244" r="15" fill="#2a2038"/><circle cx="432" cy="244" r="11" fill="url(#warm)"/>${ghostIn(432, 249, .75)}<path d="M432 233 V255 M421 244 H443" stroke="#2a2038" stroke-width="2.4"/>
+        <!-- huset -->
+        <path d="${hy}" fill="${wall}"/>${clipped('hh-b', hy, vLines(72, 392, 142, 332, 12, '#000', .16, 1.4))}
+        <path d="M64 306 L392 306" stroke="#000" stroke-width="10" opacity=".08"/>
+        <path d="${rf}" fill="${roof}" stroke="${roof}" stroke-width="12" stroke-linejoin="round"/>${clipped('hh-r', rf, tileRows(30, 420, 46, 160, 9, '#fff'))}
+        <path d="M222 42 L412 148" stroke="#6b5b8a" stroke-width="3" opacity=".6" stroke-linecap="round"/>
+        <circle cx="228" cy="104" r="23" fill="#2a2038"/><circle cx="228" cy="104" r="18" fill="url(#warm)"/>${ghostIn(228, 110, 1.05, '#ffd9ec')}<path d="M228 86 V122 M210 104 H246" stroke="#2a2038" stroke-width="3.4"/>
+        <rect x="40" y="154" width="372" height="10" rx="4" fill="#2a2038" transform="rotate(-1.6 226 159)"/>
+        ${archWin(92, 190, 58, 76, ghostIn(121, 258, 2.4), 'hh-w1')}
+        ${archWin(296, 190, 58, 76, ghostIn(325, 258, 2.1, '#cfe8ff') + ghostIn(350, 262, 1.2, '#ffd9ec'), 'hh-w2')}
+        <!-- sneda fönsterluckor -->
+        <g fill="#2a2038"><path d="M70 190 L88 196 V262 L68 268Z"/><path d="M376 196 L360 192 V264 L378 268Z"/></g>
+        ${door(200, 246, 44, 86, '#2b2040', `<path d="M210 250 V318 M222 250 V318 M234 250 V318" stroke="#150f22" stroke-width="2" opacity=".5"/><circle cx="222" cy="268" r="9" fill="url(#warm)"/><circle cx="222" cy="268" r="9" fill="none" stroke="#6b5b8a" stroke-width="3"/>`)}
+        <rect x="180" y="326" width="84" height="8" rx="3" fill="#6b5b8a"/>
+        <!-- spindelväv -->
+        <g stroke="#fff" stroke-width="1.4" fill="none" opacity=".75"><path d="M70 160 L112 160 M70 160 L70 204 M70 160 L100 190"/><path d="M82 160 Q82 176 70 180 M98 160 Q96 186 70 194 M112 160 Q108 196 70 206" /></g>
+        <!-- pumpa -->
+        <ellipse cx="294" cy="322" rx="19" ry="14" fill="#ff8a1e"/><path d="M286 311 Q280 322 286 334 M294 308 Q290 322 294 336 M302 311 Q308 322 302 334" stroke="#d96a0a" stroke-width="2" fill="none"/><path d="M294 308 Q294 300 300 298" stroke="#4f8a3a" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+        <path d="M285 318 L290 322 L283 322Z M303 318 L298 322 L305 322Z M286 328 Q294 334 302 328 L299 326 L296 329 L294 326 L292 329 L289 326Z" fill="#ffe066"/>
+        <!-- gravstenar och spökträd -->
+        <path d="M418 332 V300 Q418 288 430 288 Q442 288 442 300 V332Z" fill="#aeb3c0"/><path d="M430 296 V312 M424 302 H436" stroke="#7d8394" stroke-width="3" stroke-linecap="round"/>
+        <path d="M28 332 V306 Q28 296 38 296 Q48 296 48 306 V332Z" fill="#9ea4b4"/><path d="M34 308 H42" stroke="#7d8394" stroke-width="3" stroke-linecap="round"/>
+        <path d="M488 332 Q484 290 496 260 M490 296 Q506 284 514 270 M488 312 Q474 300 470 286" stroke="#3a2a4a" stroke-width="6" fill="none" stroke-linecap="round"/>`;
       break;
     }
   }
@@ -410,6 +517,7 @@ export function gameIcon2(g) {
     digger: '<rect x="8" y="64" width="64" height="18" rx="9" fill="#3a3d45"/><rect x="14" y="40" width="44" height="26" rx="6" fill="#ffc21a"/><rect x="18" y="20" width="24" height="24" rx="4" fill="#ffc21a"/><rect x="22" y="24" width="16" height="14" rx="3" fill="#cfeaf7"/><path d="M52 46 L74 22 L88 52" stroke="#e0a800" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 52 Q92 48 96 58 L90 70 Q82 70 78 62Z" fill="#555a63"/><ellipse cx="80" cy="88" rx="16" ry="6" fill="#9b6b4a"/>',
     feed: '<path d="M14 40 L22 14 L38 32Z M86 40 L78 14 L62 32Z" fill="#c9915e"/><ellipse cx="50" cy="52" rx="34" ry="30" fill="#e0b07a"/><circle cx="38" cy="48" r="5" fill="#2a221e"/><circle cx="62" cy="48" r="5" fill="#2a221e"/><ellipse cx="50" cy="62" rx="8" ry="6" fill="#3a2a22"/><path d="M60 80 L88 80" stroke="#fff" stroke-width="10" stroke-linecap="round"/><circle cx="58" cy="76" r="6" fill="#fff"/><circle cx="58" cy="85" r="6" fill="#fff"/><circle cx="90" cy="76" r="6" fill="#fff"/><circle cx="90" cy="85" r="6" fill="#fff"/>',
     trucks: '<rect x="6" y="30" width="54" height="42" rx="6" fill="#4d8fd6"/><path d="M60 42 H80 L94 56 V72 H60Z" fill="#e8483c"/><path d="M66 46 H78 L88 56 H66Z" fill="#cfeaf7"/><rect x="14" y="38" width="38" height="26" rx="4" fill="#ffc21a"/><rect x="22" y="44" width="10" height="14" rx="2" fill="#c9791a"/><rect x="36" y="44" width="10" height="14" rx="2" fill="#c9791a"/><circle cx="26" cy="76" r="10" fill="#33363d"/><circle cx="26" cy="76" r="4" fill="#bfc3ca"/><circle cx="76" cy="76" r="10" fill="#33363d"/><circle cx="76" cy="76" r="4" fill="#bfc3ca"/>',
+    ghosts: '<circle cx="50" cy="50" r="44" fill="#4a3a78"/><path d="M24 80 V46 Q24 18 50 18 Q76 18 76 46 V80 Q70 72 63 80 Q57 72 50 80 Q43 72 37 80 Q30 72 24 80Z" fill="#fff"/><ellipse cx="41" cy="44" rx="5" ry="6.5" fill="#2a2038"/><ellipse cx="59" cy="44" rx="5" ry="6.5" fill="#2a2038"/><ellipse cx="50" cy="58" rx="4" ry="5" fill="#7a2f4a"/><ellipse cx="34" cy="54" rx="4.5" ry="3" fill="#ff9db4" opacity=".7"/><ellipse cx="66" cy="54" rx="4.5" ry="3" fill="#ff9db4" opacity=".7"/>',
     count: '<rect x="10" y="10" width="80" height="80" rx="18" fill="#fff" stroke="#4d96ff" stroke-width="6"/><circle cx="30" cy="30" r="9" fill="#ff6b6b"/><circle cx="50" cy="50" r="9" fill="#ffd23f"/><circle cx="70" cy="70" r="9" fill="#6bcb77"/>'
   }[g];
   return i ? `<svg viewBox="0 0 100 100">${i}</svg>` : null;
@@ -437,7 +545,7 @@ Object.assign(FOOD, {
   wrapped: ['Karamell', fsvg('0 0 80 40', '<path d="M4 8 L22 17 V23 L4 32Z M76 8 L58 17 V23 L76 32Z" fill="#7cd4ff"/><rect x="18" y="8" width="44" height="24" rx="10" fill="#4da3ff"/><path d="M28 10 Q24 20 28 30 M40 9 Q36 20 40 31 M52 10 Q48 20 52 30" stroke="#fff" stroke-width="2.4" fill="none" opacity=".7"/>')],
   gummy: ['Nalle', fsvg('0 0 80 40', '<circle cx="28" cy="9" r="6" fill="#ff9b2f"/><circle cx="52" cy="9" r="6" fill="#ff9b2f"/><ellipse cx="40" cy="20" rx="17" ry="14" fill="#ff9b2f"/><ellipse cx="40" cy="22" rx="9" ry="8" fill="#ffc46b"/><circle cx="34" cy="17" r="2" fill="#2a221e"/><circle cx="46" cy="17" r="2" fill="#2a221e"/><path d="M36 22 Q40 26 44 22" stroke="#7a4210" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="25" cy="33" rx="6" ry="5" fill="#ff9b2f"/><ellipse cx="55" cy="33" rx="6" ry="5" fill="#ff9b2f"/><path d="M32 12 Q36 9 40 11" stroke="#fff" stroke-width="2" fill="none" opacity=".6" stroke-linecap="round"/>')]
 });
-const HOUSE_FOOD = { nova: 'strawberry', mormor: 'pancake', farmor: 'hotdog', attic: 'beer', tyringe: 'sandwich', tyringe2: ['lollipop', 'wrapped', 'gummy'], cellar: ['gummy', 'lollipop', 'wrapped'], gbg: 'banana' };
+const HOUSE_FOOD = { nova: 'strawberry', mormor: 'pancake', farmor: 'hotdog', attic: 'beer', tyringe: 'sandwich', tyringe2: ['lollipop', 'wrapped', 'gummy'], cellar: ['gummy', 'lollipop', 'wrapped'], gbg: 'banana', ghost: 'cookie' };
 export const foodFor = id => { const k = HOUSE_FOOD[id] || 'apple'; return Array.isArray(k) ? k.map(x => FOOD[x]) : Array(3).fill(FOOD[k]); };
 
 // ---------- Vägskylt med pil som man trycker på för att åka till en annan gata ----------

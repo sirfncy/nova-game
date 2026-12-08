@@ -314,8 +314,32 @@ function softPersonSVG(p, head, attrs) {
 </svg>`;
 }
 
+// ---------- Spöken (snälla, runda) ----------
+//  tint (kroppsfärg), cheek, mouth: 'o' | 'smile', acc: 'bow' | 'hat' | 'crown'
+function ghostSVG(p, head, attrs = '') {
+  const c = p.tint || '#ffffff', sh = darken(c, 0.88), ch = p.cheek || '#ff9db4', acc = p.acc;
+  const vb = head ? '6 34 88 90' : '0 0 100 168';
+  const mouth = p.mouth === 'o' ? '<ellipse cx="50" cy="97" rx="4.6" ry="5.6" fill="#7a2f4a"/><ellipse cx="50" cy="100" rx="2.6" ry="2" fill="#ff8fab"/>'
+    : '<path d="M42 94 Q50 104 58 94 Q50 97 42 94Z" fill="#7a2f4a" stroke="#7a2f4a" stroke-width="2.4" stroke-linejoin="round"/>';
+  const eye = x => `<ellipse cx="${x}" cy="82" rx="6.6" ry="8.4" fill="#2a2038"/><circle cx="${x + 2.2}" cy="78.6" r="2.6" fill="#fff"/><circle cx="${x - 1.6}" cy="85" r="1.2" fill="#fff" opacity=".8"/>`;
+  const extra = acc === 'bow' ? `<g transform="translate(66 52) rotate(14)"><path d="M0 0 L-13 -8 V8Z M0 0 L13 -8 V8Z" fill="#ff6fa0" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle r="4" fill="#ffd23f"/></g>`
+    : acc === 'hat' ? `<g transform="translate(50 46)"><path d="M-13 2 L0 -26 L13 2Z" fill="#7a4fe0" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><circle cy="-27" r="4.4" fill="#ffd23f"/><path d="M-9 -5 H9 M-6 -13 H6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/></g>`
+    : acc === 'crown' ? `<g transform="translate(50 46)"><path d="M-14 4 L-14 -12 L-7 -4 L0 -16 L7 -4 L14 -12 L14 4Z" fill="#ffd23f" stroke="#e0a800" stroke-width="2" stroke-linejoin="round"/><circle cx="0" cy="-1" r="2.4" fill="#ff6b8b"/></g>` : '';
+  return `<svg class="fig-svg" ${attrs} viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="50" cy="161" rx="22" ry="4" fill="rgba(0,0,0,.14)"/>
+    <g class="gbody">
+      <path d="M14 104 Q2 100 6 116 Q10 124 20 114Z M86 104 Q98 100 94 116 Q90 124 80 114Z" fill="${c}"/>
+      <path d="M17 150 V84 Q17 42 50 42 Q83 42 83 84 V150 Q75 138 67 150 Q59 138 50 150 Q41 138 33 150 Q25 138 17 150Z" fill="${c}"/>
+      <path d="M70 52 Q83 62 83 88 V150 Q77 142 72 146 Q78 120 76 90 Q76 68 70 52Z" fill="${sh}" opacity=".55"/>
+      <path d="M26 66 Q30 52 42 48" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".8"/>
+      <ellipse cx="31" cy="92" rx="6" ry="4" fill="${ch}" opacity=".7"/><ellipse cx="69" cy="92" rx="6" ry="4" fill="${ch}" opacity=".7"/>
+      ${eye(39)}${eye(61)}${mouth}${extra}
+    </g></svg>`;
+}
+
 export function personSVG(p, { head = false, attrs = '' } = {}) {
   if (p.image) return `<img class="fig-img" src="${p.image}" alt="" draggable="false">`;
+  if (p.kind === 'ghost') return ghostSVG(p, head, attrs);
   if (p.kind === 'dog') return dogSVG(p, head, attrs);
   if (p.kind === 'cat') return catSVG(p, head, attrs);
   return softPersonSVG(p, head, attrs);
@@ -581,7 +605,7 @@ export function roomHTML(theme) {
       <svg class="vase" viewBox="0 0 60 90"><path d="M20 50 Q10 70 20 86 H40 Q50 70 40 50Z" fill="#7fb8e0"/><path d="M30 50 V20 M30 50 Q18 30 12 22 M30 50 Q42 30 50 24" stroke="#4f9a5f" stroke-width="3" fill="none"/><circle cx="30" cy="16" r="8" fill="#ff7aa2"/><circle cx="12" cy="20" r="7" fill="#ffd23f"/><circle cx="50" cy="22" r="7" fill="#fff"/></svg>`;
   }
   if (theme !== 'nova') {
-    const pic = { tyringe: ['#fff1c9', '#e8b84a'], gbg: ['#e3f0ff', '#b4483a'], tyringe2: ['#e8ffe6', '#6bcb77'] }[theme] || ['#ffe0f0', '#8fd7a0'];
+    const pic = { tyringe: ['#fff1c9', '#e8b84a'], gbg: ['#e3f0ff', '#b4483a'], tyringe2: ['#e8ffe6', '#6bcb77'], ghost: ['#e8dcff', '#7a4fb0'] }[theme] || ['#ffe0f0', '#8fd7a0'];
     return `${winSVG('window', `<g transform="translate(-4 -2)">${curtain(pic[1], 26, 98)}</g><g transform="translate(104 -2) scale(-1 1)">${curtain(pic[1], 26, 98)}</g>`)}
       <svg class="frame" viewBox="0 0 100 80"><rect x="3" y="3" width="94" height="74" rx="6" fill="#fff"/><rect x="10" y="10" width="80" height="60" rx="3" fill="${pic[0]}"/><path d="M10 70 L38 38 L58 58 L72 44 L90 70Z" fill="${pic[1]}" opacity=".7"/><circle cx="70" cy="26" r="7" fill="#ffd93d"/></svg>
       <svg class="plant p-r" viewBox="0 0 60 90"><path d="M30 60 Q8 40 14 12 Q28 30 30 60Z M30 60 Q52 38 46 8 Q32 28 30 60Z M30 60 Q30 30 30 4 Q40 30 30 60Z" fill="#5fae6c"/><path d="M12 62 H48 L43 88 H17Z" fill="#c9784f"/></svg>`;

@@ -114,7 +114,7 @@ export const HOUSES = [
   },
   // ---------- Tyringe: Josefin, Jonatan och katterna Yuumi och Wasabi (efter foto). Godis! Källare med datorer och spel ----------
   {
-    id: 'tyringe2', street: 'tyringe', style: 'cottage', wall: '#cfe3c6', roof: '#7a5a48', door: '#fff3e0',
+    id: 'tyringe2', street: 'tyringe', style: 'brick', wall: '#f4f2ee', roof: '#3b3f48', door: '#4d6a3c',
     room: { wall: '#eef6ff', floor: '#cfa77f', theme: 'tyringe2' },
     game: 'shapes', image: null,
     family: [
@@ -129,5 +129,16 @@ export const HOUSES = [
     ],
     // Källaren: datorer, sällskapsspel och godis
     basement: []
+  },
+  // ---------- Längst till höger: spökhuset med snälla spöken och ett spökspel ----------
+  {
+    id: 'ghost', street: 'tyringe', style: 'haunted', wall: '#5b4a82', roof: '#2e2547', door: '#2b2040',
+    room: { wall: '#d3c6ec', floor: '#8d7bab', theme: 'ghost' },
+    game: 'ghosts', image: null,
+    family: [
+      { name: 'Laban', kind: 'ghost', tint: '#ffffff', mouth: 'smile', size: 1.05, image: null },
+      { name: 'Labolina', kind: 'ghost', tint: '#ffd6e8', acc: 'bow', mouth: 'smile', size: 0.95, image: null },
+      { name: 'Spökis', kind: 'ghost', tint: '#cfe8ff', acc: 'hat', mouth: 'o', size: 0.7, image: null }
+    ]
   }
 ];

@@ -12,10 +12,11 @@ import digger from './games/digger.js';
 import feed from './games/feed.js';
 import count from './games/count.js';
 import trucks from './games/trucks.js';
+import ghosts from './games/ghosts.js';
 
-const GAMES = { puzzle, bubbles, xylophone, shapes, digger, feed, count, trucks };
-const LEVELS = { puzzle: 4, bubbles: 6, xylophone: 6, shapes: 6, digger: 6, feed: 6, count: 6, trucks: 6 };
-const NEW_STYLES = new Set(['redhouse', 'bungalow', 'gambrel', 'gbg']);
+const GAMES = { puzzle, bubbles, xylophone, shapes, digger, feed, count, trucks, ghosts };
+const LEVELS = { puzzle: 4, bubbles: 6, xylophone: 6, shapes: 6, digger: 6, feed: 6, count: 6, trucks: 6, ghosts: 6 };
+const NEW_STYLES = new Set(['redhouse', 'bungalow', 'gambrel', 'gbg', 'brick', 'haunted']);
 const $ = s => document.querySelector(s);
 const world = $('#world'), scroller = $('#scroller'), street = $('#street');
 const roomEl = $('#room'), gameEl = $('#game'), back = $('#back'), irisEl = $('#iris'), hint = $('#hint');
@@ -427,7 +428,7 @@ function spawnFigure(p, cx) {
     a.style.height = (pet ? (p.kind === 'cat' ? 9 : 14) : 17 * (p.size || 1)) + 'vh';
     a.innerHTML = art.personSVG(p);
     street.append(a);
-    a._snd = p.kind === 'cat' ? sfx.meow : p.kind === 'dog' ? sfx.bark : sfx.giggle;
+    a._snd = p.kind === 'cat' ? sfx.meow : p.kind === 'dog' ? sfx.bark : p.kind === 'ghost' ? sfx.boo : sfx.giggle;
     a.addEventListener('tap', () => critterSound(a));
     spawned[p.name] = a;
   }
@@ -786,7 +787,7 @@ function setState(s) {
 }
 
 // ---------- Rummet: flytta människorna, säng, lampa, korv och napp ----------
-const MOUTH = p => p.kind === 'dog' ? [.5, .57] : p.kind === 'cat' ? [.5, .64] : p.kid ? [.5, .5] : [.5, .375];
+const MOUTH = p => p.kind === 'dog' ? [.5, .57] : p.kind === 'cat' ? [.5, .64] : p.kind === 'ghost' ? [.5, .56] : p.kid ? [.5, .5] : [.5, .375];
 // Mun i skärmkoordinater; den som sover ligger roterad -90° och skalad runt mittpunkten
 function mouthPos(f) {
   const r = f.getBoundingClientRect(), [mx, my] = MOUTH(f._person);
@@ -874,7 +875,7 @@ function openRoom(h, up) {
       const r = f.getBoundingClientRect();
       if (f.classList.contains('sleep')) { sfx.snore(); floatUp('💤', r.left + r.width * .3, r.top); return; }
       if (p.kind === 'dog') { sfx.bark(); restart(f, 'bark'); }
-      else { restart(f, 'jump'); p.kind === 'cat' ? sfx.meow() : sfx.boing(i * 2); }
+      else { restart(f, 'jump'); p.kind === 'cat' ? sfx.meow() : p.kind === 'ghost' ? sfx.boo() : sfx.boing(i * 2); }
       if (f.classList.contains('hammering')) hammer(f, 4);
       hearts(r.left + r.width / 2, r.top + r.height * 0.2);
     });
