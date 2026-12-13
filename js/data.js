@@ -57,7 +57,7 @@ export const HOUSES = [
     pet: { name: 'Elsie', kind: 'cat', coat: '#9a9fa6', chest: '#dcdfe3', stripe: '#7d828a', eyeColor: '#7fbf4a', size: 0.5 },
     family: [
       { name: 'Hannah', skin: '#f3cdb0', hair: '#e2c27e', hairStyle: 'bun', eyes: '#6fa0c8', lashes: true, wreath: ['#4a5fd6', '#ff9ec4', '#4a5fd6', '#c56be0', '#ff8fb8', '#4a5fd6', '#7a8cf0', '#4a5fd6', '#c56be0'], outfit: 'tank', shirt: '#fbf5f0', print: 'flowers', necklace: true, legs: 'skirt', pleats: true, pants: '#1d1d22', shoes: '#c9a98a', size: 1, image: null },
-      { name: 'Hoho', skin: '#f2c3a2', hair: '#7a5a3c', hairStyle: 'short', eyes: '#4f6f8f', smile: 'grin', shirt: '#f6efe2', print: 'leopard', inner: '#f4b942', sleeves: 'long', pants: '#232a3d', shoes: '#1c2233', size: 1.05, image: null },
+      { name: 'Hoho', skin: '#f2c3a2', hair: '#7a5a3c', hairStyle: 'short', eyes: '#4f6f8f', smile: 'grin', shirt: '#f6efe2', print: 'leopard', inner: '#f4b942', sleeves: 'long', pants: '#232a3d', shoes: '#1c2233', broad: 1.35, size: 1.05, image: null },
       { name: 'Oscar', kid: true, skin: '#f6d3b8', hair: '#f0dca0', hairStyle: 'short', eyes: '#4f86b8', shirt: '#fbfbf8', collar: true, legs: 'shorts', pants: '#1f2a44', shoes: '#f6d3b8', size: 0.8, image: null },
       { name: 'Max', kid: true, skin: '#f6d3b8', hair: '#e6c98a', hairStyle: 'short', eyes: '#4f86b8', cheeksStrong: true, smile: 'grin', shirt: '#fbfbf8', collar: true, legs: 'shorts', pants: '#d9c4a0', shoes: '#3a4a3a', size: 0.72, image: null },
       { name: 'Elsie', kind: 'cat', coat: '#9a9fa6', chest: '#dcdfe3', stripe: '#7d828a', eyeColor: '#7fbf4a', size: 0.46, image: null }
@@ -136,9 +136,8 @@ export const HOUSES = [
     room: { wall: '#d3c6ec', floor: '#8d7bab', theme: 'ghost' },
     game: 'ghosts', image: null,
     family: [
-      { name: 'Laban', kind: 'ghost', tint: '#ffffff', mouth: 'smile', size: 1.05, image: null },
-      { name: 'Labolina', kind: 'ghost', tint: '#ffd6e8', acc: 'bow', mouth: 'smile', size: 0.95, image: null },
-      { name: 'Spökis', kind: 'ghost', tint: '#cfe8ff', acc: 'hat', mouth: 'o', size: 0.7, image: null }
+      { name: 'Berit', kind: 'ghost', tint: '#ffd6e8', acc: 'bow', mouth: 'smile', size: 1.05, image: null },
+      { name: 'Einar', kind: 'ghost', tint: '#ffffff', mouth: 'smile', size: 1.05, image: null }
     ]
   }
 ];
