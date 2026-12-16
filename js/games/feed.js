@@ -231,7 +231,8 @@ export default function start(root, ctx) {
   };
 
   // Mat i en rad längst ner, i blandad ordning
-  const F = Math.min(vh * 0.16, (vw * 0.9) / n * 0.6);
+  // minst 70px (små telefoner), men aldrig bredare än platsen
+  const F = Math.min(Math.max(vh * 0.16, 70), (vw * 0.9) / n * 0.6, vh * 0.24);
   const slotOrder = animals.map((_, i) => i).sort(() => Math.random() - 0.5);
   const homeOf = s => [vw * 0.03 + (vw * 0.94) / n * (s + 0.5) - F / 2, vh * 0.87 - F / 2];
 

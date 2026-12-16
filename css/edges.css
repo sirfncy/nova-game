@@ -1,0 +1,61 @@
+/* ============ Gatans ändar: havet (vänster) och skogen (höger) ============ */
+/* z-index 1: figurer (z 2+) kan stå på stranden, bada och gå in i skogen */
+.edge { position: absolute; bottom: 0; z-index: 1; pointer-events: none; }
+.edge > svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.edge-space { flex: none; height: 1px; }
+.shore { left: 0; height: 64vh; }
+.woods { right: 0; height: 72vh; }
+.edge .water, .edge .trees { pointer-events: visiblePainted; cursor: pointer; }
+.edge button { position: absolute; pointer-events: auto; touch-action: manipulation; }
+.edge button svg { display: block; height: 100%; width: auto; overflow: visible; }
+
+.shore .wv { animation: wv 3.2s ease-in-out infinite alternate; }
+@keyframes wv { from { transform: translateX(-14px); } to { transform: translateX(18px); } }
+.shore .foam { animation: foam 2.6s ease-in-out infinite alternate; }
+@keyframes foam { from { stroke-dashoffset: 0; opacity: .9; } to { stroke-dashoffset: 40; opacity: .45; } }
+.shore .beam { animation: beam 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes beam { 0%, 100% { opacity: .15; transform: scale(.6); } 50% { opacity: .85; transform: scale(1.15); } }
+
+.boat { left: 20vh; bottom: 28vh; height: 18vh; z-index: 2; }
+.boat .b-in { height: 100%; transform-origin: 50% 90%; animation: bobboat 3.2s ease-in-out infinite; }
+@keyframes bobboat { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(1vh) rotate(3deg); } }
+.boat .b-in.rock { animation: rockboat 1.2s ease-in-out 2; }
+@keyframes rockboat { 25% { transform: translateY(-1.5vh) rotate(-9deg); } 75% { transform: translateY(.5vh) rotate(8deg); } }
+
+.fish { position: absolute; width: 7vh; height: 4vh; z-index: 3; padding: 0; }
+.fish svg { width: 100%; height: 100%; }
+.fish.wow svg { animation: honk .4s ease-out; }
+
+.crab { left: 70vh; bottom: 2.5vh; height: 6.5vh; z-index: 3; animation: crabwalk 11s ease-in-out infinite; }
+@keyframes crabwalk { 0%, 12% { transform: translateX(0); } 40%, 55% { transform: translateX(13vh); } 85%, 100% { transform: translateX(0); } }
+.crab .c-in { height: 100%; animation: scuttle .25s ease-in-out infinite alternate; }
+@keyframes scuttle { to { transform: translateY(-.4vh); } }
+.crab .c-in.pinch { animation: pinch .7s ease-out; }
+@keyframes pinch { 30% { transform: translateY(-4vh) scale(1.15); } 60% { transform: translateY(0) scale(.95, 1.08); } }
+
+.deer { left: 92vh; bottom: 17vh; height: 15vh; z-index: 2; }
+.deer .d-in { height: 100%; transform-origin: 50% 100%; }
+.deer .dhead { transform-box: fill-box; transform-origin: 30% 100%; animation: graze 7s ease-in-out infinite; }
+@keyframes graze { 0%, 55%, 100% { transform: rotate(0); } 65%, 85% { transform: rotate(-8deg) translateY(1px); } }
+.deer .d-in.leap { animation: leap .9s ease-out; }
+@keyframes leap { 30% { transform: translate(2vh, -7vh) rotate(-8deg); } 60% { transform: translate(3vh, 0) rotate(3deg); } 80% { transform: translate(1vh, -1.5vh); } }
+
+.hedgehog { left: 60vh; bottom: 1.5vh; height: 6vh; z-index: 3; }
+.hedgehog .h-walk { height: 100%; animation: hogwalk 26s linear infinite; }
+.hedgehog .h-in { height: 100%; animation: hogdir 26s step-end infinite; }
+@keyframes hogwalk { 0% { transform: translateX(0); } 50% { transform: translateX(22vh); } 100% { transform: translateX(0); } }
+@keyframes hogdir { 0% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+.hedgehog .hh-ball { display: none; }
+.hedgehog.curl .hh-body { display: none; }
+.hedgehog.curl .hh-ball { display: inline; }
+.hedgehog.curl .h-walk, .hedgehog.curl .h-in { animation-play-state: paused; }
+.hedgehog.curl svg { animation: hogroll .6s ease-out; }
+@keyframes hogroll { 50% { transform: translateY(-2vh) rotate(180deg); } 100% { transform: rotate(360deg); } }
+
+.par .edge-firs { position: absolute; right: 0; bottom: 0; width: auto; height: 100%; max-width: none; }
+#hills-far svg:not(.edge-firs), #hills-near svg:not(.edge-firs) { position: relative; }
+.gull { position: absolute; width: 5vh; animation: gull 1.1s ease-in-out infinite alternate; }
+.gull svg { width: 100%; height: auto; display: block; }
+@keyframes gull { to { transform: translateY(1vh) scaleY(.6); } }
+.flyer.bird { font-size: 6vh; }
+.critter.sea { z-index: 3; }
