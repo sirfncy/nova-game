@@ -1127,11 +1127,10 @@ function openWardrobe(wd, people) {
   sfx.open();
   let who = people[0];
   const box = el('wr', `<div class="wr-box">
-      <div class="wr-who"></div>
-      <div class="wr-stage"><div class="wr-glass"><div class="wr-fig"></div></div><div class="wr-slots"></div></div>
+      <div class="wr-stage"><div class="wr-who"></div><div class="wr-glass"><div class="wr-fig"></div></div><div class="wr-slots"></div></div>
     </div><button class="wr-done" aria-label="Klar">✔</button>`);
   const $w = s => box.querySelector(s);
-  const whoEl = $w('.wr-who'), slots = $w('.wr-slots'), fig = $w('.wr-fig');
+  const whoEl = $w('.wr-who'), slots = $w('.wr-slots'), fig = $w('.wr-fig'), glass = $w('.wr-glass');
   const sel = () => outfits.get(who) || {};
   const updateRoom = () => roomEl.querySelectorAll('.room .fig').forEach(f => f._person === who && renderFig(f));
   const drawFig = (jump) => { fig.innerHTML = art.personSVG(dressed(who)); if (jump) restart(fig, 'jump'); };
@@ -1142,66 +1141,77 @@ function openWardrobe(wd, people) {
       b.setAttribute('aria-label', p.name);
       b.addEventListener('tap', () => {
         if (p === who) return;
-        who = p;
+        who = p; for (const k in offers) delete offers[k];
         p.kind === 'dog' ? sfx.bark() : p.kind === 'cat' ? sfx.meow() : p.kind === 'ghost' ? sfx.boo() : sfx.boing(i * 2);
         drawAll(true);
       });
       whoEl.append(b);
     });
   };
-  // Ett plagg i taget per del. Man drar åt sidan för att byta; grannarna kikar fram i kanterna.
+  // Ett plagg i taget per del. Man drar plagget till personen i spegeln – då tar personen på sig det
+  // och nästa plagg dyker upp i facket.
+  const offers = {}; // del -> id för plagget som visas i facket
+  const nextOffer = (part, from) => {
+    const l = choicesFor(who, part), n = l.length, worn = sel()[part] || 'vanlig';
+    let i = Math.max(0, l.findIndex(c => c.id === from));
+    for (let k = 0; k < n; k++) { i = (i + 1) % n; if (l[i].id !== worn) return l[i].id; }
+    return l[0].id;
+  };
   const makeSlot = (part, k) => {
-    const slot = el('wr-slot p-' + part), track = el('wr-track');
+    const slot = el('wr-slot p-' + part), g = el('wr-g on');
     slot.setAttribute('aria-label', { head: 'Huvud', top: 'Tröja', legs: 'Byxor och skor' }[part]);
-    slot.append(track);
-    const list = () => choicesFor(who, part);
-    const idx = () => Math.max(0, list().findIndex(c => c.id === (sel()[part] || 'vanlig')));
-    // --gw = plaggets bredd i % av kortet (CSS); mitten-läget visar det valda plagget
-    const gw = () => parseFloat(getComputedStyle(slot).getPropertyValue('--gw')) || 56, mid = () => (100 - gw()) / 2 - gw();
-    const move = (pct, dx = 0, anim = false) => {
-      track.style.transition = anim ? 'transform .26s cubic-bezier(.3,1.2,.5,1)' : 'none';
-      track.style.transform = `translateX(calc(${pct}% + ${dx}px))`;
+    slot.append(g);
+    const render = (pop) => {
+      if (!offers[part] || offers[part] === (sel()[part] || 'vanlig')) offers[part] = nextOffer(part, sel()[part] || 'vanlig');
+      g.innerHTML = garmentFor(who, part, offers[part]);
+      fitGarment(g);
+      g.style.visibility = '';
+      if (pop) restart(g, 'pop-in');
     };
-    const render = () => {
-      const l = list(), i = idx(), n = l.length;
-      track.innerHTML = '';
-      [-1, 0, 1].forEach(o => {
-        const g = el('wr-g' + (o ? '' : ' on'), garmentFor(who, part, l[(i + o + n) % n].id));
-        track.append(g); fitGarment(g);
-      });
-      move(mid());
-    };
-    let x0 = null, dx = 0, lock = false;
+    let drag = null;
     slot.addEventListener('pointerdown', e => {
-      if (lock) return;
-      x0 = e.clientX; dx = 0;
+      if (drag) return;
       try { slot.setPointerCapture(e.pointerId); } catch (_) {}
+      const r = g.getBoundingClientRect();
+      drag = { x0: e.clientX, y0: e.clientY, r, moved: false, ghost: null };
     });
     slot.addEventListener('pointermove', e => {
-      if (x0 === null) return;
-      dx = e.clientX - x0;
-      move(mid(), dx);
+      if (!drag) return;
+      const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+      if (!drag.moved) {
+        if (Math.hypot(dx, dy) < 10) return;
+        drag.moved = true;
+        const gh = drag.ghost = el('wr-drag', g.innerHTML);
+        gh.style.cssText = `left:${drag.r.left}px;top:${drag.r.top}px;width:${drag.r.width}px;height:${drag.r.height}px`;
+        box.append(gh);
+        g.style.visibility = 'hidden';
+        sfx.boing(2);
+      }
+      drag.ghost.style.translate = `${dx}px ${dy}px`;
+      glass.classList.toggle('hot', inRect(glass.getBoundingClientRect(), e));
     });
-    const up = () => {
-      if (x0 === null) return;
-      x0 = null;
-      const w = slot.clientWidth * gw() / 100;
-      if (Math.abs(dx) < 12) { move(mid(), 0, true); restart(slot, 'nudge'); sfx.click(); return; }
-      if (Math.abs(dx) < w * 0.22) { move(mid(), 0, true); return; }
-      const dir = dx < 0 ? 1 : -1, l = list(), n = l.length, c = l[(idx() + dir + n) % n];
-      lock = true;
-      move(mid() - dir * gw(), 0, true);
-      sfx.rustle();
-      setTimeout(() => {
-        lock = false;
-        const next = { ...sel(), [part]: c.id };
+    const up = e => {
+      if (!drag) return;
+      const d = drag; drag = null;
+      glass.classList.remove('hot');
+      if (!d.moved) { restart(slot, 'nudge'); sfx.click(); return; }
+      const gr = glass.getBoundingClientRect();
+      if (e.type === 'pointerup' && inRect(gr, e)) {
+        // på med plagget!
+        d.ghost.animate([{ scale: 1, opacity: 1 }, { scale: .3, opacity: 0 }], { duration: 220, easing: 'ease-in' }).onfinish = () => d.ghost.remove();
+        const next = { ...sel(), [part]: offers[part] };
         if (PARTS.every(pt => !next[pt] || next[pt] === 'vanlig')) outfits.delete(who); else outfits.set(who, next);
-        render();
         sfx.pling(k * 3 + 1); setTimeout(() => sfx.boing(4), 90);
-        const r = slot.getBoundingClientRect();
-        burst(r.left + r.width / 2, r.top + r.height / 2, { n: 8, r: 50 });
+        burst(e.clientX, e.clientY, { n: 10, r: 60 });
         drawFig(true); drawWho(); updateRoom();
-      }, 260);
+        offers[part] = nextOffer(part, offers[part]);
+        setTimeout(() => render(true), 200);
+      } else {
+        // fel ställe: plagget flyger tillbaka till facket
+        const tx = d.ghost.style.translate;
+        d.ghost.animate([{ translate: tx }, { translate: '0px 0px' }], { duration: 260, easing: 'ease-out' }).onfinish = () => { d.ghost.remove(); g.style.visibility = ''; };
+        sfx.bonk();
+      }
     };
     slot.addEventListener('pointerup', up);
     slot.addEventListener('pointercancel', up);
