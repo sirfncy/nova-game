@@ -547,6 +547,19 @@ const smorgastartaSVG = () => `<svg viewBox="0 0 120 70" xmlns="http://www.w3.or
   ${[[30, 15, '#ff6b8b'], [62, 13, '#ff8a3a'], [92, 15, '#ff6b8b'], [46, 17, '#ffd23f'], [78, 17, '#ffd23f']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="4.4" fill="${c}"/>`).join('')}
   <path d="M42 14 l8 -4 M70 12 l6 -6" stroke="#f08a5d" stroke-width="5" stroke-linecap="round"/>
 </svg>`;
+// Onyttigheter på Hohos bord: [id, namn, left %, bottom %, höjd %, svg]
+const BOTTLE = () => `<svg viewBox="0 0 50 110" xmlns="http://www.w3.org/2000/svg"><rect x="18" y="0" width="14" height="14" rx="3" fill="#c9ccd2"/><path d="M19 14 H31 V30 Q44 36 44 52 V102 Q44 108 38 108 H12 Q6 108 6 102 V52 Q6 36 19 30Z" fill="#cfeef7" fill-opacity=".85" stroke="#8fc4d6" stroke-width="2"/>
+        <rect x="9" y="58" width="32" height="30" rx="4" fill="#fff"/><text x="25" y="77" text-anchor="middle" font-family="ui-rounded,system-ui,sans-serif" font-weight="800" font-size="11" fill="#2f6fb8">GIN</text><path d="M12 40 Q14 34 20 32" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+const sv = (vb, body) => () => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" overflow="visible">${body}</svg>`;
+const LOUNGE_SNACKS = [
+  ['bottle', 'Ginflaska', 1, 58, 56, BOTTLE],
+  ['glass', 'Gin och tonic', 11, 58, 28, () => FOOD.gin[1]],
+  ['cola', 'Läsk', 22, 58, 38, sv('0 0 40 70', '<rect x="5" y="6" width="30" height="62" rx="7" fill="#d8232a"/><rect x="5" y="6" width="30" height="62" rx="7" fill="none" stroke="#9e1218" stroke-width="2"/><ellipse cx="20" cy="7" rx="14" ry="4" fill="#c9ccd2"/><path d="M8 30 Q20 22 32 34 Q20 42 8 36Z" fill="#fff"/><path d="M27 0 L22 7" stroke="#ff9ed2" stroke-width="3" stroke-linecap="round"/><path d="M10 14 V58" stroke="#fff" stroke-width="3" opacity=".35" stroke-linecap="round"/>')],
+  ['cake', 'Smörgåstårta', 31, 56, 30, smorgastartaSVG],
+  ['chips', 'Chips', 52, 57, 26, sv('0 0 100 50', '<path d="M18 10 Q26 0 34 9 Q40 -2 50 7 Q58 -3 66 8 Q74 0 82 11Z" fill="#ffc83d" stroke="#e8a21c" stroke-width="1.5"/><path d="M6 14 H94 Q90 46 50 48 Q10 46 6 14Z" fill="#4aa8ff"/><path d="M6 14 H94" stroke="#2f80d6" stroke-width="5" stroke-linecap="round"/><path d="M18 26 Q50 40 82 26" stroke="#fff" stroke-width="3" fill="none" opacity=".5"/>')],
+  ['donut', 'Munk', 72, 57, 26, sv('0 0 60 44', '<ellipse cx="30" cy="24" rx="28" ry="18" fill="#d99a52"/><path d="M4 20 Q4 4 30 4 Q56 4 56 20 Q50 30 42 24 Q36 32 30 26 Q22 32 18 24 Q10 30 4 20Z" fill="#ff8fc4"/><ellipse cx="30" cy="18" rx="8" ry="4.5" fill="#8a5a3c"/>' + [[14,12,'#fff'],[22,8,'#ffd23f'],[40,8,'#7ad3ff'],[46,14,'#fff'],[36,24,'#5fd068'],[18,20,'#7ad3ff']].map(([x,y,c])=>`<rect x="${x}" y="${y}" width="5" height="2" rx="1" fill="${c}" transform="rotate(${x*7} ${x} ${y})"/>`).join(''))],
+  ['choco', 'Chokladkaka', 86, 57, 20, sv('0 0 70 40', '<rect x="2" y="4" width="66" height="32" rx="4" fill="#6b3b22"/><path d="M24 4 V36 M46 4 V36 M2 20 H68" stroke="#4a2414" stroke-width="2"/><path d="M40 4 H68 V36 H34Z" fill="#3a6fd8"/><text x="52" y="24" text-anchor="middle" font-family="ui-rounded,system-ui,sans-serif" font-weight="800" font-size="10" fill="#fff">MJÖLK</text>')]
+];
 export function loungeHTML() {
   return `<svg class="lg-window window" viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="112" height="122" rx="6" fill="#3a3f6a"/>
       <rect x="10" y="10" width="100" height="110" rx="3" fill="#252a52"/><circle cx="82" cy="34" r="13" fill="#fff6c8"/><circle cx="88" cy="30" r="11" fill="#252a52"/>
@@ -566,15 +579,13 @@ export function loungeHTML() {
       <rect x="6" y="90" width="48" height="88" rx="22" fill="#3a9478"/><rect x="166" y="90" width="48" height="88" rx="22" fill="#3a9478"/>
       <path d="M14 100 Q30 92 46 100 M174 100 Q190 92 206 100" stroke="#4aa88a" stroke-width="5" fill="none" stroke-linecap="round"/>
       <path d="M40 176 V194 M180 176 V194" stroke="#5a3a22" stroke-width="8" stroke-linecap="round"/></svg>
-    <div class="lg-table"><svg viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" overflow="visible">
-      <path d="M40 70 L30 148 M220 70 L230 148 M90 70 L86 140 M170 70 L174 140" stroke="#6b4a33" stroke-width="9" stroke-linecap="round"/>
-      <rect x="10" y="56" width="240" height="20" rx="8" fill="#8a5a3c"/><rect x="10" y="56" width="240" height="7" rx="4" fill="#a8744e"/>
-      <path d="M24 64 Q20 90 40 92 M236 64 Q240 90 220 92" stroke="#fff" stroke-width="3" fill="none" opacity=".35"/>
+    <div class="lg-table"><svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg" overflow="visible" preserveAspectRatio="none">
+      <path d="M40 70 L30 148 M320 70 L330 148 M110 70 L106 140 M250 70 L254 140" stroke="#6b4a33" stroke-width="9" stroke-linecap="round"/>
+      <rect x="10" y="56" width="340" height="20" rx="8" fill="#8a5a3c"/><rect x="10" y="56" width="340" height="7" rx="4" fill="#a8744e"/>
+      <path d="M24 64 Q20 90 40 92 M336 64 Q340 90 320 92" stroke="#fff" stroke-width="3" fill="none" opacity=".35"/>
       </svg>
-      <button class="lg-bottle" aria-label="Ginflaska"><svg viewBox="0 0 50 110" xmlns="http://www.w3.org/2000/svg"><rect x="18" y="0" width="14" height="14" rx="3" fill="#c9ccd2"/><path d="M19 14 H31 V30 Q44 36 44 52 V102 Q44 108 38 108 H12 Q6 108 6 102 V52 Q6 36 19 30Z" fill="#cfeef7" fill-opacity=".85" stroke="#8fc4d6" stroke-width="2"/>
-        <rect x="9" y="58" width="32" height="30" rx="4" fill="#fff"/><text x="25" y="77" text-anchor="middle" font-family="ui-rounded,system-ui,sans-serif" font-weight="800" font-size="11" fill="#2f6fb8">GIN</text><path d="M12 40 Q14 34 20 32" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg></button>
-      <button class="lg-glass" aria-label="Glas">${FOOD.gin[1]}</button>
-      <button class="lg-cake" aria-label="Smörgåstårta">${smorgastartaSVG()}</button>
+      ${LOUNGE_SNACKS.map(([id, name, l, b, h, svg]) => { const v = svg(), [, , w, hh] = v.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);
+        return `<button class="lg-snack lg-${id}" data-snack="${id}" aria-label="${name}" style="left:${l}%;bottom:${b}%;height:${h}%;aspect-ratio:${w}/${hh}">${v}</button>`; }).join('')}
     </div>`;
 }
 // Farfars hammararm (läggs ovanpå figuren, viewBox 100x168)

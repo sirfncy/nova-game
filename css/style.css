@@ -458,6 +458,7 @@ html, body { background: #5fc16f; }
 .wardrobe { position: absolute; bottom: 16%; right: calc(5vw + min(24vh, 26vw) + 1.2vw); height: min(32vh, 30%); aspect-ratio: 120 / 186; z-index: 2; padding: 0; background: none; border: 0; touch-action: manipulation; transform-origin: 50% 100%; animation: wd-wiggle 7s ease-in-out infinite; }
 .wardrobe.solo { right: 12vw; }
 .wardrobe.back { z-index: 0; bottom: 30%; height: min(30vh, 28%); }
+.wardrobe.lifted { z-index: 8; }
 .wardrobe svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 .8vh 0 rgba(0,0,0,.12)); }
 .wardrobe .wd-l, .wardrobe .wd-r { transform-box: fill-box; transition: transform .35s cubic-bezier(.3,1.4,.5,1); }
 .wardrobe .wd-l { transform-origin: 0 50%; }
@@ -533,16 +534,17 @@ html, body { background: #5fc16f; }
 .lg-chair { z-index: 1; }
 .lg-chair-front { z-index: 6; pointer-events: none; }
 .t-lounge .fam { padding: 0 !important; justify-content: center; bottom: 16vh; }
-.lg-table { left: 50%; translate: -50% 0; bottom: 1.5vh; height: 17vh; aspect-ratio: 260 / 150; z-index: 7; }
+.lg-table { left: 50%; translate: -50% 0; bottom: 1vh; height: 25vh; aspect-ratio: 360 / 150; z-index: 7; }
 .lg-table > svg { width: 100%; height: 100%; display: block; }
-.lg-table button { position: absolute; padding: 0; border: 0; background: none; touch-action: manipulation; cursor: pointer; }
+.lg-snack.gone { visibility: hidden; }
+.lg-snack.back { animation: wr-popin .5s cubic-bezier(.3,1.6,.5,1); }
+.lg-drag { position: fixed; z-index: 100; pointer-events: none; scale: 1.2; filter: drop-shadow(0 1.5vh 1vh rgba(0,0,0,.25)); }
+.lg-drag svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.lg-table button { position: absolute; padding: 0; border: 0; background: none; touch-action: none; cursor: pointer; }
 .lg-table button svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.lg-bottle { left: 8%; bottom: 62%; height: 52%; aspect-ratio: 50 / 110; }
-.lg-glass { left: 28%; bottom: 62%; height: 26%; aspect-ratio: 1; }
-.lg-cake { left: 50%; bottom: 60%; width: 44%; aspect-ratio: 120 / 70; }
 .lg-bottle.pour { animation: pour .9s ease-in-out; transform-origin: 50% 100%; }
 @keyframes pour { 40%, 60% { rotate: -55deg; } }
-.lg-glass.shake2, .lg-cake.shake2 { animation: shake .4s ease-in-out; }
+.lg-snack.shake2 { animation: shake .4s ease-in-out; }
 
 /* Göteborgshuset: trappan står till vänster, så fönstret flyttas åt höger om den */
 .t-gbg .window { left: 33%; }

@@ -1100,12 +1100,41 @@ function layoutFamily(room, fam, people) {
   const fh = Math.min(H * (people.length > 2 ? .46 : .4), fit);
   // minst 26 % av höjden – men aldrig bredare än rummet (stående skärm)
   room.style.setProperty('--fh', Math.min(Math.max(H * .26, fh), fit) + 'px');
+  if (wd) liftWardrobe(wd, fam);
+}
+// Garderoben får aldrig skymmas: står någon framför den flyttas den upp på väggen ovanför huvudena.
+// Mäts med offset-mått (inte getBoundingClientRect) så att figurernas hopp-animationer inte stör.
+function liftWardrobe(wd, fam) {
+  wd.style.bottom = ''; wd.classList.remove('lifted');
+  const shelf = wd.parentElement.querySelector('.shelf');
+  if (shelf) shelf.style.top = '';
+  const par = wd.offsetParent;
+  if (!par) return;
+  const box = e => { let x = 0, y = 0, n = e; while (n && n !== par) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return { l: x, t: y, r: x + e.offsetWidth, b: y + e.offsetHeight }; };
+  const w = box(wd), H = par.clientHeight;
+  let top = Infinity;
+  fam.querySelectorAll('.fig').forEach(f => {
+    const r = box(f), ov = Math.min(r.r, w.r) - Math.max(r.l, w.l);
+    if (ov > (w.r - w.l) * .25) top = Math.min(top, r.t + f.offsetHeight * .03);
+  });
+  if (top >= w.b) return;
+  // nytt avstånd från golvet, men garderoben ska få plats under taket
+  const bottom = Math.min(H - top + H * .015, H - (w.b - w.t) - H * .06);
+  wd.style.bottom = bottom + 'px';
+  wd.classList.add('lifted'); // ligger då över hyllan, så den alltid går att trycka på
+  // krockar den med hyllan flyttas hyllan upp ovanför garderoben
+  if (shelf) {
+    const sh = box(shelf), wt = H - bottom - (w.b - w.t);
+    if (Math.min(sh.r, w.r) - Math.max(sh.l, w.l) > 0 && sh.b > wt) shelf.style.top = Math.max(H * .04, wt - (sh.b - sh.t) - H * .02) + 'px';
+  }
 }
 
 // ---------- Garderoben ----------
 // Kläderna gäller tills man går ut ur huset: person -> { head, top, legs } (dräkt-id per del)
 const outfits = new Map();
-const dressed = p => wear(p, outfits.get(p));
+// Hoho blir lite rundare för varje onyttighet han äter (tills man går ut ur huset)
+const fatness = new Map();
+const dressed = p => { const d = wear(p, outfits.get(p)), x = fatness.get(p); return x ? { ...d, broad: (d.broad || 1) + x, belly: true } : d; };
 function renderFig(f) {
   const p = dressed(f._person);
   f.innerHTML = art.personSVG(p);
@@ -1407,12 +1436,66 @@ function loungeFun(room, fam) {
     snd(); restart(hoho, 'jump');
     flyer(emoji, r.left + r.width * .5, r.top + r.height * .25, { dy: -50, size: 6, dur: 1600 });
   };
-  room.querySelector('.lg-bottle').addEventListener('tap', e => {
-    restart(e.currentTarget, 'pour'); sfx.splash();
-    setTimeout(() => nom('🍸', () => { sfx.yum(); }), 500);
+  // Allt på bordet kan man trycka på, eller dra till Hoho så äter/dricker han det
+  const EAT = { bottle: ['🍸', 'drink'], glass: ['🍸', 'drink'], cola: ['🥤', 'drink'], cake: ['🥪', 'eat'], chips: ['🍟', 'eat'], donut: ['🍩', 'eat'], choco: ['🍫', 'eat'] };
+  const feedHoho = (item, ghost) => {
+    const [emoji, how] = EAT[item.dataset.snack];
+    const hr = hoho.getBoundingClientRect(), mx = hr.left + hr.width * .5, my = hr.top + hr.height * .3;
+    const gr = ghost.getBoundingClientRect();
+    ghost.animate([{ translate: ghost.style.translate, scale: 1.2, opacity: 1 }, { translate: `${mx - gr.left - gr.width / 2 + parseFloat(ghost.style.translate)}px ${my - gr.top - gr.height / 2 + parseFloat(ghost.style.translate.split(' ')[1])}px`, scale: .15, opacity: .6 }],
+      { duration: 320, easing: 'ease-in', fill: 'forwards' }).onfinish = () => ghost.remove();
+    setTimeout(() => {
+      const p = hoho._person;
+      const fat = Math.min((fatness.get(p) || 0) + .08, .9);
+      fatness.set(p, fat);
+      renderFig(hoho);
+      hoho.style.scale = 1 + fat * .35; // växer i fåtöljen så att det syns bakom armstöden
+      restart(hoho, 'jump');
+      if (how === 'drink') { sfx.splash(); setTimeout(() => sfx.yum(), 250); } else { sfx.munch(); setTimeout(() => sfx.munch(), 260); setTimeout(() => sfx.yum(), 600); }
+      flyer(emoji, mx, my, { dy: -60, size: 6, dur: 1600 });
+      setTimeout(() => hearts(mx, my), 500);
+    }, 300);
+    setTimeout(() => { item.classList.remove('gone'); restart(item, 'back'); sfx.pop(4); }, 3000);
+  };
+  const tapSnack = item => {
+    const id = item.dataset.snack, [emoji] = EAT[id];
+    if (id === 'bottle') { restart(item, 'pour'); sfx.splash(); setTimeout(() => nom('🍸', sfx.yum), 500); return; }
+    restart(item, 'shake2');
+    if (id === 'glass' || id === 'cola') [0, 120, 240].forEach(d => setTimeout(() => sfx.pop(6), d));
+    nom(emoji, id === 'glass' || id === 'cola' ? sfx.yum : sfx.munch);
+  };
+  room.querySelectorAll('.lg-snack').forEach(item => {
+    let d = null;
+    item.addEventListener('pointerdown', e => {
+      if (d || item.classList.contains('gone')) return;
+      e.stopPropagation();
+      try { item.setPointerCapture(e.pointerId); } catch (_) {}
+      d = { x0: e.clientX, y0: e.clientY, r: item.getBoundingClientRect(), ghost: null };
+    });
+    item.addEventListener('pointermove', e => {
+      if (!d) return;
+      const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+      if (!d.ghost) {
+        if (Math.hypot(dx, dy) < 10) return;
+        const g = d.ghost = el('lg-drag', item.innerHTML);
+        g.style.cssText = `left:${d.r.left}px;top:${d.r.top}px;width:${d.r.width}px;height:${d.r.height}px`;
+        document.body.append(g);
+        item.classList.add('gone');
+        sfx.boing(2);
+      }
+      d.ghost.style.translate = `${dx}px ${dy}px`;
+    });
+    const up = e => {
+      if (!d) return;
+      const g = d.ghost; d = null;
+      if (!g) { if (e.type === 'pointerup') tapSnack(item); return; }
+      const hr = hoho && hoho.getBoundingClientRect();
+      if (e.type === 'pointerup' && hr && inRect({ left: hr.left - hr.width * .15, right: hr.right + hr.width * .15, top: hr.top, bottom: hr.bottom }, e)) feedHoho(item, g);
+      else g.animate([{ translate: g.style.translate }, { translate: '0px 0px' }], { duration: 260, easing: 'ease-out' }).onfinish = () => { g.remove(); item.classList.remove('gone'); };
+    };
+    item.addEventListener('pointerup', up);
+    item.addEventListener('pointercancel', up);
   });
-  room.querySelector('.lg-glass').addEventListener('tap', e => { restart(e.currentTarget, 'shake2'); [0, 120, 240].forEach(d => setTimeout(() => sfx.pop(6), d)); nom('🍸', sfx.yum); });
-  room.querySelector('.lg-cake').addEventListener('tap', e => { restart(e.currentTarget, 'shake2'); nom('🥪', sfx.munch); });
   room.querySelector('.lg-clock').addEventListener('tap', () => { [0, 500, 1000, 1500].forEach((d, i) => setTimeout(() => sfx.click(), d)); });
   room.querySelector('.lg-floorlamp').addEventListener('tap', () => { room.classList.toggle('dark'); sfx.click(); });
   // ibland suckar han lite för sig själv
@@ -1563,7 +1646,7 @@ back.addEventListener('tap', () => {
     busy = true;
     iris(x, y, () => {
       clearRoom();
-      outfits.clear(); // kläderna stannar i huset
+      outfits.clear(); fatness.clear(); // kläderna (och Hohos mage) stannar i huset
       setState('world');
       roomEl.innerHTML = '';
     }).then(() => { busy = false; });

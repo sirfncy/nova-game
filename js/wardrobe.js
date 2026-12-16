@@ -37,8 +37,10 @@ const boots = (c, y = 138) => `<path d="M31 ${y} H46 V152 H31Z M54 ${y} H69 V152
 
 export const COSTUMES = [
   { id: 'prinsessa', name: 'Prinsessa',
-    head: { pet: true, hat: `<path d="M33 25 L36 12 L43 19 L50 6 L57 19 L64 12 L67 25 Q50 20 33 25Z" fill="#ffd23f" stroke="#e0a800" stroke-width="1.5" stroke-linejoin="round"/>
-      <circle cx="50" cy="16" r="2.8" fill="#ff4f9a"/><circle cx="38" cy="19" r="1.7" fill="#7ad3ff"/><circle cx="62" cy="19" r="1.7" fill="#7ad3ff"/>` },
+    head: { pet: true, hat: `<path d="M64 -30 Q76 -20 78 2 Q80 22 88 34 Q76 30 72 14 Q70 -4 62 -24Z" fill="#fff" fill-opacity=".85" stroke="#ffd6ea" stroke-width="1.2"/>
+      <path d="M35 24 L62 -30 L67 24 Q50 19 35 24Z" fill="#ff8fc4"/><path d="M49 -2 L56 -16 M43 10 L59 -8 M41 18 L63 4" stroke="#ffc2e0" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M34 25 Q50 19 68 25" stroke="#ffd23f" stroke-width="3.4" fill="none" stroke-linecap="round"/>${star(62, -31, 5, '#ffd23f')}
+      <circle cx="44" cy="22.5" r="1.8" fill="#fff"/><circle cx="51" cy="21.6" r="1.8" fill="#fff"/><circle cx="58" cy="22" r="1.8" fill="#fff"/>` },
     top: { props: { outfit: 'dress', shirt: '#ff9ed2', pleats: true },
       body: dots([[40, 110], [56, 118], [46, 128], [62, 132], [34, 134], [52, 138]], '#fff3a8', 1.6) + `<path d="M30.5 96 Q50 101 69.5 96" stroke="#ffd23f" stroke-width="2.4" fill="none"/>` },
     legs: { props: { legs: 'skirt', pants: '#ff9ed2', shoes: '#ff6fa8', bow: '#ffd23f' },
