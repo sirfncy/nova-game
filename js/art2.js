@@ -570,6 +570,13 @@ export function loungeHTML() {
     <svg class="lg-clock" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="#fff" stroke="#6b4a33" stroke-width="5"/>
       ${Array.from({ length: 12 }, (_, i) => `<circle cx="${30 + 20 * Math.cos(i * Math.PI / 6)}" cy="${30 + 20 * Math.sin(i * Math.PI / 6)}" r="1.6" fill="#6b4a33"/>`).join('')}
       <path d="M30 30 V16" stroke="#2a221e" stroke-width="3" stroke-linecap="round"/><path class="lg-hand" d="M30 30 L42 30" stroke="#e8483c" stroke-width="2" stroke-linecap="round" style="transform-origin:30px 30px"/><circle cx="30" cy="30" r="2.6" fill="#2a221e"/></svg>
+    <svg class="lg-shoes" viewBox="0 0 120 170" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+      <path d="M60 8 L38 92 M60 8 L80 106" stroke="#fff4e0" stroke-width="2.2" fill="none"/>
+      <g class="lg-shoe1"><g transform="translate(38 92) rotate(75) translate(-22 -8)"><path d="M4 22 L6 8 Q8 2 16 4 L24 10 Q34 12 46 14 Q58 16 58 22Z" fill="#ff6a3d"/><path d="M2 21 Q2 29 9 29 H53 Q60 29 60 21Z" fill="#fff" stroke="#e3e3e8" stroke-width="1.2"/>
+        <path d="M3 25 H59" stroke="#c9ccd6" stroke-width="1.4"/><path d="M14 18 Q30 10 50 19 Q32 15 18 20Z" fill="#2fc4c0"/><path d="M18 8 L28 12 M21 6 L31 11 M25 6 L34 11" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M6 9 Q10 4 16 5" stroke="#d94e26" stroke-width="2" fill="none"/></g></g>
+      <g class="lg-shoe2"><g transform="translate(80 106) rotate(100) translate(-22 -8)"><path d="M4 22 L6 8 Q8 2 16 4 L24 10 Q34 12 46 14 Q58 16 58 22Z" fill="#ff6a3d"/><path d="M2 21 Q2 29 9 29 H53 Q60 29 60 21Z" fill="#fff" stroke="#e3e3e8" stroke-width="1.2"/>
+        <path d="M3 25 H59" stroke="#c9ccd6" stroke-width="1.4"/><path d="M14 18 Q30 10 50 19 Q32 15 18 20Z" fill="#2fc4c0"/><path d="M18 8 L28 12 M21 6 L31 11 M25 6 L34 11" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M6 9 Q10 4 16 5" stroke="#d94e26" stroke-width="2" fill="none"/></g></g>
+      <circle cx="60" cy="8" r="4.5" fill="#8b8f98"/><circle cx="59" cy="7" r="1.8" fill="#c9ccd2"/></svg>
     <svg class="lg-floorlamp" viewBox="0 0 60 200" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="40" r="34" fill="#fff3a0" opacity=".3" class="glow"/><path d="M12 14 H48 L56 50 H4Z" fill="#e8c37a"/><path d="M30 50 V192" stroke="#3a3d45" stroke-width="4"/><ellipse cx="30" cy="194" rx="18" ry="5" fill="#3a3d45"/></svg>
     <svg class="lg-chair" viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg">
       <path d="M36 130 Q30 20 110 16 Q190 20 184 130Z" fill="#2f7a63"/><path d="M60 124 Q58 40 110 36 Q162 40 160 124Z" fill="#3a9478"/>

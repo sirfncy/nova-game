@@ -521,11 +521,14 @@ html, body { background: #5fc16f; }
 /* Hohos ovanvåning (Göteborg): ensam i fåtöljen med gin och smörgåstårta */
 .t-lounge { --lx: 62%; }
 .t-lounge .rug { opacity: .55; }
-.t-lounge .lg-window, .t-lounge .lg-pic, .t-lounge .lg-clock, .t-lounge .lg-floorlamp, .t-lounge .lg-chair, .t-lounge .lg-chair-front, .t-lounge .lg-table { position: absolute; display: block; }
+.t-lounge .lg-shoes, .t-lounge .lg-window, .t-lounge .lg-pic, .t-lounge .lg-clock, .t-lounge .lg-floorlamp, .t-lounge .lg-chair, .t-lounge .lg-chair-front, .t-lounge .lg-table { position: absolute; display: block; }
 .lg-window { left: 7%; top: 12%; width: min(22vh, 17vw); z-index: 1; }
 .lg-rain { animation: rain 1.1s linear infinite; }
 @keyframes rain { to { transform: translate(-3px, 9px); } }
 .lg-pic { left: 50%; translate: -50% 0; top: 15%; width: min(13vh, 11vw); z-index: 1; }
+.lg-shoes { left: 58%; top: 3%; height: 31vh; width: auto; aspect-ratio: 120 / 170; z-index: 1; cursor: pointer; transform-origin: 50% 5%; }
+.lg-shoes.swing { animation: lg-swing 1.6s ease-in-out; }
+@keyframes lg-swing { 15% { rotate: 12deg; } 35% { rotate: -9deg; } 55% { rotate: 6deg; } 75% { rotate: -3deg; } }
 .lg-clock { left: 72%; top: 12%; width: min(10vh, 8vw); z-index: 1; cursor: pointer; }
 .lg-hand { animation: spin 6s steps(12) infinite; }
 .lg-floorlamp { left: 21%; bottom: 14vh; height: 46vh; width: auto; z-index: 1; cursor: pointer; }

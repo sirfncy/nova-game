@@ -1287,7 +1287,7 @@ function goFloor(btn, up) {
 // Flytta en person i rummet; släpp i sängen så sover de
 function makeFigDrag(f, room, getBed) {
   f.addEventListener('pointerdown', e => {
-    if (f._drag || e.target.closest('.napp')) return;
+    if (f._drag || e.target.closest('.napp') || f.closest('.t-lounge')) return; // Hoho sitter kvar i fåtöljen
     f._drag = true;
     const sx = e.clientX, sy = e.clientY, sl0 = roomEl.scrollLeft;
     let moved = false, o;
@@ -1446,7 +1446,7 @@ function loungeFun(room, fam) {
       { duration: 320, easing: 'ease-in', fill: 'forwards' }).onfinish = () => ghost.remove();
     setTimeout(() => {
       const p = hoho._person;
-      const fat = Math.min((fatness.get(p) || 0) + .08, .9);
+      const fat = (fatness.get(p) || 0) + .08; // ingen gräns!
       fatness.set(p, fat);
       renderFig(hoho);
       hoho.style.scale = 1 + fat * .35; // växer i fåtöljen så att det syns bakom armstöden
@@ -1496,6 +1496,7 @@ function loungeFun(room, fam) {
     item.addEventListener('pointerup', up);
     item.addEventListener('pointercancel', up);
   });
+  room.querySelector('.lg-shoes').addEventListener('tap', e => { restart(e.currentTarget, 'swing'); sfx.boing(3); setTimeout(() => sfx.bonk(), 250); });
   room.querySelector('.lg-clock').addEventListener('tap', () => { [0, 500, 1000, 1500].forEach((d, i) => setTimeout(() => sfx.click(), d)); });
   room.querySelector('.lg-floorlamp').addEventListener('tap', () => { room.classList.toggle('dark'); sfx.click(); });
   // ibland suckar han lite för sig själv
