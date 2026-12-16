@@ -209,7 +209,7 @@ function softPersonSVG(p, head, attrs) {
     <g class="arm-wave"><path d="M71 83 Q83 86 88 77" stroke="${armC}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>${sleeveSpots('M71 83 Q83 86 88 77')}
       <g class="fore"><path d="M88 77 L90 53" stroke="${armC}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>${sleeveSpots('M88 77 L90 53')}<circle cx="90" cy="48.5" r="${p.gloves ? 6.4 : 5.8}" fill="${HAND}"/></g></g>
     ${hood}${topSVG}
-    <path d="M44 63 H56 V74 Q50 78 44 74Z" fill="${SKS}"/>${neckline}${jacket}${collar}${necklace}${scarf}
+    <path d="M44 63 H56 V74 Q50 78 44 74Z" fill="${SKS}"/>${neckline}${jacket}${collar}${necklace}${scarf}${(p.wear && p.wear.body) || ''}
   </g>`;
 
   // ---- hår bakom ----
@@ -301,7 +301,9 @@ function softPersonSVG(p, head, attrs) {
     : `<g fill="none" stroke="${GC}" stroke-width="${GW}"><circle cx="39" cy="${ey}" r="6.4"/><circle cx="61" cy="${ey}" r="6.4"/><path d="M45.4 ${ey} Q50 ${ey - 2} 54.6 ${ey}"/></g>`;
 
   const vb = head ? '12 0 76 76' : upper ? '4 0 92 112' : '0 0 100 168';
+  const W = p.wear || {}, behindW = !head && W.behind ? `<g ${bodyT || bodyB}>${W.behind}</g>` : '';
   return `<svg class="fig-svg" ${attrs} viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">
+  ${behindW}
   <g ${headT}>${brim}${back}</g>
   ${body}
   <g ${headT}>
@@ -309,7 +311,7 @@ function softPersonSVG(p, head, attrs) {
     <path d="${face}" fill="${SK}"/>${stubble}${beard}${sideburns}
     ${front}${shades}
     ${brows}${eyes}${lashes}${crinkles}${nose}${cheeks}${freck}
-    ${moustache}${mouth}${goatee}${glasses}
+    ${moustache}${mouth}${goatee}${glasses}${W.head || ''}
   </g>
 </svg>`;
 }
@@ -337,11 +339,21 @@ function ghostSVG(p, head, attrs = '') {
     </g></svg>`;
 }
 
+// Hattar från garderoben på djur och spöken: huvudet hos en människa (topp y 14, bredd 46)
+// flyttas och skalas till djurets huvud.
+const PET_HEAD = { dog: [46, 1.15], cat: [72, 1.2], ghost: [44, 1.3] };
+const petHat = (p, svg) => {
+  const [top, k] = PET_HEAD[p.kind] || [14, 1];
+  const g = `<g class="pet-hat" transform="translate(50 ${top}) scale(${k}) translate(-50 -14)">${p.wear.hat}</g>`;
+  if (p.kind === 'ghost') return svg.replace(/<\/g>\s*<\/svg>\s*$/, g + '</g></svg>'); // följer med när spöket svävar
+  return svg.replace(/<\/svg>\s*$/, g + '</svg>');
+};
 export function personSVG(p, { head = false, attrs = '' } = {}) {
   if (p.image) return `<img class="fig-img" src="${p.image}" alt="" draggable="false">`;
-  if (p.kind === 'ghost') return ghostSVG(p, head, attrs);
-  if (p.kind === 'dog') return dogSVG(p, head, attrs);
-  if (p.kind === 'cat') return catSVG(p, head, attrs);
+  const hat = p.wear && p.wear.hat;
+  if (p.kind === 'ghost') return hat ? petHat(p, ghostSVG(p, head, attrs)) : ghostSVG(p, head, attrs);
+  if (p.kind === 'dog') return hat ? petHat(p, dogSVG(p, head, attrs)) : dogSVG(p, head, attrs);
+  if (p.kind === 'cat') return hat ? petHat(p, catSVG(p, head, attrs)) : catSVG(p, head, attrs);
   return softPersonSVG(p, head, attrs);
 }
 

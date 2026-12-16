@@ -13,6 +13,7 @@ import feed from './games/feed.js';
 import count from './games/count.js';
 import trucks from './games/trucks.js';
 import ghosts from './games/ghosts.js';
+import { choicesFor, partsFor, wear, randomSel, wardrobeSVG, PART_ICON } from './wardrobe.js';
 
 const GAMES = { puzzle, bubbles, xylophone, shapes, digger, feed, count, trucks, ghosts };
 const LEVELS = { puzzle: 4, bubbles: 6, xylophone: 6, shapes: 6, digger: 6, feed: 6, count: 6, trucks: 6, ghosts: 6 };
@@ -797,7 +798,7 @@ function mouthPos(f) {
 }
 let roomTimers = [], napp = null;
 const later = (fn, ms) => roomTimers.push(setTimeout(fn, ms));
-function clearRoom() { roomTimers.forEach(t => { clearTimeout(t); clearInterval(t); }); roomTimers = []; napp = null; }
+function clearRoom() { roomTimers.forEach(t => { clearTimeout(t); clearInterval(t); }); roomTimers = []; napp = null; if (wardrobe) { wardrobe.box.remove(); wardrobe = null; } }
 
 function el(cls, html = '', tag = 'div') { const d = document.createElement(tag); d.className = cls; d.innerHTML = html; return d; }
 
@@ -865,12 +866,10 @@ function openRoom(h, up) {
     const f = el('fig');
     f.style.setProperty('--s', p.size || 1);
     f.style.setProperty('--d', i * 0.4 + 's');
-    f.innerHTML = art.personSVG(p);
     f._p = { x: 0, y: 0 }; f._person = p;
-    if (up && p.name === 'Farfar') {
-      f.classList.add('hammering');
-      f.querySelector('svg').insertAdjacentHTML('beforeend', art2.hammerArm(p.shirt, p.skin));
-    } else makeFigDrag(f, room, () => bed);
+    if (up && p.name === 'Farfar') f.classList.add('hammering');
+    else makeFigDrag(f, room, () => bed);
+    renderFig(f);
     f.addEventListener('tap', () => {
       const r = f.getBoundingClientRect();
       if (f.classList.contains('sleep')) { sfx.snore(); floatUp('💤', r.left + r.width * .3, r.top); return; }
@@ -882,6 +881,14 @@ function openRoom(h, up) {
     fam.append(f);
   });
   room.append(fam);
+
+  // Garderoben: byt kläder på familjen
+  if (people.length) {
+    const wd = el('wardrobe' + (up ? ' solo' : ''), wardrobeSVG(), 'button');
+    wd.setAttribute('aria-label', 'Garderob');
+    wd.addEventListener('tap', () => openWardrobe(wd, people));
+    room.append(wd);
+  }
 
   // Leksaken (spelet) finns på nedervåningen
   if (!up) {
@@ -965,11 +972,110 @@ function layoutFamily(room, fam, people) {
   const W = room.classList.contains('wide') ? roomEl.clientWidth : room.clientWidth, H = room.clientHeight;
   const bed = room.querySelector('.bed'), toy = room.querySelector('.toy'), st = room.querySelector('.stairs');
   const padL = Math.max(bed ? bed.offsetLeft + bed.offsetWidth * 1.02 : 0, st ? st.offsetLeft + st.offsetWidth * .8 : 0, W * .03);
-  const padR = toy ? W - toy.offsetLeft + W * .02 : W * .03;
+  const wd = room.querySelector('.wardrobe');
+  const padR = Math.max(toy ? W - toy.offsetLeft + W * .02 : W * .03, wd ? W - wd.offsetLeft + W * .01 : 0);
   fam.style.paddingLeft = padL + 'px'; fam.style.paddingRight = padR + 'px';
   const sum = people.reduce((a, p) => a + (p.size || 1), 0) || 1, gap = H * .02;
   const fh = Math.min(H * (people.length > 2 ? .46 : .4), (W - padL - padR - gap * people.length) / (sum * 100 / 168) * 1.08);
   room.style.setProperty('--fh', Math.max(H * .26, fh) + 'px');
+}
+
+// ---------- Garderoben ----------
+// Kläderna gäller tills man går ut ur huset: person -> { head, top, legs } (dräkt-id per del)
+const outfits = new Map();
+const dressed = p => wear(p, outfits.get(p));
+function renderFig(f) {
+  const p = dressed(f._person);
+  f.innerHTML = art.personSVG(p);
+  if (f.classList.contains('hammering')) f.querySelector('svg').insertAdjacentHTML('beforeend', art2.hammerArm(p.shirt || '#f7f4ed', p.skin));
+}
+let wardrobe = null;
+function openWardrobe(wd, people) {
+  if (wardrobe || busy) return;
+  wd.classList.add('open');
+  sfx.open();
+  let who = people[0], part = partsFor(who).includes('top') ? 'top' : 'head';
+  const box = el('wr', `<div class="wr-box">
+      <div class="wr-who"></div>
+      <div class="wr-mirror"><div class="wr-glass"><div class="wr-fig"></div></div>
+        <button class="wr-dice" aria-label="Slumpa kläder">🎲</button><button class="wr-reset" aria-label="Vanliga kläder">🔄</button></div>
+      <div class="wr-tabs"></div>
+      <div class="wr-grid"></div>
+    </div><button class="wr-done" aria-label="Klar">✔</button>`);
+  const $w = s => box.querySelector(s);
+  const whoEl = $w('.wr-who'), tabs = $w('.wr-tabs'), grid = $w('.wr-grid'), fig = $w('.wr-fig');
+  const sel = () => outfits.get(who) || {};
+  const updateRoom = () => roomEl.querySelectorAll('.room .fig').forEach(f => f._person === who && renderFig(f));
+  const drawFig = (jump) => { fig.innerHTML = art.personSVG(dressed(who)); if (jump) restart(fig, 'jump'); };
+  const drawWho = () => {
+    whoEl.innerHTML = '';
+    people.forEach((p, i) => {
+      const b = el('wr-person' + (p === who ? ' on' : ''), art.personSVG(dressed(p), { head: true }), 'button');
+      b.setAttribute('aria-label', p.name);
+      b.addEventListener('tap', () => {
+        if (p === who) return;
+        who = p; if (!partsFor(who).includes(part)) part = 'head';
+        p.kind === 'dog' ? sfx.bark() : p.kind === 'cat' ? sfx.meow() : p.kind === 'ghost' ? sfx.boo() : sfx.boing(i * 2);
+        drawAll(true);
+      });
+      whoEl.append(b);
+    });
+  };
+  const drawTabs = () => {
+    tabs.innerHTML = '';
+    partsFor(who).forEach((pt, i) => {
+      const b = el('wr-tab' + (pt === part ? ' on' : ''), PART_ICON[pt], 'button');
+      b.setAttribute('aria-label', { head: 'Huvud', top: 'Tröja', legs: 'Byxor och skor' }[pt]);
+      b.addEventListener('tap', () => { if (pt === part) return; part = pt; sfx.pling(i * 2); drawTabs(); drawGrid(); });
+      tabs.append(b);
+    });
+  };
+  const drawGrid = () => {
+    grid.innerHTML = '';
+    grid.className = 'wr-grid p-' + part;
+    grid.scrollTop = 0;
+    const cur = sel()[part] || 'vanlig';
+    choicesFor(who, part).forEach((c, i) => {
+      const look = wear(who, { ...sel(), [part]: c.id });
+      const b = el('wr-item' + (c.id === cur ? ' on' : ''), art.personSVG(look, { head: part === 'head' }), 'button');
+      b.setAttribute('aria-label', c.name);
+      b.addEventListener('tap', e => {
+        outfits.set(who, { ...sel(), [part]: c.id });
+        grid.querySelectorAll('.wr-item.on').forEach(x => x.classList.remove('on'));
+        b.classList.add('on');
+        sfx.pling(i % 8); setTimeout(() => sfx.boing(4), 90);
+        burst(e.detail.x, e.detail.y, { n: 8, r: 50 });
+        drawFig(true); drawWho(); updateRoom();
+      });
+      grid.append(b);
+    });
+  };
+  const drawAll = (jump) => { drawFig(jump); drawWho(); drawTabs(); drawGrid(); };
+  $w('.wr-dice').addEventListener('tap', e => {
+    outfits.set(who, randomSel(who));
+    sfx.giggle(); burst(e.detail.x, e.detail.y, { n: 12, r: 70 });
+    drawAll(true); updateRoom();
+  });
+  $w('.wr-reset').addEventListener('tap', () => { outfits.delete(who); sfx.poof(); drawAll(true); updateRoom(); });
+  $w('.wr-fig').addEventListener('tap', e => { restart(fig, 'jump'); sfx.boing(3); hearts(e.detail.x, e.detail.y); });
+  box.querySelector('.wr-done').addEventListener('tap', closeWardrobe);
+  box.addEventListener('tap', e => { if (e.target === box) closeWardrobe(); });
+  wardrobe = { box, wd };
+  back.hidden = true; // ✔ stänger garderoben
+  drawAll(false);
+  roomEl.append(box);
+}
+function closeWardrobe() {
+  if (!wardrobe) return false;
+  const { box, wd } = wardrobe;
+  wardrobe = null;
+  back.hidden = state === 'world';
+  box.classList.add('out');
+  setTimeout(() => box.remove(), 250);
+  wd.classList.remove('open');
+  sfx.click();
+  roomEl.querySelectorAll('.room .fig').forEach((f, i) => { if (outfits.has(f._person)) setTimeout(() => { restart(f, 'jump'); sfx.boing(i * 2); }, 300 + i * 150); });
+  return true;
 }
 
 function goFloor(btn, up) {
@@ -1258,11 +1364,13 @@ back.addEventListener('tap', () => {
   const r = back.getBoundingClientRect();
   const x = r.left + r.width / 2, y = r.top + r.height / 2;
   if (state === 'game') { leaveGame(false); return; }
+  if (state === 'room' && closeWardrobe()) return;
   if (state === 'room' && upstairs) { goFloor(back, false); return; }
   if (state === 'room') {
     busy = true;
     iris(x, y, () => {
       clearRoom();
+      outfits.clear(); // kläderna stannar i huset
       setState('world');
       roomEl.innerHTML = '';
     }).then(() => { busy = false; });
