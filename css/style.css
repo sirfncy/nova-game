@@ -250,11 +250,11 @@ html, body { background: #5fc16f; }
 @keyframes boom { 50% { transform: rotate(-10deg); } }
 
 /* Måsen och bajset */
-.bigbird { position: absolute; left: 0; height: 13vh; z-index: 5; touch-action: manipulation; padding: 0; background: none; border: 0; }
-.bigbird .gl-in { height: 100%; animation: glide 1.6s ease-in-out infinite alternate; }
+.bigbird { position: absolute; left: 0; height: 9vh; z-index: 5; touch-action: manipulation; padding: 0; background: none; border: 0; }
+.bigbird .gl-in { height: 100%; animation: glide 2.2s ease-in-out infinite alternate; }
 .bigbird.flip .gl-in svg { scale: -1 1; }
 .bigbird svg { height: 100%; width: auto; display: block; overflow: visible; }
-.bigbird .wing-f, .bigbird .wing-b { animation: flap .38s ease-in-out infinite alternate; }
+.bigbird .wing-f, .bigbird .wing-b { animation: flap .5s ease-in-out infinite alternate; }
 .bigbird .wing-b { animation-delay: -.08s; }
 @keyframes flap { from { transform: rotate(-12deg); } to { transform: rotate(38deg) scaleY(.7); } }
 @keyframes glide { to { transform: translateY(1.5vh); } }

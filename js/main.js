@@ -645,13 +645,13 @@ function birdBy() {
   if (!ltr) b.classList.add('flip');
   sfx.squawk();
   const from = ltr ? -w : innerWidth, to = ltr ? innerWidth : -w;
-  const fly = b.animate([{ translate: `${from}px 0px` }, { translate: `${(from + to) / 2}px 3vh` }, { translate: `${to}px -1vh` }], { duration: 11000, easing: 'linear' });
+  const fly = b.animate([{ translate: `${from}px 0px` }, { translate: `${(from + to) / 2}px 3vh` }, { translate: `${to}px -1vh` }], { duration: 17000, easing: 'linear' });
   fly.onfinish = () => b.remove();
   const drops = [];
   // bajsar 1–2 gånger på vägen över skärmen
-  for (let i = 0, n = Math.random() < .5 ? 1 : 2; i < n; i++) drops.push(setTimeout(() => poop(b), rnd(2500, 8500)));
-  let n = 0;
-  b.addEventListener('tap', () => { if (n++ < 4) { sfx.squawk(); poop(b); } });
+  for (let i = 0, n = Math.random() < .5 ? 1 : 2; i < n; i++) drops.push(setTimeout(() => poop(b), rnd(3500, 13000)));
+  // bajsar varje gång man trycker på den
+  b.addEventListener('tap', () => { sfx.squawk(); poop(b); });
   fly.addEventListener('finish', () => drops.forEach(clearTimeout));
 }
 function poop(b) {
