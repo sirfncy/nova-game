@@ -21,7 +21,7 @@ export default function start(root, ctx) {
   function build(ratio) {
     ratio = Math.max(0.5, Math.min(1.8, ratio));
     const vw = innerWidth, vh = innerHeight, land = vw > vh;
-    let bw = land ? Math.min(vw * 0.4, vh * 0.55 * ratio) : Math.min(vw * 0.8, vh * 0.4 * ratio);
+    let bw = land ? Math.min(vw * 0.46, vh * 0.63 * ratio) : Math.min(vw * 0.88, vh * 0.46 * ratio); // lite större pussel
     const bh = bw / ratio;
     const bx = (vw - bw) / 2, by = land ? (vh - bh) / 2 + vh * 0.03 : vh * 0.13;
     const pw = bw / cols, ph = bh / rows;

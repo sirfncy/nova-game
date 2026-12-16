@@ -131,7 +131,9 @@ function softPersonSVG(p, head, attrs, only) {
   const watchR = watchC && p.watchSide !== 'left' ? `<rect x="74.6" y="110.5" width="8" height="3.4" rx="1.6" fill="${watchC}"/>` : '';
   const watchL = watchC && p.watchSide === 'left' ? `<rect x="17.4" y="110.5" width="8" height="3.4" rx="1.6" fill="${watchC}"/>` : '';
 
-  const tee = `M31 75 Q50 70 69 75 Q77 78 80 90 L72 93 L71 111 Q50 114 29 111 L28 93 L20 90 Q23 78 31 75Z`;
+  // belly: rund kulmage som buktar ut nedtill (Hoho)
+  const tee = p.belly ? `M31 75 Q50 70 69 75 Q77 78 80 90 L73 92 Q85 106 75 119 Q50 130 25 119 Q15 106 27 92 L20 90 Q23 78 31 75Z`
+    : `M31 75 Q50 70 69 75 Q77 78 80 90 L72 93 L71 111 Q50 114 29 111 L28 93 L20 90 Q23 78 31 75Z`;
   const tank = `M33 75 Q50 71 67 75 Q70 80 70.5 92 L71 111 Q50 114 29 111 L29.5 92 Q30 80 33 75Z`;
   const dress = `M33 75 Q50 71 67 75 Q70 82 70 96 L80 142 Q50 148 20 142 L30 96 Q30 82 33 75Z`;
   let topSVG = '';
@@ -149,15 +151,15 @@ function softPersonSVG(p, head, attrs, only) {
   if (p.print === 'flowers') topSVG += [[38, 84], [55, 82], [46, 94], [62, 96], [36, 103], [53, 106], [66, 87], [43, 108]]
     .map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="2" fill="${i % 2 ? '#f2a7c3' : '#f6c1a0'}"/><circle cx="${x + 2.4}" cy="${y + 1.6}" r="1" fill="#7cbf8e"/>`).join('');
   if (p.print === 'stripes') topSVG += [36, 42, 48, 54, 60, 66].map(x => `<path d="M${x} 76 V112" stroke="${topS}" stroke-width="1.6"/>`).join('');
-  if (p.print === 'leopard') topSVG += `<clipPath id="lpc-${outfit}"><path d="${tee}"/></clipPath><g clip-path="url(#lpc-${outfit})">` + Array.from({ length: 34 }, (_, i) => {
-      const x = 21 + ((i * 0.618034) % 1) * 58, y = 77 + ((i + 0.5) / 34) * 36, r = 1.2 + (i % 3) * 0.4;
+  if (p.print === 'leopard') topSVG += `<clipPath id="lpc-${outfit}${p.belly ? 'b' : ''}"><path d="${tee}"/></clipPath><g clip-path="url(#lpc-${outfit}${p.belly ? 'b' : ''})">` + Array.from({ length: 34 }, (_, i) => {
+      const x = 21 + ((i * 0.618034) % 1) * 58, y = 77 + ((i + 0.5) / 34) * (p.belly ? 48 : 36), r = 1.2 + (i % 3) * 0.4;
       return `<circle cx="${x}" cy="${y}" r="${r}" fill="#d9952f"/><path d="M${x - r - .6} ${y + .4} A${r + .6} ${r + .6} 0 0 1 ${x + r} ${y - r}" stroke="#2a1d14" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M${x + r + .5} ${y + .6} A${r + .6} ${r + .6} 0 0 1 ${x - .4} ${y + r + .6}" stroke="#2a1d14" stroke-width="1" fill="none" stroke-linecap="round"/>`;
     }).join('') + '</g>';
   // inner: skjorta under öppen kavaj (V i halsen)
   if (p.inner) topSVG += `<path d="M42 72 L50 92 L58 72 Q50 78 42 72Z" fill="${p.inner}"/><path d="M42 72 L46.5 79 L50 75Z M58 72 L53.5 79 L50 75Z" fill="${darken(p.inner, 0.85)}"/><path d="M41 72 L50 94 M59 72 L50 94" stroke="${darken(top, 0.7)}" stroke-width="1.3"/>`;
   const SC = p.stripeColor || '#1f2a44';
   if (p.print === 'breton') topSVG += [79, 85, 91, 97, 103, 109].map(y => `<path d="M${y < 92 ? 22 : 29} ${y} H${y < 92 ? 78 : 71}" stroke="${SC}" stroke-width="2.6"/>`).join('')
-    .replace(/^/, `<clipPath id="brc-${outfit}"><path d="${outfit === 'dress' ? dress : tee}"/></clipPath><g clip-path="url(#brc-${outfit})">`) + '</g>';
+    .replace(/^/, `<clipPath id="brc-${outfit}${p.belly ? 'b' : ''}"><path d="${outfit === 'dress' ? dress : tee}"/></clipPath><g clip-path="url(#brc-${outfit}${p.belly ? 'b' : ''})">`) + '</g>';
   const collar = p.collar ? `<path d="M42 72 L50 80 L44.5 83 Q41 77 42 72Z M58 72 L50 80 L55.5 83 Q59 77 58 72Z" fill="${top}" stroke="${topS}" stroke-width="1.3" stroke-linejoin="round"/>
     <path d="M50 80 V110" stroke="${topS}" stroke-width="1.1"/>${[88, 97, 106].map(y => `<circle cx="52.2" cy="${y}" r="1.1" fill="#e9e6df"/>`).join('')}
     <path d="M34 86 H45 V94 Q39.5 96 34 94Z M55 86 H66 V94 Q60.5 96 55 94Z" fill="none" stroke="${topS}" stroke-width="1.1"/><circle cx="39.5" cy="90" r="1" fill="#e9e6df"/><circle cx="60.5" cy="90" r="1" fill="#e9e6df"/>` : '';
@@ -498,7 +500,7 @@ export function houseSVG(h) {
 // ---------- Natur ----------
 export function treeSVG(v = 0) {
   const cols = v === 5 ? ['#f0a040', '#e0782a'] : [['#5fbf6a', '#4aa85a'], ['#7ccf8a', '#5fbf6a'], ['#ff9fb8', '#f27a9b']][v % 3];
-  if (v % 4 === 3) return `<svg viewBox="0 0 120 200"><rect x="52" y="140" width="16" height="56" rx="5" fill="#9b6b4a"/><path d="M60 8 L100 80 H20Z M60 50 L108 126 H12Z" fill="#3f9d6a"/></svg>`;
+  if (v % 4 === 3) return `<svg viewBox="0 0 120 200"><rect x="52" y="112" width="16" height="84" rx="5" fill="#9b6b4a"/><path d="M60 8 L100 80 H20Z M60 50 L108 126 H12Z" fill="#3f9d6a"/></svg>`;
   return `<svg viewBox="0 0 120 200"><rect x="52" y="100" width="16" height="96" rx="6" fill="#9b6b4a"/><circle cx="60" cy="72" r="52" fill="${cols[0]}"/><circle cx="36" cy="92" r="30" fill="${cols[1]}"/><circle cx="86" cy="86" r="32" fill="${cols[1]}"/>${v !== 5 && v % 3 === 2 ? '' : [[48, 60], [78, 78], [64, 44], [30, 86], [92, 98]].map(([x, y]) => `<g class="tapple"><circle cx="${x}" cy="${y}" r="13" fill="transparent"/><circle class="ap" cx="${x}" cy="${y}" r="7.5" fill="#ff5e5e"/><circle cx="${x - 2.4}" cy="${y - 2.6}" r="2" fill="#fff" opacity=".55"/><path d="M${x} ${y - 7} q1 -4 4 -5" stroke="#6b4a2e" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`).join('')}</svg>`;
 }
 export const bushSVG = () => `<svg viewBox="0 0 120 70"><circle cx="30" cy="42" r="26" fill="#4aa85a"/><circle cx="62" cy="34" r="30" fill="#5fbf6a"/><circle cx="92" cy="44" r="24" fill="#4aa85a"/></svg>`;

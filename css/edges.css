@@ -59,3 +59,12 @@
 @keyframes gull { to { transform: translateY(1vh) scaleY(.6); } }
 .flyer.bird { font-size: 6vh; }
 .critter.sea { z-index: 3; }
+
+/* Sandslottet: rasar vid tryck, byggs upp igen */
+.edge .castle { cursor: pointer; pointer-events: visiblePainted; }
+.shore .cs-up { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .5s cubic-bezier(.6,-.3,.8,.6), opacity .5s; }
+.shore .cs-pile { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.2); opacity: 0; transition: transform .4s .25s ease-out, opacity .2s .25s; }
+.shore .castle.down .cs-up { transform: scale(1.15, 0) skewX(18deg); opacity: 0; }
+.shore .castle.down .cs-pile { transform: none; opacity: 1; }
+.shore .castle.rebuild .cs-up { animation: cs-build .9s cubic-bezier(.3,1.5,.5,1); }
+@keyframes cs-build { from { transform: scaleY(0); } }

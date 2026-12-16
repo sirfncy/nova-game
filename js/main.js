@@ -137,6 +137,7 @@ function buildWorld() {
   houses.forEach((h, i) => {
     if (h.id === 'nova') areaSign('Göteborg', -1);
     if (h.id === 'mormor') item(art.treeSVG(5), '36vh', 'tree');
+    if (h.id === 'ghost') areaSign('Fågelsudd', 1); // skylt som pekar mot spökhuset
     const lot = document.createElement('div');
     lot.className = 'lot';
     lot.dataset.id = h.id;
@@ -163,7 +164,7 @@ function buildWorld() {
     if (h.pool) item(art2.poolSVG(), '13vh', 'pool').classList.add('pool');
     if (h.pet) {
       const pet = critter('pet', art.personSVG(h.pet), h.pet.kind === 'cat' ? '9vh' : '15vh', h.pet.name);
-      pet._adopt = true; spawned[h.pet.name] = pet;
+      pet._adopt = true; pet._cat = h.pet.kind === 'cat'; spawned[h.pet.name] = pet;
       pet.addEventListener('tap', () => h.pet.kind === 'cat' ? (sfx.meow(), restart(pet, 'bark')) : critterSound(pet));
       // Husdjuret står utanför dörren (precis till höger om den så dörren går att trycka på)
       const dl = lot.querySelector('.door-leaf');
@@ -399,6 +400,7 @@ function tryBathe(a) {
   });
   if (!pool) return trySea(a);
   const pr = pool.getBoundingClientRect(), r = a.getBoundingClientRect();
+  if (a._cat) return catLeap(a, pr.top + pr.height * .62, pr.right + vhPx(3));
   const bottom = pr.top + pr.height * .95, water = pr.top + pr.height * .62;
   const cx = clamp(r.left + r.width / 2, pr.left + pr.width * .22, pr.right - pr.width * .2);
   const p = { x: a._p.x + cx - (r.left + r.width / 2), y: a._p.y + bottom - r.bottom };
@@ -413,6 +415,26 @@ function tryBathe(a) {
   };
   return true;
 }
+// Katter vill inte bada: plask, skrik, ett högt skutt upp ur vattnet och landning på marken.
+// water = vattenytans y (skärmen), landX = där katten landar (skärmen, vänsterkant)
+function catLeap(a, water, landX) {
+  const r = a.getBoundingClientRect(), from = { ...a._p };
+  const dip = { x: from.x, y: from.y + Math.max(0, water - r.bottom) + r.height * .3 };
+  const to = { x: from.x + landX - r.left, y: 0 }, top = Math.min(dip.y, to.y) - vhPx(32);
+  a._p = to; setT(a, to);
+  a.classList.add('cat-leap');
+  const cx = r.left + r.width / 2;
+  a.animate([
+    { translate: `${from.x}px ${from.y}px`, rotate: '0deg' },
+    { translate: `${dip.x}px ${dip.y}px`, rotate: '0deg', offset: .18 },
+    { translate: `${dip.x}px ${dip.y}px`, rotate: '-8deg', offset: .3 },
+    { translate: `${(dip.x + to.x) / 2}px ${top}px`, rotate: '200deg', offset: .65 },
+    { translate: `${to.x}px ${to.y}px`, rotate: '360deg' }
+  ], { duration: 1500, easing: 'ease-in-out' }).onfinish = () => { a.classList.remove('cat-leap'); sfx.bonk(); restart(a, 'bark'); };
+  setTimeout(() => { sfx.splash(); burst(cx, water, { n: 18, r: r.width, colors: ['#7fd9f3', '#fff', '#46bfe8'] }); }, 270);
+  setTimeout(() => { sfx.screech(); const q = a.getBoundingClientRect(); flyer('🙀', q.left + q.width / 2, q.top, { dy: -50, size: 6, dur: 1400 }); }, 430);
+  return true;
+}
 // Bada i havet: släpp en figur över vattnet längst till vänster. Ju högre upp man släpper,
 // desto längre ut i havet simmar den.
 function trySea(a) {
@@ -420,6 +442,7 @@ function trySea(a) {
   if (!shore) return false;
   const sh = shore.getBoundingClientRect(), r = a.getBoundingClientRect(), cx = r.left + r.width / 2;
   if (cx > sh.left + vhPx(edges.SEA_EDGE) || r.bottom < sh.bottom - vhPx(46)) return false;
+  if (a._cat) return catLeap(a, r.bottom, sh.left + vhPx(edges.SEA_EDGE) + vhPx(5));
   const sink = r.height * .42, y0 = clamp(a._p.y, -vhPx(18), 0);
   const tx = clamp(cx, sh.left + r.width / 2 + vhPx(2), sh.left + vhPx(edges.SEA_EDGE) - r.width / 2);
   const p = { x: a._p.x + tx - cx, y: y0 + sink };
@@ -458,6 +481,7 @@ function spawnFigure(p, cx) {
     a.style.height = (pet ? (p.kind === 'cat' ? 9 : 14) : 17 * (p.size || 1)) + 'vh';
     a.innerHTML = art.personSVG(p);
     street.append(a);
+    a._cat = p.kind === 'cat';
     a._snd = p.kind === 'cat' ? sfx.meow : p.kind === 'dog' ? sfx.bark : p.kind === 'ghost' ? sfx.boo : sfx.giggle;
     a.addEventListener('tap', () => critterSound(a));
     spawned[p.name] = a;
@@ -468,20 +492,21 @@ function spawnFigure(p, cx) {
     street.append(a);
   }
   const sr = street.getBoundingClientRect(), w = a.offsetWidth || vhPx(8);
-  const max = street.scrollWidth - w, gap = vhPx(1);
-  const others = Object.values(spawned).filter(o => o !== a && o.isConnected).map(o => { const r = o.getBoundingClientRect(); return [r.left - sr.left, r.right - sr.left]; });
-  const free = x => others.every(([l, r]) => x + w + gap <= l || x >= r + gap);
+  const max = street.scrollWidth - w, m = .22; // figurernas bilder har luft på sidorna: räkna bara med kroppen
+  const others = Object.values(spawned).filter(o => o !== a && o.isConnected).map(o => { const r = o.getBoundingClientRect(); return [r.left - sr.left + r.width * m, r.right - sr.left - r.width * m]; });
+  const free = x => others.every(([l, r]) => x + w * (1 - m) <= l || x + w * m >= r);
   const x0 = clamp(cx - sr.left - w / 2, 0, max);
   // Lägg bredvid de som redan står där: prova åt höger/vänster i växande steg
   let x = x0;
-  for (let i = 1; !free(x) && i < 60; i++) {
-    const step = (w + gap) * Math.ceil(i / 2) * (i % 2 ? 1 : -1);
+  for (let i = 1; !free(x) && i < 160; i++) {
+    const step = w * .3 * Math.ceil(i / 2) * (i % 2 ? 1 : -1);
     const t = x0 + step;
     if (t >= 0 && t <= max && free(t)) { x = t; break; }
   }
   a._p = { x, y: 0 }; a.style.translate = `${x}px 0px`; a.style.clipPath = ''; a.classList.remove('swim', 'sea');
-  sfx.boing && sfx.boing(1); restart(a, 'bark');
   refreshMenu();
+  if (tryBathe(a)) return; // hamnade den i vattnet (havet eller poolen) så badar den direkt
+  sfx.boing && sfx.boing(1); restart(a, 'bark');
 }
 const figBtn = el('button', '<svg viewBox="0 0 100 100"><circle cx="35" cy="34" r="14" fill="#ff8fab"/><path d="M12 80 Q12 52 35 52 Q58 52 58 80Z" fill="#ff8fab"/><circle cx="68" cy="40" r="12" fill="#6fb8ff"/><path d="M46 82 Q46 58 68 58 Q90 58 90 82Z" fill="#6fb8ff"/></svg>'); figBtn.id = 'figbtn'; figBtn.setAttribute('aria-label', 'Figurer');
 const figMenu = el('div'); figMenu.id = 'figmenu'; figMenu.hidden = true;
@@ -539,18 +564,18 @@ function driveCar(car) {
   }, rnd(2500, 4500));
 }
 
-// ---------- Morfar i traktorn, farfar i grävmaskinen och flygplanet ----------
+// ---------- Morfar i lastbilen, farfar i traktorn/grävmaskinen, farmor i bussen och flygplanet ----------
 let lastDriver = '';
 function driveBy() {
   if (state !== 'world' || document.hidden) return;
-  const kinds = ['tractor', 'truck', 'digger'].filter(k => k !== lastDriver);
+  const kinds = ['tractor', 'truck', 'digger', 'bus'].filter(k => k !== lastDriver);
   const who = kinds[(Math.random() * kinds.length) | 0];
   lastDriver = who;
-  const p = who === 'truck' ? FAMILY.Morfar : FAMILY.Farfar; // Farfar kör traktor och grävmaskin, Morfar lastbil
+  const p = who === 'truck' ? FAMILY.Morfar : who === 'bus' ? FAMILY.Farmor : FAMILY.Farfar; // Farfar kör traktor och grävmaskin, Morfar lastbil, Farmor bussen
   const v = document.createElement('button');
   v.className = 'driveby ' + who;
-  v.setAttribute('aria-label', who === 'truck' ? 'Morfar i lastbilen' : who === 'tractor' ? 'Farfar i traktorn' : 'Farfar i grävmaskinen');
-  v.innerHTML = `<div class="dv-in">${{ tractor: art2.tractorSVG, truck: art2.truckSVG, digger: art2.excavatorSVG }[who](p)}</div>`;
+  v.setAttribute('aria-label', { truck: 'Morfar i lastbilen', tractor: 'Farfar i traktorn', digger: 'Farfar i grävmaskinen', bus: 'Farmor i bussen' }[who]);
+  v.innerHTML = `<div class="dv-in">${{ tractor: art2.tractorSVG, truck: art2.truckSVG, digger: art2.excavatorSVG, bus: art2.busSVG }[who](p)}</div>`;
   const ltr = Math.random() < .5;
   if (!ltr) v.classList.add('flip');
   street.append(v); // på gatan, så den följer med när man drar skärmen
@@ -607,6 +632,54 @@ function planeBy() {
     };
   });
 }
+// ---------- Den stora måsen flyger förbi och bajsar ibland ----------
+function birdBy() {
+  if (state !== 'world' || document.hidden) return;
+  const b = document.createElement('button');
+  b.className = 'bigbird';
+  b.setAttribute('aria-label', 'Fågel');
+  b.innerHTML = `<div class="gl-in">${art2.gullSVG()}</div>`;
+  b.style.top = rnd(10, 22) + 'vh';
+  world.append(b);
+  const w = b.offsetWidth, ltr = Math.random() < .5;
+  if (!ltr) b.classList.add('flip');
+  sfx.squawk();
+  const from = ltr ? -w : innerWidth, to = ltr ? innerWidth : -w;
+  const fly = b.animate([{ translate: `${from}px 0px` }, { translate: `${(from + to) / 2}px 3vh` }, { translate: `${to}px -1vh` }], { duration: 11000, easing: 'linear' });
+  fly.onfinish = () => b.remove();
+  const drops = [];
+  // bajsar 1–2 gånger på vägen över skärmen
+  for (let i = 0, n = Math.random() < .5 ? 1 : 2; i < n; i++) drops.push(setTimeout(() => poop(b), rnd(2500, 8500)));
+  let n = 0;
+  b.addEventListener('tap', () => { if (n++ < 4) { sfx.squawk(); poop(b); } });
+  fly.addEventListener('finish', () => drops.forEach(clearTimeout));
+}
+function poop(b) {
+  if (!b.isConnected || state !== 'world') return;
+  const r = b.getBoundingClientRect(), wr = world.getBoundingClientRect(), flip = b.classList.contains('flip');
+  const x = r.left + r.width * (flip ? .9 : .1) - wr.left, y = r.top + r.height * .6 - wr.top;
+  const gy = wr.height - vhPx(rnd(7, 13));
+  const d = document.createElement('div');
+  d.className = 'poop';
+  world.append(d);
+  d.style.translate = `${x}px ${y}px`;
+  sfx.pop(7);
+  d.animate([{ translate: `${x}px ${y}px` }, { translate: `${x + (flip ? -1 : 1) * vhPx(4)}px ${gy}px` }], { duration: 900, easing: 'cubic-bezier(.5,0,1,1)', fill: 'forwards' }).onfinish = () => {
+    sfx.splat();
+    d.classList.add('splat');
+    const sx = wr.left + x + (flip ? -1 : 1) * vhPx(4), sy = wr.top + gy;
+    burst(sx, sy, { n: 6, r: 24, colors: ['#fff', '#f2f2ea', '#c9c9bd'] });
+    // träffade bajset någon? då säger de till
+    const hit = document.elementFromPoint(sx, sy - vhPx(3));
+    const c = hit && hit.closest && hit.closest('.critter, .pet, .cow, .horse');
+    if (c) { critterSound(c); flyer('💩', sx, sy - vhPx(8), { dy: -40, size: 5, dur: 1200 }); }
+    setTimeout(() => d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 800, fill: 'forwards' }).onfinish = () => d.remove(), 6000);
+  };
+}
+(function scheduleBird() {
+  setTimeout(() => { birdBy(); scheduleBird(); }, rnd(30000, 60000));
+})();
+setTimeout(birdBy, 24000);
 (function schedule() {
   setTimeout(() => { driveBy(); schedule(); }, rnd(20000, 38000));
 })();
@@ -845,14 +918,15 @@ function openRoom(h, up) {
   roomEl.innerHTML = '';
   // up: false (nedervåningen) | 'up' (vinden/övervåningen) | 'down' (källaren)
   const cellar = up === 'down';
-  const theme = cellar ? 'cellar' : up ? 'attic' : (h.room.theme || h.id);
+  const upTheme = h.upTheme || 'attic', lounge = up && !cellar && upTheme === 'lounge';
+  const theme = cellar ? 'cellar' : up ? upTheme : (h.room.theme || h.id);
   const wide = false; // inget sidled i rummen längre
   roomEl.classList.toggle('wide', wide);
   roomEl.scrollLeft = 0;
   const room = el('room t-' + theme + (wide ? ' wide' : ''));
-  room.style.setProperty('--wall', cellar ? '#d9d3e6' : up ? '#efe2c9' : h.room.wall);
-  room.style.setProperty('--floor', cellar ? '#9d97ab' : up ? '#c9a27a' : h.room.floor);
-  room.innerHTML = `<div class="floor"></div><div class="rug"></div>${cellar ? art2.cellarHTML() : up ? art2.atticHTML() : art.roomHTML(theme)}`;
+  room.style.setProperty('--wall', cellar ? '#d9d3e6' : lounge ? '#b9b3c9' : up ? '#efe2c9' : h.room.wall);
+  room.style.setProperty('--floor', cellar ? '#9d97ab' : lounge ? '#8f6a4c' : up ? '#c9a27a' : h.room.floor);
+  room.innerHTML = `<div class="floor"></div><div class="rug"></div>${cellar ? art2.cellarHTML() : lounge ? art2.loungeHTML() : up ? art2.atticHTML() : art.roomHTML(theme)}`;
   const people = (cellar ? h.basement : up ? h.upstairs : h.family) || [];
 
   // Lampa i taket (tänd/släck)
@@ -875,7 +949,7 @@ function openRoom(h, up) {
   // Hylla med korv med bröd (och Novas napp)
   const shelf = el('shelf', art2.shelfSVG());
   [10, 30, 50].forEach((x, i) => {
-    const [fname, fsvg] = art2.foodFor(cellar ? 'cellar' : up ? 'attic' : h.id)[i];
+    const [fname, fsvg] = art2.foodFor(cellar ? 'cellar' : up ? upTheme : h.id)[i];
     const f = el('food', fsvg, 'button');
     f.style.left = x + '%'; f.style.bottom = 30 + i % 2 * 6 + '%';
     f.setAttribute('aria-label', fname);
@@ -961,7 +1035,7 @@ function openRoom(h, up) {
     dn.setAttribute('aria-label', 'Gå ner');
     dn.addEventListener('tap', () => goFloor(dn, false));
     room.append(dn);
-    atticFun(room, fam);
+    lounge ? loungeFun(room, fam) : atticFun(room, fam);
   }
   // Fönster: en fågel tittar förbi
   room.querySelectorAll('.window').forEach(w => w.addEventListener('tap', e => {
@@ -1313,6 +1387,30 @@ function hammer(f, n = 3) {
     if (++i < n) setTimeout(hit, 330); else setTimeout(() => { f._hammering = false; }, 340);
   };
   hit();
+}
+// Hohos ovanvåning: han sitter i fåtöljen, dricker gin och äter smörgåstårta – helt ensam
+function loungeFun(room, fam) {
+  const hoho = fam.querySelector('.fig');
+  const nom = (emoji, snd) => {
+    if (!hoho) return;
+    const r = hoho.getBoundingClientRect();
+    snd(); restart(hoho, 'jump');
+    flyer(emoji, r.left + r.width * .5, r.top + r.height * .25, { dy: -50, size: 6, dur: 1600 });
+  };
+  room.querySelector('.lg-bottle').addEventListener('tap', e => {
+    restart(e.currentTarget, 'pour'); sfx.splash();
+    setTimeout(() => nom('🍸', () => { sfx.yum(); }), 500);
+  });
+  room.querySelector('.lg-glass').addEventListener('tap', e => { restart(e.currentTarget, 'shake2'); [0, 120, 240].forEach(d => setTimeout(() => sfx.pop(6), d)); nom('🍸', sfx.yum); });
+  room.querySelector('.lg-cake').addEventListener('tap', e => { restart(e.currentTarget, 'shake2'); nom('🥪', sfx.munch); });
+  room.querySelector('.lg-clock').addEventListener('tap', () => { [0, 500, 1000, 1500].forEach((d, i) => setTimeout(() => sfx.click(), d)); });
+  room.querySelector('.lg-floorlamp').addEventListener('tap', () => { room.classList.toggle('dark'); sfx.click(); });
+  // ibland suckar han lite för sig själv
+  roomTimers.push(setInterval(() => {
+    if (state !== 'room' || !hoho || hoho._drag) return;
+    const r = hoho.getBoundingClientRect();
+    sfx.snore(); floatUp(Math.random() < .5 ? '💭' : '🍸', r.left + r.width * .62, r.top + r.height * .1);
+  }, 11000));
 }
 function atticFun(room, fam) {
   const farfar = fam.querySelector('.hammering');

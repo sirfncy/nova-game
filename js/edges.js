@@ -65,10 +65,12 @@ function shoreSVG() {
     <g><rect x="955" y="330" width="9" height="190" rx="4" fill="#fff"/>
       <path d="M870 352 Q960 268 1050 352Z" fill="#ff6b8b"/><path d="M916 352 Q930 296 960 289 Q990 296 1004 352Z" fill="#fff"/><path d="M944 352 Q948 300 960 289 Q972 300 976 352Z" fill="#ff6b8b"/>
       <path d="M870 352 q15 10 30 0 t30 0 t30 0 t30 0 t30 0 t30 0" fill="#ff6b8b"/></g>
-    <g transform="translate(760 450)"><rect x="0" y="40" width="110" height="44" rx="8" fill="#f0c46e"/>
+    <g class="castle" transform="translate(760 450)"><rect x="-20" y="-40" width="150" height="130" fill="transparent"/>
+      <path class="cs-pile" d="M-14 84 Q0 52 30 50 Q46 30 62 44 Q84 40 96 58 Q122 62 124 84Z" fill="#ebbd62"/>
+      <g class="cs-up"><rect x="0" y="40" width="110" height="44" rx="8" fill="#f0c46e"/>
       <rect x="6" y="6" width="30" height="50" rx="5" fill="#ebbd62"/><rect x="74" y="6" width="30" height="50" rx="5" fill="#ebbd62"/><rect x="40" y="18" width="30" height="40" rx="5" fill="#f2c977"/>
       <path d="M6 6 h8 v-8 h7 v8 h8 v-8 h7 v8 M74 6 h8 v-8 h7 v8 h8 v-8 h7 v8" fill="none" stroke="#ebbd62" stroke-width="7" stroke-linejoin="round"/>
-      <rect x="45" y="58" width="20" height="26" rx="10" fill="#d9a34c"/><path d="M55 18 V-16" stroke="#8a6142" stroke-width="3"/><path d="M55 -16 l22 7 -22 7Z" fill="#4d96ff"/></g>
+      <rect x="45" y="58" width="20" height="26" rx="10" fill="#d9a34c"/><path d="M55 18 V-16" stroke="#8a6142" stroke-width="3"/><path d="M55 -16 l22 7 -22 7Z" fill="#4d96ff"/></g></g>
     <g transform="translate(905 540)"><path d="M0 0 H44 L38 46 H6Z" fill="#4d96ff"/><path d="M2 2 Q22 -30 42 2" stroke="#2f6fd0" stroke-width="4" fill="none"/><rect x="-2" y="-2" width="48" height="8" rx="4" fill="#77b0ff"/>
       <path d="M58 46 L80 -6" stroke="#ffd23f" stroke-width="6" stroke-linecap="round"/><path d="M72 -6 Q80 -30 92 -6Z" fill="#ffd23f"/></g>
     ${shells}
@@ -266,6 +268,16 @@ export function buildShore(street) {
     restart(boat.firstChild, 'rock');
   });
   crab.addEventListener('tap', () => { sfx.boing(2); restart(crab.firstChild, 'pinch'); });
+  // Sandslottet rasar när man trycker på det – och byggs upp igen efter en stund
+  const castle = shore.querySelector('.castle');
+  castle.addEventListener('tap', e => {
+    if (castle.classList.contains('down')) { sfx.boing(1); return; }
+    castle.classList.add('down');
+    sfx.poof(); setTimeout(() => sfx.bonk(), 250);
+    const r = castle.querySelector('.cs-pile').getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height * .3, { n: 22, r: r.width * .9, colors: ['#f0c46e', '#ebbd62', '#d9a34c', '#ffe7ad'] });
+    setTimeout(() => { castle.classList.remove('down'); castle.classList.add('rebuild'); sfx.pop(4); setTimeout(() => castle.classList.remove('rebuild'), 900); }, 9000);
+  });
   shore.addEventListener('tap', e => {
     if (!e.target.closest('.water')) return;
     const r = shore.getBoundingClientRect(), { x, y } = e.detail || {};

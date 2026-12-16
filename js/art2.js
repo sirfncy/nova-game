@@ -307,7 +307,7 @@ export function houseSVG(h) {
         <!-- gravstenar och spökträd -->
         <path d="M418 332 V300 Q418 288 430 288 Q442 288 442 300 V332Z" fill="#aeb3c0"/><path d="M430 296 V312 M424 302 H436" stroke="#7d8394" stroke-width="3" stroke-linecap="round"/>
         <path d="M28 332 V306 Q28 296 38 296 Q48 296 48 306 V332Z" fill="#9ea4b4"/><path d="M34 308 H42" stroke="#7d8394" stroke-width="3" stroke-linecap="round"/>
-        <path d="M488 332 Q484 290 496 260 M490 296 Q506 284 514 270 M488 312 Q474 300 470 286" stroke="#3a2a4a" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+        <path d="M488 332 Q484 290 496 260 M487.5 296 Q506 284 514 270 M486.5 312 Q474 300 470 286" stroke="#3a2a4a" stroke-width="6" fill="none" stroke-linecap="round"/>`;
       break;
     }
   }
@@ -420,6 +420,24 @@ export function truckSVG(p) {
     <rect x="236" y="92" width="14" height="10" rx="3" fill="#fff3a0"/><rect x="238" y="106" width="16" height="9" rx="3" fill="#2b2d33"/>
     ${wheel(48, 116, 22, '#d9dde3')}${wheel(92, 116, 22, '#d9dde3')}${wheel(200, 116, 22, '#d9dde3')}</svg>`;
 }
+// Farmors gula buss: förare framtill till höger, passagerarfönster med glada ansikten
+export function busSVG(p) {
+  const pax = [['#f1c7a3', '#6b4a2f'], ['#c98b62', '#2a1d14'], ['#f6d2b8', '#e0b050'], ['#e8b48f', '#9a4a2a']];
+  return `<svg viewBox="0 0 290 150" xmlns="http://www.w3.org/2000/svg" overflow="visible"><ellipse cx="145" cy="146" rx="134" ry="4" fill="rgba(0,0,0,.15)"/>
+    <path d="M8 118 V30 Q8 12 26 12 H246 Q268 12 274 32 L282 84 V118Z" fill="#ffc21a"/>
+    <path d="M8 92 H282 V104 H8Z" fill="#e0a800"/><path d="M8 50 H226" stroke="#fff" stroke-width="2" opacity=".5"/>
+    <rect x="14" y="20" width="22" height="30" rx="5" fill="#e0a800"/><text x="25" y="41" text-anchor="middle" font-family="ui-rounded,system-ui,sans-serif" font-weight="800" font-size="16" fill="#fff">7</text>
+    ${pax.map(([sk, hr], i) => { const x = 46 + i * 44; return `<rect x="${x}" y="22" width="36" height="40" rx="6" fill="#cfeaf7"/>
+      <circle cx="${x + 18}" cy="46" r="10" fill="${sk}"/><path d="M${x + 8} 44 Q${x + 8} 33 ${x + 18} 33 Q${x + 28} 33 ${x + 28} 44 Q${x + 22} 38 ${x + 8} 44Z" fill="${hr}"/>
+      <circle cx="${x + 14.5}" cy="46" r="1.4" fill="#2a221e"/><circle cx="${x + 21.5}" cy="46" r="1.4" fill="#2a221e"/><path d="M${x + 14} 50.5 Q${x + 18} 54 ${x + 22} 50.5" stroke="#94404a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <rect x="${x}" y="54" width="36" height="8" fill="#ffc21a" opacity=".55"/>`; }).join('')}
+    <path d="M226 20 H252 Q264 20 268 34 L276 80 H226Z" fill="#cfeaf7" opacity=".8"/>
+    ${driver(p, 226, 22, 36, p.skin)}
+    <path d="M222 62 H277 L282 84 V118 H222Z" fill="#ffc21a"/><path d="M222 92 H282 V104 H222Z" fill="#e0a800"/><path d="M226 62 V112" stroke="#e0a800" stroke-width="2"/>
+    <rect x="272" y="92" width="12" height="10" rx="3" fill="#fff3a0"/><rect x="4" y="94" width="8" height="8" rx="2" fill="#e23a3a"/>
+    <rect x="6" y="114" width="278" height="8" rx="4" fill="#3a3d45"/>
+    ${wheel(62, 120, 20, '#d9dde3')}${wheel(226, 120, 20, '#d9dde3')}</svg>`;
+}
 export function excavatorSVG(p) {
   return `<svg viewBox="0 0 250 160" xmlns="http://www.w3.org/2000/svg" overflow="visible"><ellipse cx="110" cy="156" rx="100" ry="4" fill="rgba(0,0,0,.15)"/>
     <rect x="18" y="118" width="170" height="34" rx="17" fill="#3a3d45"/>
@@ -434,6 +452,19 @@ export function excavatorSVG(p) {
     <g class="boom" style="transform-origin:150px 70px"><path d="M150 70 L206 22" stroke="#ffc21a" stroke-width="16" stroke-linecap="round"/><path d="M206 22 L228 84" stroke="#e0a800" stroke-width="12" stroke-linecap="round"/>
       <path d="M216 84 Q232 76 244 86 L240 104 Q226 108 214 98Z" fill="#555a63"/><path d="M216 100 l3 7 M224 102 l3 7 M232 101 l3 7" stroke="#555a63" stroke-width="3" stroke-linecap="round"/>
       <circle cx="206" cy="22" r="5" fill="#3a3d45"/></g></svg>`;
+}
+// Stor mås (vänd åt höger) med vingar som flaxar
+export function gullSVG() {
+  return `<svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+    <g class="wing-b" style="transform-origin:96px 56px"><path d="M96 56 Q70 10 20 4 Q46 30 58 58Z" fill="#b9c3cc"/><path d="M20 4 Q30 12 36 20 L44 16Z" fill="#3a3d45"/></g>
+    <path d="M20 66 L2 56 L6 76Z" fill="#e8edf2"/>
+    <ellipse cx="88" cy="66" rx="62" ry="26" fill="#fff"/><path d="M40 74 Q88 98 140 72" stroke="#e1e6ec" stroke-width="5" fill="none"/>
+    <circle cx="150" cy="50" r="22" fill="#fff"/>
+    <path d="M168 50 L196 56 L168 62Z" fill="#ffc21a"/><path d="M168 58 L188 58" stroke="#e08a00" stroke-width="2"/><circle cx="188" cy="59" r="2.6" fill="#e8483c"/>
+    <circle cx="156" cy="44" r="5" fill="#2a221e"/><circle cx="157.6" cy="42.4" r="1.6" fill="#fff"/>
+    <path d="M78 90 V102 M98 90 V102" stroke="#ffb02e" stroke-width="4" stroke-linecap="round"/>
+    <g class="wing-f" style="transform-origin:100px 58px"><path d="M100 58 Q84 0 30 -14 Q60 20 66 62Z" fill="#d3dbe2"/><path d="M30 -14 Q40 -4 46 4 L56 -2Z" fill="#3a3d45"/></g>
+  </svg>`;
 }
 export function planeSVG() {
   return `<svg viewBox="0 0 300 90" xmlns="http://www.w3.org/2000/svg" overflow="visible">
@@ -507,6 +538,45 @@ export function atticHTML() {
     <svg class="toolbox" viewBox="0 0 110 70" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="24" width="102" height="44" rx="6" fill="#e2483c"/><path d="M36 24 V12 H74 V24" stroke="#555a63" stroke-width="6" fill="none"/><rect x="4" y="38" width="102" height="5" fill="#b8352b"/><path d="M80 24 L96 2" stroke="#8b909a" stroke-width="5" stroke-linecap="round"/></svg>
     <svg class="worklamp" viewBox="0 0 60 120" xmlns="http://www.w3.org/2000/svg"><path d="M30 50 L10 118 M30 50 L50 118 M30 50 L30 118" stroke="#3a3d45" stroke-width="4"/><circle cx="30" cy="30" r="30" fill="#fff3a0" opacity=".35"/><rect x="14" y="16" width="32" height="30" rx="6" fill="#ffc21a"/><rect x="19" y="21" width="22" height="20" rx="3" fill="#fff7c8"/></svg>`;
 }
+// Hohos ovanvåning: ensam i fåtöljen med gin och smörgåstårta. Regn och måne i fönstret, en klocka som tickar.
+const smorgastartaSVG = () => `<svg viewBox="0 0 120 70" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+  <ellipse cx="60" cy="64" rx="56" ry="6" fill="#e9eef2"/><rect x="10" y="22" width="100" height="40" rx="8" fill="#f8ecd0"/>
+  <path d="M10 36 H110 M10 48 H110" stroke="#f2c6cf" stroke-width="4"/><path d="M10 22 H110" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  ${[16, 28, 40, 52, 64, 76, 88, 100].map((x, i) => `<path d="M${x} 21 q6 -8 12 0" stroke="#fff" stroke-width="4" fill="none"/>`).join('')}
+  <path d="M22 14 q8 -10 16 0 M54 12 q8 -10 16 0 M84 14 q8 -10 16 0" stroke="#4caf50" stroke-width="3" fill="none" stroke-linecap="round"/>
+  ${[[30, 15, '#ff6b8b'], [62, 13, '#ff8a3a'], [92, 15, '#ff6b8b'], [46, 17, '#ffd23f'], [78, 17, '#ffd23f']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="4.4" fill="${c}"/>`).join('')}
+  <path d="M42 14 l8 -4 M70 12 l6 -6" stroke="#f08a5d" stroke-width="5" stroke-linecap="round"/>
+</svg>`;
+export function loungeHTML() {
+  return `<svg class="lg-window window" viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="112" height="122" rx="6" fill="#3a3f6a"/>
+      <rect x="10" y="10" width="100" height="110" rx="3" fill="#252a52"/><circle cx="82" cy="34" r="13" fill="#fff6c8"/><circle cx="88" cy="30" r="11" fill="#252a52"/>
+      <g class="lg-rain" stroke="#9fc4ff" stroke-width="2" stroke-linecap="round" opacity=".8">${Array.from({ length: 14 }, (_, i) => `<path d="M${16 + (i * 37) % 90} ${14 + (i * 23) % 90} l-3 9"/>`).join('')}</g>
+      <path d="M60 10 V120 M10 65 H110" stroke="#3a3f6a" stroke-width="5"/></svg>
+    <svg class="lg-pic" viewBox="0 0 80 70" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="76" height="66" rx="4" fill="#c9973f"/><rect x="9" y="9" width="62" height="52" fill="#f4ead2"/>
+      <circle cx="40" cy="30" r="11" fill="#f2c3a2"/><path d="M29 28 Q29 16 40 16 Q51 16 51 28 Q46 22 29 28Z" fill="#7a5a3c"/><path d="M22 61 Q22 42 40 42 Q58 42 58 61Z" fill="#f6efe2"/><path d="M36 34 Q40 37 44 34" stroke="#94404a" stroke-width="1.6" fill="none"/></svg>
+    <svg class="lg-clock" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="#fff" stroke="#6b4a33" stroke-width="5"/>
+      ${Array.from({ length: 12 }, (_, i) => `<circle cx="${30 + 20 * Math.cos(i * Math.PI / 6)}" cy="${30 + 20 * Math.sin(i * Math.PI / 6)}" r="1.6" fill="#6b4a33"/>`).join('')}
+      <path d="M30 30 V16" stroke="#2a221e" stroke-width="3" stroke-linecap="round"/><path class="lg-hand" d="M30 30 L42 30" stroke="#e8483c" stroke-width="2" stroke-linecap="round" style="transform-origin:30px 30px"/><circle cx="30" cy="30" r="2.6" fill="#2a221e"/></svg>
+    <svg class="lg-floorlamp" viewBox="0 0 60 200" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="40" r="34" fill="#fff3a0" opacity=".3" class="glow"/><path d="M12 14 H48 L56 50 H4Z" fill="#e8c37a"/><path d="M30 50 V192" stroke="#3a3d45" stroke-width="4"/><ellipse cx="30" cy="194" rx="18" ry="5" fill="#3a3d45"/></svg>
+    <svg class="lg-chair" viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg">
+      <path d="M36 130 Q30 20 110 16 Q190 20 184 130Z" fill="#2f7a63"/><path d="M60 124 Q58 40 110 36 Q162 40 160 124Z" fill="#3a9478"/>
+      ${[[80, 60], [110, 52], [140, 60], [95, 86], [125, 86]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#26614f"/>`).join('')}</svg>
+    <svg class="lg-chair-front" viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg"><ellipse cx="110" cy="196" rx="100" ry="6" fill="rgba(0,0,0,.15)"/>
+      <rect x="28" y="116" width="164" height="58" rx="16" fill="#2f7a63"/><path d="M40 122 Q110 112 180 122" stroke="#3a9478" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <rect x="6" y="90" width="48" height="88" rx="22" fill="#3a9478"/><rect x="166" y="90" width="48" height="88" rx="22" fill="#3a9478"/>
+      <path d="M14 100 Q30 92 46 100 M174 100 Q190 92 206 100" stroke="#4aa88a" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M40 176 V194 M180 176 V194" stroke="#5a3a22" stroke-width="8" stroke-linecap="round"/></svg>
+    <div class="lg-table"><svg viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+      <path d="M40 70 L30 148 M220 70 L230 148 M90 70 L86 140 M170 70 L174 140" stroke="#6b4a33" stroke-width="9" stroke-linecap="round"/>
+      <rect x="10" y="56" width="240" height="20" rx="8" fill="#8a5a3c"/><rect x="10" y="56" width="240" height="7" rx="4" fill="#a8744e"/>
+      <path d="M24 64 Q20 90 40 92 M236 64 Q240 90 220 92" stroke="#fff" stroke-width="3" fill="none" opacity=".35"/>
+      </svg>
+      <button class="lg-bottle" aria-label="Ginflaska"><svg viewBox="0 0 50 110" xmlns="http://www.w3.org/2000/svg"><rect x="18" y="0" width="14" height="14" rx="3" fill="#c9ccd2"/><path d="M19 14 H31 V30 Q44 36 44 52 V102 Q44 108 38 108 H12 Q6 108 6 102 V52 Q6 36 19 30Z" fill="#cfeef7" fill-opacity=".85" stroke="#8fc4d6" stroke-width="2"/>
+        <rect x="9" y="58" width="32" height="30" rx="4" fill="#fff"/><text x="25" y="77" text-anchor="middle" font-family="ui-rounded,system-ui,sans-serif" font-weight="800" font-size="11" fill="#2f6fb8">GIN</text><path d="M12 40 Q14 34 20 32" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg></button>
+      <button class="lg-glass" aria-label="Glas">${FOOD.gin[1]}</button>
+      <button class="lg-cake" aria-label="Smörgåstårta">${smorgastartaSVG()}</button>
+    </div>`;
+}
 // Farfars hammararm (läggs ovanpå figuren, viewBox 100x168)
 export const hammerArm = (shirt, skin) => `<g class="hammer-arm" style="transform-origin:76px 84px"><path d="M76 84 Q92 96 96 82" stroke="${shirt}" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="97" cy="78" r="6.2" fill="${skin}"/>
   <path d="M97 80 L101 52" stroke="#9b6b4a" stroke-width="5" stroke-linecap="round"/><rect x="91" y="44" width="22" height="10" rx="3" fill="#6b6f78" transform="rotate(8 102 49)"/></g>`;
@@ -545,7 +615,11 @@ Object.assign(FOOD, {
   wrapped: ['Karamell', fsvg('0 0 80 40', '<path d="M4 8 L22 17 V23 L4 32Z M76 8 L58 17 V23 L76 32Z" fill="#7cd4ff"/><rect x="18" y="8" width="44" height="24" rx="10" fill="#4da3ff"/><path d="M28 10 Q24 20 28 30 M40 9 Q36 20 40 31 M52 10 Q48 20 52 30" stroke="#fff" stroke-width="2.4" fill="none" opacity=".7"/>')],
   gummy: ['Nalle', fsvg('0 0 80 40', '<circle cx="28" cy="9" r="6" fill="#ff9b2f"/><circle cx="52" cy="9" r="6" fill="#ff9b2f"/><ellipse cx="40" cy="20" rx="17" ry="14" fill="#ff9b2f"/><ellipse cx="40" cy="22" rx="9" ry="8" fill="#ffc46b"/><circle cx="34" cy="17" r="2" fill="#2a221e"/><circle cx="46" cy="17" r="2" fill="#2a221e"/><path d="M36 22 Q40 26 44 22" stroke="#7a4210" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="25" cy="33" rx="6" ry="5" fill="#ff9b2f"/><ellipse cx="55" cy="33" rx="6" ry="5" fill="#ff9b2f"/><path d="M32 12 Q36 9 40 11" stroke="#fff" stroke-width="2" fill="none" opacity=".6" stroke-linecap="round"/>')]
 });
-const HOUSE_FOOD = { nova: 'strawberry', mormor: 'pancake', farmor: 'hotdog', attic: 'beer', tyringe: 'sandwich', tyringe2: ['lollipop', 'wrapped', 'gummy'], cellar: ['gummy', 'lollipop', 'wrapped'], gbg: 'banana', ghost: 'cookie' };
+Object.assign(FOOD, {
+  gin: ['Gin', fsvg('20 0 40 40', '<path d="M27 4 H53 L48 34 Q40 38 32 34Z" fill="#dff3ff" fill-opacity=".75" stroke="#9fcbe0" stroke-width="2"/><path d="M29 14 H51 L48 33 Q40 36 32 33Z" fill="#e8fbff"/><rect x="33" y="16" width="7" height="7" rx="1.5" fill="#fff" stroke="#cfe8f2"/><rect x="40" y="20" width="6" height="6" rx="1.5" fill="#fff" stroke="#cfe8f2"/><circle cx="50" cy="8" r="6" fill="#8fd14f"/><circle cx="50" cy="8" r="3.6" fill="#c8f08f"/><path d="M44 2 L36 30" stroke="#ff6b8b" stroke-width="2" stroke-linecap="round"/>')],
+  smorgastarta: ['Smörgåstårta', fsvg('0 0 80 40', '<path d="M8 30 L40 8 L72 30Z" fill="#f6e2b8"/><path d="M8 30 H72 V36 H8Z" fill="#d9b071"/><path d="M8 24 L72 24" stroke="#ff9fb0" stroke-width="3"/><path d="M14 30 L40 12 L66 30" stroke="#fff" stroke-width="3" fill="none"/><circle cx="30" cy="16" r="3" fill="#ff6b8b"/><circle cx="46" cy="15" r="3" fill="#ffd23f"/><path d="M36 10 q4 -6 8 0" stroke="#4caf50" stroke-width="2.4" fill="none"/><circle cx="56" cy="22" r="2.6" fill="#ff6b8b"/>')]
+});
+const HOUSE_FOOD = { lounge: ['gin', 'smorgastarta', 'gin'], nova: 'strawberry', mormor: 'pancake', farmor: 'hotdog', attic: 'beer', tyringe: 'sandwich', tyringe2: ['lollipop', 'wrapped', 'gummy'], cellar: ['gummy', 'lollipop', 'wrapped'], gbg: 'banana', ghost: 'cookie' };
 export const foodFor = id => { const k = HOUSE_FOOD[id] || 'apple'; return Array.isArray(k) ? k.map(x => FOOD[x]) : Array(3).fill(FOOD[k]); };
 
 // ---------- Vägskylt med pil som man trycker på för att åka till en annan gata ----------

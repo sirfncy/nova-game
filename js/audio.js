@@ -24,6 +24,11 @@ const MAJ = [523.25, 587.33, 659.25, 698.46, 783.99, 880, 987.77, 1046.5];
 const PENT = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
 
 export const sfx = {
+  // katten skriker (MJAAAOO!) när den hamnar i vattnet
+  screech() { tone(900, { dur: 0.32, type: 'sawtooth', vol: 0.07, to: 1900 }); tone(1900, { at: 0.3, dur: 0.45, type: 'sawtooth', vol: 0.06, to: 700 }); tone(1300, { at: 0.02, dur: 0.6, type: 'triangle', vol: 0.12, to: 600 }); },
+  // fågelbajs som landar
+  splat() { tone(220, { dur: 0.12, type: 'square', vol: 0.12, to: 70 }); tone(500, { at: 0.02, dur: 0.1, type: 'triangle', vol: 0.08, to: 150 }); },
+  squawk() { tone(700, { dur: 0.18, type: 'sawtooth', vol: 0.06, to: 1100 }); tone(1000, { at: 0.2, dur: 0.22, type: 'sawtooth', vol: 0.05, to: 600 }); },
   pop(i = (Math.random() * 8) | 0) { tone(PENT[i % 8] * 1.4, { dur: 0.14, vol: 0.25, to: PENT[i % 8] * 0.6 }); },
   note(i) { const f = MAJ[i % 8]; tone(f, { dur: 0.9, vol: 0.28 }); tone(f * 2, { dur: 0.5, type: 'triangle', vol: 0.08 }); },
   boing(i = 0) { tone(300 + i * 40, { dur: 0.35, vol: 0.28, to: 700 + i * 60 }); },
