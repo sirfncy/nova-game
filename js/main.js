@@ -14,6 +14,7 @@ import count from './games/count.js';
 import trucks from './games/trucks.js';
 import ghosts from './games/ghosts.js';
 import { choicesFor, partsFor, wear, randomSel, wardrobeSVG, PART_ICON } from './wardrobe.js';
+import * as edges from './edges.js';
 
 const GAMES = { puzzle, bubbles, xylophone, shapes, digger, feed, count, trucks, ghosts };
 const LEVELS = { puzzle: 4, bubbles: 6, xylophone: 6, shapes: 6, digger: 6, feed: 6, count: 6, trucks: 6, ghosts: 6 };
@@ -22,6 +23,7 @@ const $ = s => document.querySelector(s);
 const world = $('#world'), scroller = $('#scroller'), street = $('#street');
 const roomEl = $('#room'), gameEl = $('#game'), back = $('#back'), irisEl = $('#iris'), hint = $('#hint');
 const fxLayer = $('#fx');
+let streetPos = null; // var på gatan man är (0–1), se onScroll
 const vhPx = n => innerHeight * n / 100;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -128,6 +130,7 @@ function buildWorld() {
   ground.className = 'ground';
   ground.innerHTML = '<div class="road"></div>';
   street.append(ground);
+  edges.buildShore(street); // havet längst till vänster
   item(art.treeSVG(2), '38vh', 'tree');
   item(art.flowersSVG(), '8vh', 'flowers');
   const houses = ['west', 'gbg', 'home', 'tyringe'].flatMap(g => HOUSES.filter(h => h.street === g));
@@ -147,7 +150,7 @@ function buildWorld() {
       // Bara dörren öppnar huset (lite generös träffyta runt dörren)
       const dl = lot.querySelector('.door-leaf');
       if (dl) {
-        const r = dl.getBoundingClientRect(), m = vhPx(2.5), { x, y } = e.detail || {};
+        const r = dl.getBoundingClientRect(), m = Math.max(vhPx(2.5), 16), { x, y } = e.detail || {}; // minst 16px marginal på små skärmar
         if (!(x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m)) return;
       }
       knock(h, lot, btn);
@@ -196,7 +199,11 @@ function buildWorld() {
   item(art.treeSVG(0), '36vh', 'tree');
   item(art.flowersSVG(), '8vh', 'flowers');
   item(art.treeSVG(2), '30vh', 'tree');
+  edges.buildWoods(street); // skogen längst till höger
 }
+// Vägens ändar i px (vid stranden och in i skogen) – fordon och figurer håller sig där emellan
+const roadL = () => vhPx(edges.SHORE_LAND);
+const roadR = () => street.offsetWidth - vhPx(edges.WOODS_VH - edges.WOODS_ROAD);
 
 function centerNova() {
   const l = street.querySelector('.lot[data-id=nova]');
@@ -307,7 +314,7 @@ street.addEventListener('pointerdown', e => {
     if (!moved && Math.hypot(dx, dy) < 12) return;
     if (!moved) {
       moved = true; a.classList.add('lifted'); sfx.boing(1);
-      if (a.classList.contains('swim')) { a.classList.remove('swim'); a.style.clipPath = ''; }
+      if (a.classList.contains('swim')) { a.classList.remove('swim', 'sea'); a.style.clipPath = ''; }
     }
     const sr = street.getBoundingClientRect(), r0 = a.getBoundingClientRect();
     const p = { x: o.x + dx, y: Math.min(vhPx(2), o.y + dy) };
@@ -390,7 +397,7 @@ function tryBathe(a) {
     const pr = pl.getBoundingClientRect(), r = a.getBoundingClientRect(), cx = r.left + r.width / 2;
     return cx > pr.left + pr.width * .14 && cx < pr.right - pr.width * .12 && r.bottom > pr.top - vhPx(22) && r.bottom < pr.bottom + vhPx(2);
   });
-  if (!pool) return false;
+  if (!pool) return trySea(a);
   const pr = pool.getBoundingClientRect(), r = a.getBoundingClientRect();
   const bottom = pr.top + pr.height * .95, water = pr.top + pr.height * .62;
   const cx = clamp(r.left + r.width / 2, pr.left + pr.width * .22, pr.right - pr.width * .2);
@@ -402,6 +409,28 @@ function tryBathe(a) {
   a.animate([{ translate: `${from.x}px ${from.y}px` }, { translate: `${p.x}px ${p.y}px` }], { duration: 300, easing: 'ease-in' }).onfinish = () => {
     sfx.splash();
     burst(cx, water, { n: 16, r: r.width * .8, colors: ['#7fd9f3', '#fff', '#46bfe8'] });
+    setTimeout(() => critterSound(a), 500);
+  };
+  return true;
+}
+// Bada i havet: släpp en figur över vattnet längst till vänster. Ju högre upp man släpper,
+// desto längre ut i havet simmar den.
+function trySea(a) {
+  const shore = street.querySelector('.shore');
+  if (!shore) return false;
+  const sh = shore.getBoundingClientRect(), r = a.getBoundingClientRect(), cx = r.left + r.width / 2;
+  if (cx > sh.left + vhPx(edges.SEA_EDGE) || r.bottom < sh.bottom - vhPx(46)) return false;
+  const sink = r.height * .42, y0 = clamp(a._p.y, -vhPx(18), 0);
+  const tx = clamp(cx, sh.left + r.width / 2 + vhPx(2), sh.left + vhPx(edges.SEA_EDGE) - r.width / 2);
+  const p = { x: a._p.x + tx - cx, y: y0 + sink };
+  const from = { ...a._p };
+  a._p = p; setT(a, p);
+  a.style.clipPath = `inset(0 0 ${sink}px 0)`;
+  a.classList.add('swim', 'sea');
+  const water = r.bottom - (from.y - y0);
+  a.animate([{ translate: `${from.x}px ${from.y}px` }, { translate: `${p.x}px ${p.y}px` }], { duration: 300, easing: 'ease-in' }).onfinish = () => {
+    sfx.splash();
+    burst(tx, water, { n: 16, r: r.width * .8, colors: ['#7fd9f3', '#fff', '#46bfe8'] });
     setTimeout(() => critterSound(a), 500);
   };
   return true;
@@ -450,7 +479,7 @@ function spawnFigure(p, cx) {
     const t = x0 + step;
     if (t >= 0 && t <= max && free(t)) { x = t; break; }
   }
-  a._p = { x, y: 0 }; a.style.translate = `${x}px 0px`; a.style.clipPath = ''; a.classList.remove('swim');
+  a._p = { x, y: 0 }; a.style.translate = `${x}px 0px`; a.style.clipPath = ''; a.classList.remove('swim', 'sea');
   sfx.boing && sfx.boing(1); restart(a, 'bark');
   refreshMenu();
 }
@@ -494,17 +523,17 @@ function driveCar(car) {
   car.dataset.away = 1;
   sfx.honk();
   restart(car, 'honk');
-  // Kör ut ur hela gatan (inte bara skärmen) åt vänster och kommer tillbaka från gatans högra ände
+  // Kör till skogen (gatans högra ände, bakom träden) och kommer tillbaka därifrån
   const r = car.getBoundingClientRect(), sr = street.getBoundingClientRect();
-  const baseX = r.left - sr.left, out = -(baseX + r.width + vhPx(12));
+  const baseX = r.left - sr.left, out = roadR() + vhPx(24) - baseX;
   const ms = d => Math.min(10000, Math.max(1800, Math.abs(d) / vhPx(45) * 1000));
-  setTimeout(() => { sfx.vroom(); car.classList.add('driving'); }, 350);
-  const go = car.animate([{ translate: '0px 0px' }, { translate: `${out}px 0px` }], { duration: ms(out), delay: 350, easing: 'cubic-bezier(.55,0,.9,.7)', fill: 'forwards' });
+  setTimeout(() => { sfx.vroom(); car.classList.add('driving', 'rev'); }, 350);
+  const go = car.animate([{ translate: '0px 0px', opacity: 1 }, { opacity: 1, offset: .85 }, { translate: `${out}px 0px`, opacity: 0 }], { duration: ms(out), delay: 350, easing: 'cubic-bezier(.55,0,.9,.7)', fill: 'forwards' });
   go.onfinish = () => setTimeout(() => {
-    const from = street.scrollWidth - baseX + vhPx(12);
-    go.cancel();
+    const from = out;
+    go.cancel(); car.classList.remove('rev');
     sfx.vroom();
-    car.animate([{ translate: `${from}px 0px` }, { translate: '0px 0px' }], { duration: ms(from) * 1.3, easing: 'cubic-bezier(.15,.6,.35,1)' }).onfinish = () => {
+    car.animate([{ translate: `${from}px 0px`, opacity: 0 }, { opacity: 1, offset: .12 }, { translate: '0px 0px', opacity: 1 }], { duration: ms(from) * 1.3, easing: 'cubic-bezier(.15,.6,.35,1)' }).onfinish = () => {
       car.classList.remove('driving'); delete car.dataset.away; sfx.honk();
     };
   }, rnd(2500, 4500));
@@ -526,10 +555,13 @@ function driveBy() {
   if (!ltr) v.classList.add('flip');
   street.append(v); // på gatan, så den följer med när man drar skärmen
   // Kör över ca 2,5 skärmbredder med start vid skärmkanten, i samma fart som förut
-  const w = v.offsetWidth, sl = scroller.scrollLeft, dist = innerWidth * 2.5 + w;
-  const a = ltr ? sl - w : sl + innerWidth, b = ltr ? a + dist : a - dist;
+  const w = v.offsetWidth, sl = scroller.scrollLeft, L = roadL() - w * .3, R = roadR() - w * .7;
+  const a = clamp(ltr ? sl - w : sl + innerWidth, L, R), b = clamp(ltr ? a + innerWidth * 2.5 + w : a - innerWidth * 2.5 - w, L, R);
+  const dist = Math.abs(b - a);
+  if (dist < vhPx(30)) { v.remove(); return; }
   sfx.putt();
-  const anim = v.animate([{ translate: `${a}px 0px` }, { translate: `${b}px 0px` }], { duration: dist / innerWidth * 13000, easing: 'linear' });
+  // tonar in/ut vid vägens ändar (stranden och skogen)
+  const anim = v.animate([{ translate: `${a}px 0px`, opacity: 0 }, { opacity: 1, offset: .04 }, { opacity: 1, offset: .96 }, { translate: `${b}px 0px`, opacity: 0 }], { duration: dist / innerWidth * 13000, easing: 'linear' });
   const putt = setInterval(() => state === 'world' && sfx.putt(), 3200);
   anim.onfinish = () => { clearInterval(putt); v.remove(); };
   v.addEventListener('tap', () => {
@@ -600,8 +632,8 @@ function makeWalker(cls, label, svg, x0, { speed, wait, first, onTap }) {
   w.loop = () => {
     clearTimeout(w.timer);
     if (state !== 'world' || a._drag || a._swing || a.classList.contains('swim')) { w.timer = setTimeout(w.loop, 3000); return; }
-    const max = street.scrollWidth - a.offsetWidth;
-    const to = clamp(w.x + (Math.random() < .5 ? -1 : 1) * vhPx(rnd(15, 40)), 0, max), from = w.x;
+    const min = roadL(), max = roadR() - a.offsetWidth;
+    const to = clamp(w.x + (Math.random() < .5 ? -1 : 1) * vhPx(rnd(15, 40)), min, max), from = w.x;
     a.classList.toggle('left', to < from);
     a.classList.add('running');
     w.anim = a.animate([{ translate: `${from}px 0px` }, { translate: `${to}px 0px` }], { duration: Math.abs(to - from) / vhPx(speed) * 1000 + 300, easing: 'ease-in-out' });
@@ -612,8 +644,8 @@ function makeWalker(cls, label, svg, x0, { speed, wait, first, onTap }) {
   return a;
 }
 function makeRunner() {
-  runner = makeWalker('runner', 'Flickan med flätorna', art2.runnerSVG(), vhPx(110), { speed: 38, wait: [9000, 18000], first: 6000, onTap: () => { sfx.giggle(); runnerJump(); } });
-  dragon = makeWalker('dragon', 'Draken', art2.dragonSVG(), vhPx(260), { speed: 26, wait: [8000, 15000], first: 4000, onTap: () => dragonRoar() });
+  runner = makeWalker('runner', 'Flickan med flätorna', art2.runnerSVG(), vhPx(110 + edges.SHORE_LAND), { speed: 38, wait: [9000, 18000], first: 6000, onTap: () => { sfx.giggle(); runnerJump(); } });
+  dragon = makeWalker('dragon', 'Draken', art2.dragonSVG(), vhPx(260 + edges.SHORE_LAND), { speed: 26, wait: [8000, 15000], first: 4000, onTap: () => dragonRoar() });
 }
 function dragonRoar() {
   sfx.roar();
@@ -709,14 +741,18 @@ function buildBackdrop() {
     d.innerHTML = art.cloudSVG();
     c.append(d);
   }
+  edges.decorateBackdrop();
 }
 function sizeLayers() {
   const extra = scroller.scrollWidth - innerWidth;
   layers.forEach(l => { l.style.width = innerWidth + extra * parseFloat(l.dataset.f) + 'px'; });
+  edges.maskBackdrop();
   onScroll();
 }
+// Var på gatan man är (mitten av skärmen, 0–1) så att samma ställe syns efter vridning/storleksändring
 function onScroll() {
   const sl = scroller.scrollLeft;
+  if (street.offsetWidth) streetPos = (sl + innerWidth / 2) / street.offsetWidth;
   layers.forEach(l => { l.style.transform = `translate3d(${-sl * parseFloat(l.dataset.f)}px,0,0)`; });
   if (sl > 20) hint.classList.add('gone');
 }
@@ -781,6 +817,7 @@ async function knock(h, lot, btn) {
 function setState(s) {
   state = s;
   world.hidden = s !== 'world';
+  if (s === 'world' && streetPos != null) { const p = streetPos; scroller.scrollLeft = p * street.offsetWidth - innerWidth / 2; streetPos = p; }
   roomEl.hidden = s !== 'room';
   gameEl.hidden = s !== 'game';
   back.hidden = s === 'world';
@@ -972,12 +1009,15 @@ function layoutFamily(room, fam, people) {
   const W = room.classList.contains('wide') ? roomEl.clientWidth : room.clientWidth, H = room.clientHeight;
   const bed = room.querySelector('.bed'), toy = room.querySelector('.toy'), st = room.querySelector('.stairs');
   const padL = Math.max(bed ? bed.offsetLeft + bed.offsetWidth * 1.02 : 0, st ? st.offsetLeft + st.offsetWidth * .8 : 0, W * .03);
+  // stående: familjen står ovanför spelknappen (se CSS), så den behöver ingen plats bredvid
   const wd = room.querySelector('.wardrobe');
-  const padR = Math.max(toy ? W - toy.offsetLeft + W * .02 : W * .03, wd ? W - wd.offsetLeft + W * .01 : 0);
+  const padR = Math.max(toy && W > H ? W - toy.offsetLeft + W * .02 : W * .03, wd && W > H ? W - wd.offsetLeft + W * .01 : 0);
   fam.style.paddingLeft = padL + 'px'; fam.style.paddingRight = padR + 'px';
   const sum = people.reduce((a, p) => a + (p.size || 1), 0) || 1, gap = H * .02;
-  const fh = Math.min(H * (people.length > 2 ? .46 : .4), (W - padL - padR - gap * people.length) / (sum * 100 / 168) * 1.08);
-  room.style.setProperty('--fh', Math.max(H * .26, fh) + 'px');
+  const fit = (W - padL - padR - gap * people.length) / (sum * 100 / 168) * 1.08;
+  const fh = Math.min(H * (people.length > 2 ? .46 : .4), fit);
+  // minst 26 % av höjden – men aldrig bredare än rummet (stående skärm)
+  room.style.setProperty('--fh', Math.min(Math.max(H * .26, fh), fit) + 'px');
 }
 
 // ---------- Garderoben ----------
@@ -1382,6 +1422,7 @@ let rt;
 addEventListener('resize', () => {
   clearTimeout(rt);
   rt = setTimeout(() => {
+    if (streetPos != null && !world.hidden) { const p = streetPos; scroller.scrollLeft = p * street.offsetWidth - innerWidth / 2; streetPos = p; }
     sizeLayers();
     if (state === 'game') startGame(curLevel);
     else if (state === 'room') { const room = roomEl.querySelector('.room'); room && layoutFamily(room, room.querySelector('.fam'), [...room.querySelectorAll('.fig')].map(f => f._person)); }

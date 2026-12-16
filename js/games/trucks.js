@@ -36,7 +36,7 @@ export default function start(root, ctx) {
   const box = { x: tx + tw * 0.02, y: ty, w: tw * 0.58, h: th * 0.8 };
 
   // Saker att lasta
-  const s = Math.min(vh * 0.15, vw / (n + 1.5));
+  const s = Math.min(Math.max(vh * 0.15, 64), vw / (n + 1.5)); // minst 64px för små fingrar
   const pick = [...CARGO].sort(() => Math.random() - 0.5).slice(0, n);
   let loaded = 0;
   pick.forEach((emo, i) => {

@@ -32,6 +32,8 @@ Lägg även nya filer i `FILES` i `sw.js` och höj `CACHE`-versionen, så de fun
 
 ## Struktur
 - `js/main.js` gata, knackning, rum, spelstart · `js/art.js` + `js/art2.js` all SVG-grafik (husen efter foton, fordon, möbler) · `js/audio.js` syntade ljud
+- `js/edges.js` + `css/edges.css` gatans ändar: havet längst till vänster (båt, fiskar, krabba; figurer kan bada) och skogen längst till höger (rådjur, igelkott, fåglar)
+- `css/responsive.css` anpassningar för olika skärmar. Stående läge fungerar på surfplatta; mobil i stående visar vrid-skylten.
 - Appikonen ritas i `design/icon.html` och renderas till `icons/nova-*.png`. Byter du ikon: nytt filnamn eller ny `?v=`, och ta bort + lägg till appen på hemskärmen igen (iPad uppdaterar inte ikonen själv).
 - `js/wardrobe.js` garderoben: utklädnader i tre delar (huvud, tröja, byxor+skor). Lägg till fler i `COSTUMES`. Kläderna sitter kvar tills man går ut ur huset
 - `js/games/*.js` ett minispel per fil: `export default function start(root, ctx)`; `ctx.win({exit})` ger konfetti/stjärna

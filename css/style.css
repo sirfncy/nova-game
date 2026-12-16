@@ -487,3 +487,19 @@ html, body { background: #5fc16f; }
 .wr-item svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .wr-item.on { background: #fff; box-shadow: 0 0 0 .8vh #ffd23f, 0 .6vh 0 rgba(0,0,0,.15); }
 .wr-done { position: absolute; top: 2.5vh; right: 2.5vw; width: 12vh; height: 12vh; border-radius: 50%; background: #5fd068; color: #fff; font-size: 7vh; line-height: 12vh; box-shadow: 0 .8vh 0 rgba(0,0,0,.2), 0 0 0 .9vh #fff; z-index: 2; }
+/* Stående skärm: garderoben står ovanför spelknappen och menyn läggs i rader */
+@media (orientation: portrait) {
+  .wardrobe { right: 3vw; bottom: calc(3vh + min(22vh, 28vw) + 1.5vh); height: min(20vh, 26vw); }
+  .wardrobe.solo { right: 6vw; bottom: 18%; height: min(24vh, 30vw); }
+  .wr-box { width: 94vw; height: 92vh; grid-template-columns: minmax(0, 1fr); grid-template-rows: 11vh 30vh 9vh minmax(0, 1fr);
+    grid-template-areas: "who" "mirror" "tabs" "grid"; padding-right: 2vh; }
+  .wr-who { padding-right: 13vh; }
+  .wr-person { width: 10vh; height: 10vh; }
+  .wr-glass { flex: none; height: 100%; width: auto; aspect-ratio: .62; padding: 3.5vh 0 1.5vh; }
+  .wr-dice, .wr-reset { width: 8vh; height: 8vh; font-size: 5vh; line-height: 8vh; }
+  .wr-dice { left: 4%; } .wr-reset { right: 4%; }
+  .wr-tabs { flex-direction: row; justify-content: center; }
+  .wr-tab { width: 9vh; height: 9vh; font-size: 5.4vh; line-height: 9vh; border-radius: 2.4vh; }
+  .wr-grid { grid-template-columns: repeat(auto-fill, minmax(min(13vh, 20vw), 1fr)); grid-auto-rows: min(20vh, 32vw); }
+  .wr-done { width: 10vh; height: 10vh; font-size: 6vh; line-height: 10vh; top: 5vh; right: 5vw; }
+}

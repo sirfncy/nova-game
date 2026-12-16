@@ -1,0 +1,30 @@
+/* ============ Olika skärmstorlekar ============ */
+/* Fordon som kör förbi ska inte göra gatan bredare (då hoppade scrollen efter vridning) */
+#street { overflow: clip; }
+.car.rev svg { transform: none; }
+
+/* Stående läge: på surfplatta (bredare än 600px) går det att spela – bara mobil i stående visar vrid-skylten */
+@media (orientation: portrait) and (min-width: 600px) {
+  #rotate { display: none; }
+}
+
+/* Trappan: aldrig upp under hem-knappen och inte jättestor på höga skärmar */
+.stairs { height: min(70%, 62vw, calc(81% - 3.5vh - max(11vh, 70px))); }
+/* Luckan till källaren: lite mindre så att figurerna inte står på den */
+.down.hatch { width: min(13vh, 12vw); min-width: 56px; }
+/* TV:n i Novas rum: högre upp på väggen så att familjen inte står framför den */
+.t-nova .tvset { top: max(16vh, 19%); }
+@media (orientation: portrait) {
+  .t-nova .tvset { top: max(16vh, 24%); width: min(22vh, 24vw); }
+}
+
+/* Smal skärm: räknaren ("0/5") hamnar under stjärnorna i stället för bakom dem */
+@media (max-aspect-ratio: 1/1) {
+  .count { top: calc(max(2vh, env(safe-area-inset-top)) + 8.5vh); }
+}
+
+/* Låga skärmar (mobil liggande): stjärnraden och räknaren blir annars pyttesmå */
+@media (max-height: 500px) {
+  .lvl { font-size: max(4vh, 20px); padding: max(1.4vh, 7px) max(2vh, 10px); }
+  .count { font-size: max(5vh, 22px); }
+}
