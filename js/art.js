@@ -95,7 +95,8 @@ function catSVG(p, head, attrs = '') {
 //  hat: 'beanie' (hatColor, hatBand) | 'headband' (hatColor, pannband över håret) · hairStyle 'shoulder' (vågigt axellångt)
 //  wreath (midsommarkrans, true eller lista med färger)
 //  fleece (lurvig jacka, zip = dragkedjefärg) · puffy (dunparkas med huva) · scarf (halsduk) · gloves (handskfärg) · cargo (benfickor) · broad (bredare kropp, t.ex. 1.1)
-function softPersonSVG(p, head, attrs) {
+function softPersonSVG(p, head, attrs, only) {
+  // only = 'top' | 'legs': rita bara plagget, fristående (utan hud, huvud och andra kläder) – för garderoben
   const upper = head === 'upper'; if (upper) head = false; // 'upper' = huvud + överkropp (förarna i maskinerna)
   const SK = p.skin || '#f1c7a3', SKS = darken(SK, 0.9), HR = p.hair || '#6b4a2f';
   const HRL = darken(HR, HR > '#a' ? 1.12 : 1.45), BRW = p.brows || darken(HR, 0.72);
@@ -109,13 +110,14 @@ function softPersonSVG(p, head, attrs) {
   const HAND = p.gloves || SK, aw = p.puffy ? 13 : 10;
 
   // ---- kropp ----
+  const SKL = only ? 'none' : SK;
   let bottoms = '';
   if (legs === 'pants') bottoms = `<path d="M30 108 H70 L68.5 152 Q61 154 53.5 152 L50 121 L46.5 152 Q39 154 31.5 152Z" fill="${bottom}"/><path d="M50 110 V121" stroke="${darken(bottom, 0.8)}" stroke-width="1.4"/>`;
-  else if (legs === 'shorts') bottoms = `<rect x="36.5" y="126" width="11" height="28" rx="5" fill="${SK}"/><rect x="52.5" y="126" width="11" height="28" rx="5" fill="${SK}"/>
+  else if (legs === 'shorts') bottoms = `<rect x="36.5" y="126" width="11" height="28" rx="5" fill="${SKL}"/><rect x="52.5" y="126" width="11" height="28" rx="5" fill="${SKL}"/>
     <path d="M29 109 H71 L74 133 Q64 137 53 134 L50 122 L47 134 Q36 137 26 133Z" fill="${bottom}"/><path d="M50 111 V122" stroke="${darken(bottom, 1.6)}" stroke-width="1.4"/>`;
-  else if (legs === 'skirt') bottoms = `<rect x="37" y="116" width="10.5" height="38" rx="5" fill="${SK}"/><rect x="52.5" y="116" width="10.5" height="38" rx="5" fill="${SK}"/>
+  else if (legs === 'skirt') bottoms = `<rect x="37" y="116" width="10.5" height="38" rx="5" fill="${SKL}"/><rect x="52.5" y="116" width="10.5" height="38" rx="5" fill="${SKL}"/>
     <path d="M29.5 106 H70.5 L74.5 140 Q50 144.5 25.5 140Z" fill="${bottom}"/><path d="M66 112 V126 H71" stroke="${darken(bottom, 0.75)}" stroke-width="1.1" fill="none"/>`;
-  else bottoms = `<rect x="37" y="116" width="10.5" height="38" rx="5" fill="${SK}"/><rect x="52.5" y="116" width="10.5" height="38" rx="5" fill="${SK}"/>`;
+  else bottoms = `<rect x="37" y="116" width="10.5" height="38" rx="5" fill="${SKL}"/><rect x="52.5" y="116" width="10.5" height="38" rx="5" fill="${SKL}"/>`;
   if (p.cargo && legs === 'pants') bottoms += [30.5, 61.5].map(x => `<rect x="${x}" y="126" width="8.5" height="11" rx="2" fill="${darken(bottom, 0.82)}"/><path d="M${x} 129.5 H${x + 8.5}" stroke="${darken(bottom, 0.68)}" stroke-width="1"/>`).join('');
   const bows = p.bow ? [38, 62].map(x => `<path d="M${x} 152 l-4 -2.6 v5.2z M${x} 152 l4 -2.6 v5.2z" fill="${p.bow}"/><circle cx="${x}" cy="152" r="1.4" fill="${darken(p.bow, 0.85)}"/>`).join('') : '';
   const shoes = `<path d="M27 157 Q27 150 37 150 Q47 150 48 157 Q48 162 40 162 H30 Q27 162 27 157Z" fill="${shoe}"/>
@@ -199,6 +201,13 @@ function softPersonSVG(p, head, attrs) {
   const headT = kid && !head ? `transform="translate(0 ${neckY - 66}) translate(50 66) scale(${hs}) translate(-50 -66)"` : '';
 
   const bodyB = p.broad ? `transform="translate(50 0) scale(${p.broad} 1) translate(-50 0)"` : '';
+  if (only) {
+    const W = p.wear || {}, sleeve = d => p.sleeves === 'long' ? `<path d="${d}" stroke="${armC}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>${sleeveStripe(d)}${sleeveSpots(d)}` : '';
+    const glove = x => p.gloves ? `<circle cx="${x}" cy="117" r="6.4" fill="${HAND}"/>` : '';
+    const g = only === 'legs' ? `${W.behind || ''}${bottoms}${shoes}${W.body || ''}`
+      : `${W.behind || ''}${sleeve('M29 82 Q19 98 21 115')}${glove(21.5)}${sleeve('M71 82 Q81 98 79 115')}${glove(78.6)}${hood}${topSVG}${jacket}${collar}${necklace}${scarf}${W.body || ''}`;
+    return `<svg class="fig-svg" ${attrs} viewBox="0 0 100 168" xmlns="http://www.w3.org/2000/svg"><g class="garment">${g}</g></svg>`;
+  }
   const body = head ? '' : `<g ${bodyT || bodyB}>
     ${bottoms}${shoes}
     <path d="M29 82 Q19 98 21 115" stroke="${armC}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>
@@ -348,6 +357,8 @@ const petHat = (p, svg) => {
   if (p.kind === 'ghost') return svg.replace(/<\/g>\s*<\/svg>\s*$/, g + '</g></svg>'); // följer med när spöket svävar
   return svg.replace(/<\/svg>\s*$/, g + '</svg>');
 };
+// Ett plagg för sig (garderoben): part = 'top' | 'legs' för människor
+export const garmentSVG = (p, part, attrs = '') => softPersonSVG(p, false, attrs, part);
 export function personSVG(p, { head = false, attrs = '' } = {}) {
   if (p.image) return `<img class="fig-img" src="${p.image}" alt="" draggable="false">`;
   const hat = p.wear && p.wear.hat;

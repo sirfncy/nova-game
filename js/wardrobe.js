@@ -11,6 +11,8 @@
 //  ögon y≈46, axlar y≈75, midja y≈108, vänster hand (21,117), skor y 150–162).
 // ============================================================
 
+import { personSVG, garmentSVG } from './art.js';
+
 const star = (cx, cy, r, fill, extra = '') => {
   let d = '';
   for (let i = 0; i < 10; i++) {
@@ -286,7 +288,6 @@ export const COSTUMES = [
 
 // De tre delarna man väljer bland (först alltid "vanlig" = det personen hade på sig)
 export const PARTS = ['head', 'top', 'legs'];
-export const PART_ICON = { head: '🎩', top: '👕', legs: '👖' };
 const byId = Object.fromEntries(COSTUMES.map(c => [c.id, c]));
 
 export const isHuman = p => !p.kind;
@@ -328,11 +329,16 @@ export function wear(p, sel) {
   return q;
 }
 
-// Slumpa en hel dräkt (en del från varje)
-export function randomSel(p) {
-  const sel = {};
-  partsFor(p).forEach(part => { const l = choicesFor(p, part).slice(1); sel[part] = l[(Math.random() * l.length) | 0].id; });
-  return sel;
+// Ett plagg fristående (utan personen), som SVG. "vanlig" = det personen brukar ha på sig;
+// för huvudet visas då personens eget huvud. Plagget ligger i <g class="garment"> så att
+// main.js kan zooma in på det.
+export function garmentFor(p, part, id) {
+  if (part === 'head') {
+    const h = id !== 'vanlig' && byId[id]?.head;
+    if (!h) return personSVG(p, { head: true });
+    return `<svg viewBox="0 0 100 168" xmlns="http://www.w3.org/2000/svg"><g class="garment">${h.hat || ''}${isHuman(p) ? h.face || '' : ''}</g></svg>`;
+  }
+  return garmentSVG(wear({ ...p, kid: false, broad: null }, { [part]: id }), part);
 }
 
 export const wardrobeSVG = () => `<svg viewBox="0 0 120 186" xmlns="http://www.w3.org/2000/svg">

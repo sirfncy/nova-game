@@ -13,7 +13,7 @@ import feed from './games/feed.js';
 import count from './games/count.js';
 import trucks from './games/trucks.js';
 import ghosts from './games/ghosts.js';
-import { choicesFor, partsFor, wear, randomSel, wardrobeSVG, PART_ICON } from './wardrobe.js';
+import { choicesFor, partsFor, wear, garmentFor, wardrobeSVG, PARTS } from './wardrobe.js';
 import * as edges from './edges.js';
 
 const GAMES = { puzzle, bubbles, xylophone, shapes, digger, feed, count, trucks, ghosts };
@@ -835,7 +835,7 @@ function mouthPos(f) {
 }
 let roomTimers = [], napp = null;
 const later = (fn, ms) => roomTimers.push(setTimeout(fn, ms));
-function clearRoom() { roomTimers.forEach(t => { clearTimeout(t); clearInterval(t); }); roomTimers = []; napp = null; if (wardrobe) { wardrobe.box.remove(); wardrobe = null; } }
+function clearRoom() { roomTimers.forEach(t => { clearTimeout(t); clearInterval(t); }); roomTimers = []; napp = null; if (wardrobe) { removeEventListener('resize', wardrobe.onResize); wardrobe.box.remove(); wardrobe = null; } }
 
 function el(cls, html = '', tag = 'div') { const d = document.createElement(tag); d.className = cls; d.innerHTML = html; return d; }
 
@@ -1011,10 +1011,18 @@ function layoutFamily(room, fam, people) {
   const padL = Math.max(bed ? bed.offsetLeft + bed.offsetWidth * 1.02 : 0, st ? st.offsetLeft + st.offsetWidth * .8 : 0, W * .03);
   // stående: familjen står ovanför spelknappen (se CSS), så den behöver ingen plats bredvid
   const wd = room.querySelector('.wardrobe');
-  const padR = Math.max(toy && W > H ? W - toy.offsetLeft + W * .02 : W * .03, wd && W > H ? W - wd.offsetLeft + W * .01 : 0);
-  fam.style.paddingLeft = padL + 'px'; fam.style.paddingRight = padR + 'px';
   const sum = people.reduce((a, p) => a + (p.size || 1), 0) || 1, gap = H * .02;
-  const fit = (W - padL - padR - gap * people.length) / (sum * 100 / 168) * 1.08;
+  const fitFor = pr => (W - padL - pr - gap * people.length) / (sum * 100 / 168) * 1.08;
+  let padR = toy && W > H ? W - toy.offsetLeft + W * .02 : W * .03;
+  // garderoben får en egen plats bredvid familjen – om inte familjen då blir för liten,
+  // då står de framför den (garderoben flyttas bakåt mot väggen, se .wardrobe.back i CSS)
+  if (wd) wd.classList.remove('back'); // mät i vanligt läge
+  const padW = wd && W > H ? Math.max(padR, W - wd.offsetLeft + W * .01) : padR;
+  const roomy = fitFor(padW) >= H * .34;
+  if (roomy) padR = padW;
+  if (wd) wd.classList.toggle('back', !roomy && W > H);
+  fam.style.paddingLeft = padL + 'px'; fam.style.paddingRight = padR + 'px';
+  const fit = fitFor(padR);
   const fh = Math.min(H * (people.length > 2 ? .46 : .4), fit);
   // minst 26 % av höjden – men aldrig bredare än rummet (stående skärm)
   room.style.setProperty('--fh', Math.min(Math.max(H * .26, fh), fit) + 'px');
@@ -1030,20 +1038,26 @@ function renderFig(f) {
   if (f.classList.contains('hammering')) f.querySelector('svg').insertAdjacentHTML('beforeend', art2.hammerArm(p.shirt || '#f7f4ed', p.skin));
 }
 let wardrobe = null;
+// Zooma in på plagget: viewBox runt det som ritats i <g class="garment">
+function fitGarment(holder) {
+  const svg = holder.querySelector('svg'), g = svg && svg.querySelector('.garment');
+  if (!g) return;
+  const b = g.getBBox();
+  if (!b.width || !b.height) return;
+  const s = Math.max(b.width, b.height) * 1.12, cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+  svg.setAttribute('viewBox', `${(cx - s / 2).toFixed(1)} ${(cy - s / 2).toFixed(1)} ${s.toFixed(1)} ${s.toFixed(1)}`);
+}
 function openWardrobe(wd, people) {
   if (wardrobe || busy) return;
   wd.classList.add('open');
   sfx.open();
-  let who = people[0], part = partsFor(who).includes('top') ? 'top' : 'head';
+  let who = people[0];
   const box = el('wr', `<div class="wr-box">
       <div class="wr-who"></div>
-      <div class="wr-mirror"><div class="wr-glass"><div class="wr-fig"></div></div>
-        <button class="wr-dice" aria-label="Slumpa kläder">🎲</button><button class="wr-reset" aria-label="Vanliga kläder">🔄</button></div>
-      <div class="wr-tabs"></div>
-      <div class="wr-grid"></div>
+      <div class="wr-stage"><div class="wr-glass"><div class="wr-fig"></div></div><div class="wr-slots"></div></div>
     </div><button class="wr-done" aria-label="Klar">✔</button>`);
   const $w = s => box.querySelector(s);
-  const whoEl = $w('.wr-who'), tabs = $w('.wr-tabs'), grid = $w('.wr-grid'), fig = $w('.wr-fig');
+  const whoEl = $w('.wr-who'), slots = $w('.wr-slots'), fig = $w('.wr-fig');
   const sel = () => outfits.get(who) || {};
   const updateRoom = () => roomEl.querySelectorAll('.room .fig').forEach(f => f._person === who && renderFig(f));
   const drawFig = (jump) => { fig.innerHTML = art.personSVG(dressed(who)); if (jump) restart(fig, 'jump'); };
@@ -1054,60 +1068,91 @@ function openWardrobe(wd, people) {
       b.setAttribute('aria-label', p.name);
       b.addEventListener('tap', () => {
         if (p === who) return;
-        who = p; if (!partsFor(who).includes(part)) part = 'head';
+        who = p;
         p.kind === 'dog' ? sfx.bark() : p.kind === 'cat' ? sfx.meow() : p.kind === 'ghost' ? sfx.boo() : sfx.boing(i * 2);
         drawAll(true);
       });
       whoEl.append(b);
     });
   };
-  const drawTabs = () => {
-    tabs.innerHTML = '';
-    partsFor(who).forEach((pt, i) => {
-      const b = el('wr-tab' + (pt === part ? ' on' : ''), PART_ICON[pt], 'button');
-      b.setAttribute('aria-label', { head: 'Huvud', top: 'Tröja', legs: 'Byxor och skor' }[pt]);
-      b.addEventListener('tap', () => { if (pt === part) return; part = pt; sfx.pling(i * 2); drawTabs(); drawGrid(); });
-      tabs.append(b);
-    });
-  };
-  const drawGrid = () => {
-    grid.innerHTML = '';
-    grid.className = 'wr-grid p-' + part;
-    grid.scrollTop = 0;
-    const cur = sel()[part] || 'vanlig';
-    choicesFor(who, part).forEach((c, i) => {
-      const look = wear(who, { ...sel(), [part]: c.id });
-      const b = el('wr-item' + (c.id === cur ? ' on' : ''), art.personSVG(look, { head: part === 'head' }), 'button');
-      b.setAttribute('aria-label', c.name);
-      b.addEventListener('tap', e => {
-        outfits.set(who, { ...sel(), [part]: c.id });
-        grid.querySelectorAll('.wr-item.on').forEach(x => x.classList.remove('on'));
-        b.classList.add('on');
-        sfx.pling(i % 8); setTimeout(() => sfx.boing(4), 90);
-        burst(e.detail.x, e.detail.y, { n: 8, r: 50 });
-        drawFig(true); drawWho(); updateRoom();
+  // Ett plagg i taget per del. Man drar åt sidan för att byta; grannarna kikar fram i kanterna.
+  const makeSlot = (part, k) => {
+    const slot = el('wr-slot p-' + part), track = el('wr-track');
+    slot.setAttribute('aria-label', { head: 'Huvud', top: 'Tröja', legs: 'Byxor och skor' }[part]);
+    slot.append(track);
+    const list = () => choicesFor(who, part);
+    const idx = () => Math.max(0, list().findIndex(c => c.id === (sel()[part] || 'vanlig')));
+    // --gw = plaggets bredd i % av kortet (CSS); mitten-läget visar det valda plagget
+    const gw = () => parseFloat(getComputedStyle(slot).getPropertyValue('--gw')) || 56, mid = () => (100 - gw()) / 2 - gw();
+    const move = (pct, dx = 0, anim = false) => {
+      track.style.transition = anim ? 'transform .26s cubic-bezier(.3,1.2,.5,1)' : 'none';
+      track.style.transform = `translateX(calc(${pct}% + ${dx}px))`;
+    };
+    const render = () => {
+      const l = list(), i = idx(), n = l.length;
+      track.innerHTML = '';
+      [-1, 0, 1].forEach(o => {
+        const g = el('wr-g' + (o ? '' : ' on'), garmentFor(who, part, l[(i + o + n) % n].id));
+        track.append(g); fitGarment(g);
       });
-      grid.append(b);
+      move(mid());
+    };
+    let x0 = null, dx = 0, lock = false;
+    slot.addEventListener('pointerdown', e => {
+      if (lock) return;
+      x0 = e.clientX; dx = 0;
+      try { slot.setPointerCapture(e.pointerId); } catch (_) {}
     });
+    slot.addEventListener('pointermove', e => {
+      if (x0 === null) return;
+      dx = e.clientX - x0;
+      move(mid(), dx);
+    });
+    const up = () => {
+      if (x0 === null) return;
+      x0 = null;
+      const w = slot.clientWidth * gw() / 100;
+      if (Math.abs(dx) < 12) { move(mid(), 0, true); restart(slot, 'nudge'); sfx.click(); return; }
+      if (Math.abs(dx) < w * 0.22) { move(mid(), 0, true); return; }
+      const dir = dx < 0 ? 1 : -1, l = list(), n = l.length, c = l[(idx() + dir + n) % n];
+      lock = true;
+      move(mid() - dir * gw(), 0, true);
+      sfx.rustle();
+      setTimeout(() => {
+        lock = false;
+        const next = { ...sel(), [part]: c.id };
+        if (PARTS.every(pt => !next[pt] || next[pt] === 'vanlig')) outfits.delete(who); else outfits.set(who, next);
+        render();
+        sfx.pling(k * 3 + 1); setTimeout(() => sfx.boing(4), 90);
+        const r = slot.getBoundingClientRect();
+        burst(r.left + r.width / 2, r.top + r.height / 2, { n: 8, r: 50 });
+        drawFig(true); drawWho(); updateRoom();
+      }, 260);
+    };
+    slot.addEventListener('pointerup', up);
+    slot.addEventListener('pointercancel', up);
+    return { slot, render };
   };
-  const drawAll = (jump) => { drawFig(jump); drawWho(); drawTabs(); drawGrid(); };
-  $w('.wr-dice').addEventListener('tap', e => {
-    outfits.set(who, randomSel(who));
-    sfx.giggle(); burst(e.detail.x, e.detail.y, { n: 12, r: 70 });
-    drawAll(true); updateRoom();
-  });
-  $w('.wr-reset').addEventListener('tap', () => { outfits.delete(who); sfx.poof(); drawAll(true); updateRoom(); });
+  const drawSlots = () => {
+    slots.innerHTML = '';
+    slots.className = 'wr-slots' + (partsFor(who).length === 1 ? ' one' : '');
+    partsFor(who).forEach((part, k) => { const s = makeSlot(part, k); slots.append(s.slot); s.render(); });
+  };
+  const drawAll = (jump) => { drawFig(jump); drawWho(); drawSlots(); };
   $w('.wr-fig').addEventListener('tap', e => { restart(fig, 'jump'); sfx.boing(3); hearts(e.detail.x, e.detail.y); });
   box.querySelector('.wr-done').addEventListener('tap', closeWardrobe);
   box.addEventListener('tap', e => { if (e.target === box) closeWardrobe(); });
-  wardrobe = { box, wd };
+  const onResize = () => drawSlots(); // skärmen vreds: plaggen ritas om i rätt läge
+  addEventListener('resize', onResize);
+  wardrobe = { box, wd, onResize };
   back.hidden = true; // ✔ stänger garderoben
-  drawAll(false);
   roomEl.append(box);
+  drawAll(false);
 }
 function closeWardrobe() {
   if (!wardrobe) return false;
-  const { box, wd } = wardrobe;
+  const { box, wd, onResize } = wardrobe;
+  removeEventListener('resize', onResize);
   wardrobe = null;
   back.hidden = state === 'world';
   box.classList.add('out');
