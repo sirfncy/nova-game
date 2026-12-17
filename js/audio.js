@@ -62,5 +62,8 @@ export const sfx = {
   bleat() { tone(700, { dur: 0.16, type: 'triangle', vol: 0.14, to: 980 }); tone(880, { at: 0.18, dur: 0.22, type: 'triangle', vol: 0.12, to: 640 }); },
   jingle() { [0, 0.09, 0.18, 0.27, 0.36, 0.45, 0.6, 0.69, 0.78].forEach((t, i) => { tone(2600 + (i % 3) * 300, { at: t, dur: 0.12, type: 'triangle', vol: 0.07, to: 2300 }); tone(5200, { at: t, dur: 0.05, vol: 0.02 }); }); },
   hoho() { [0, 0.32, 0.64].forEach(t => { tone(150, { at: t, dur: 0.24, type: 'sawtooth', vol: 0.1, to: 115 }); tone(300, { at: t, dur: 0.22, type: 'triangle', vol: 0.12, to: 230 }); }); },
+  thunder() { tone(55, { dur: 1.6, type: 'sawtooth', vol: 0.09, to: 35 }); tone(80, { at: 0.1, dur: 1.2, type: 'triangle', vol: 0.12, to: 40 }); tone(110, { at: 0.35, dur: 0.9, type: 'square', vol: 0.03, to: 50 }); },
+  yip() { [0, 0.16].forEach(t => tone(1100, { at: t, dur: 0.12, type: 'triangle', vol: 0.16, to: 1600 })); },
+  quack() { tone(420, { dur: 0.16, type: 'sawtooth', vol: 0.1, to: 300 }); tone(260, { dur: 0.16, type: 'square', vol: 0.05, to: 200 }); },
   win() { [0, 2, 4, 7, 4, 7].forEach((n, i) => tone(MAJ[n], { at: i * 0.13, dur: 0.45, vol: 0.25 })); tone(1318.5, { at: 0.85, dur: 0.8, vol: 0.2 }); }
 };

@@ -15,6 +15,7 @@ import trucks from './games/trucks.js';
 import ghosts from './games/ghosts.js';
 import { choicesFor, partsFor, wear, garmentFor, wardrobeSVG, PARTS } from './wardrobe.js';
 import * as edges from './edges.js';
+import { initExtras, isRaining, dropGift } from './extras.js';
 
 const GAMES = { puzzle, bubbles, xylophone, shapes, digger, feed, count, trucks, ghosts };
 const LEVELS = { puzzle: 4, bubbles: 6, xylophone: 6, shapes: 6, digger: 6, feed: 6, count: 6, trucks: 6, ghosts: 6 };
@@ -683,7 +684,7 @@ setTimeout(birdBy, 24000);
 // ---------- Ibland snöar det (och snön lägger sig på marken) – då kommer jultomten och landar på Novas hus ----------
 let snowing = false, santa = null, melt = 0;
 function snowfall() {
-  if (snowing || state !== 'world' || document.hidden) return;
+  if (snowing || isRaining() || state !== 'world' || document.hidden) return;
   snowing = true;
   const sn = document.createElement('div');
   sn.className = 'snow';
@@ -732,7 +733,8 @@ function santaComes() {
     sfx.hoho();
     const r = s.getBoundingClientRect();
     burst(r.left + r.width * .3, r.bottom, { n: 14, r: 70, colors: ['#fff', '#eef6ff', '#dbe9f7'] });
-    flyer('🎅', r.left + r.width * .25, r.top, { dy: -50, size: 6, dur: 1600 });
+    floatUp('🎅', r.left + r.width * .25, r.top, 6, 1600);
+    setTimeout(() => s.isConnected && dropGift(lot, s), 900); // tomten lämnar ett paket vid dörren
   };
   s.addEventListener('tap', () => {
     if (s._gone) return;
@@ -940,6 +942,8 @@ async function iris(x, y, mid) {
 
 // ---------- Knacka och gå in ----------
 let busy = false, state = 'world', current = null, upstairs = false;
+// Skydd: om något skulle hänga sig och 'busy' aldrig släpps, släpp den efter en stund så man aldrig fastnar
+{ let since = 0; setInterval(() => { if (!busy) { since = 0; return; } since = since || Date.now(); if (Date.now() - since > 6000) { busy = false; since = 0; irisEl.style.pointerEvents = 'none'; } }, 1000); }
 
 async function knock(h, lot, btn) {
   if (busy) return;
@@ -1771,7 +1775,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const done = () => setTimeout(hideSplash, Math.max(0, 700 - (performance.now() - t0)));
   navigator.serviceWorker.register('sw.js').then(reg => {
     if (!had) return done();
-    const failsafe = setTimeout(done, 8000);
+    const failsafe = setTimeout(done, 2500); // vänta inte länge på uppdateringskollen
     return reg.update().then(() => {
       if (reg.installing || reg.waiting) { $('.sp-txt').textContent = 'Uppdaterar…'; } // sidan laddas om när nya versionen tagit över
       else { clearTimeout(failsafe); done(); }
@@ -1780,3 +1784,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   // Kolla efter ny version när appen kommer tillbaka från bakgrunden
   document.addEventListener('visibilitychange', () => { if (!document.hidden) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
 } else setTimeout(hideSplash, 600);
+
+// Dag/natt, regn, djur som går förbi, rösten som säger namnen
+initExtras({ state: () => state, world, street, scroller, floatUp });
+if (location.hostname === "localhost") window.__main = { snowfall, santaComes };

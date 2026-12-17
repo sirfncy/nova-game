@@ -37,4 +37,10 @@ Lägg även nya filer i `FILES` i `sw.js` och höj `CACHE`-versionen, så de fun
 - Appikonen ritas i `design/icon.html` och renderas till `icons/nova-*.png`. Byter du ikon: nytt filnamn eller ny `?v=`, och ta bort + lägg till appen på hemskärmen igen (iPad uppdaterar inte ikonen själv).
 - `js/wardrobe.js` garderoben: utklädnader i tre delar (huvud, tröja, byxor+skor). Lägg till fler i `COSTUMES`. I garderoben visas ett plagg per del (huvud, tröja, ben); plaggen är slumpade, och man drar plagget till personen i spegeln för att ta på det, och då dyker nästa plagg upp. Kläderna sitter kvar tills spelet startar om
 - Ibland snöar det och snön lägger sig på gräset. Då kommer jultomten i sin släde med renar och landar på Novas hus; trycker man på honom flyger han iväg.
+- `js/extras.js` extra liv i byn:
+  - Dag och natt: ibland blir det natt med måne, stjärnor och tända fönster, och figurerna gäspar. Trycker man på solen eller månen byter man direkt.
+  - Regn: pölar man kan plaska i, en mjuk åska, och en regnbåge efteråt.
+  - Djur vandrar förbi: igelkott, räv, hare och ankfamilj. Trycker man på dem gör de något roligt.
+  - En svensk röst säger namnet på den man trycker på.
+  - Tomten lämnar ett paket vid dörren med en överraskning i.
 - `js/games/*.js` ett minispel per fil: `export default function start(root, ctx)`; `ctx.win({exit})` ger konfetti/stjärna

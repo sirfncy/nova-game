@@ -77,7 +77,7 @@ function catSVG(p, head, attrs = '') {
     <path d="M50 75 V84 M43.5 76.5 L44.8 84 M56.5 76.5 L55.2 84 M24 92 Q29 93 31 97 M76 92 Q71 93 69 97" stroke="${st}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".75"/>
     <ellipse cx="50" cy="106" rx="12" ry="8.5" fill="${ch}"/>
     <ellipse cx="32.5" cy="104" rx="4.4" ry="2.8" fill="#ff9aa8" opacity=".35"/><ellipse cx="67.5" cy="104" rx="4.4" ry="2.8" fill="#ff9aa8" opacity=".35"/>
-    ${eye(38.5)}${eye(61.5)}
+    <g class="eyes">${eye(38.5)}${eye(61.5)}</g>
     <path d="M46.2 100 Q50 98.4 53.8 100 Q52.4 104 50 105 Q47.6 104 46.2 100Z" fill="${nose}"/>
     <path d="M50 105 V107.4 M50 107.4 Q46.4 111 42.8 108 M50 107.4 Q53.6 111 57.2 108" stroke="#5a4048" stroke-width="1.7" fill="none" stroke-linecap="round"/>
     <path d="M30 104 L14 100.5 M30 107 L14 108.5 M70 104 L86 100.5 M70 107 L86 108.5" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".85"/>
@@ -321,7 +321,7 @@ function softPersonSVG(p, head, attrs, only) {
     ${ears}
     <path d="${face}" fill="${SK}"/>${stubble}${beard}${sideburns}
     ${front}${shades}
-    ${brows}${eyes}${lashes}${crinkles}${nose}${cheeks}${freck}
+    ${brows}<g class="eyes">${eyes}${lashes}</g>${crinkles}${nose}${cheeks}${freck}
     ${moustache}${mouth}${goatee}${glasses}${W.head || ''}
   </g>
 </svg>`;
@@ -346,7 +346,7 @@ function ghostSVG(p, head, attrs = '') {
       <path d="M70 52 Q83 62 83 88 V150 Q77 142 72 146 Q78 120 76 90 Q76 68 70 52Z" fill="${sh}" opacity=".55"/>
       <path d="M26 66 Q30 52 42 48" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".8"/>
       <ellipse cx="31" cy="92" rx="6" ry="4" fill="${ch}" opacity=".7"/><ellipse cx="69" cy="92" rx="6" ry="4" fill="${ch}" opacity=".7"/>
-      ${eye(39)}${eye(61)}${mouth}${extra}
+      <g class="eyes">${eye(39)}${eye(61)}</g>${mouth}${extra}
     </g></svg>`;
 }
 
