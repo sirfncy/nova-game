@@ -708,3 +708,51 @@ export function swingSVG() {
       <rect x="48" y="126" width="64" height="12" rx="6" fill="#ff8fab"/><rect x="48" y="126" width="64" height="5" rx="2.5" fill="#ffb3c6"/></g>
     <circle cx="66" cy="20" r="4" fill="#3a3d45"/><circle cx="94" cy="20" r="4" fill="#3a3d45"/></svg>`;
 }
+
+// Jultomten i sin släde med två renar (åker åt höger). viewBox 0 0 340 140, medarna ligger vid y≈128.
+export function sleighSVG() {
+  const deer = (x, y, lead) => `<g class="deer">
+    <path d="M${x - 30} ${y + 2} q30 -22 52 -4" stroke="#7a4a22" stroke-width="3" fill="none"/>
+    <g class="legs-b"><path d="M${x - 16} ${y + 10} l-8 22 M${x + 14} ${y + 10} l-4 23" stroke="#6b4220" stroke-width="5" stroke-linecap="round"/></g>
+    <ellipse cx="${x}" cy="${y}" rx="26" ry="13" fill="#a8703c"/>
+    <ellipse cx="${x - 2}" cy="${y + 5}" rx="16" ry="6" fill="#e9d3b0"/>
+    <path d="M${x - 26} ${y - 4} q-8 -2 -10 4 q6 2 10 0z" fill="#fff"/>
+    <g class="legs-f"><path d="M${x - 12} ${y + 10} l6 23 M${x + 18} ${y + 8} l10 22" stroke="#8a5a2c" stroke-width="5" stroke-linecap="round"/></g>
+    <path d="M${x + 18} ${y - 6} q8 -14 16 -22 l8 6 q-6 10 -12 22z" fill="#a8703c"/>
+    <ellipse cx="${x + 38}" cy="${y - 26}" rx="13" ry="9" fill="#a8703c"/>
+    <ellipse cx="${x + 49}" cy="${y - 23}" rx="6" ry="5" fill="${lead ? '#ff2e2e' : '#3b2414'}"/>
+    ${lead ? `<circle cx="${x + 49}" cy="${y - 23}" r="10" fill="#ff5a5a" opacity=".25"/><circle cx="${x + 47}" cy="${y - 25}" r="1.8" fill="#fff"/>` : ''}
+    <circle cx="${x + 38}" cy="${y - 29}" r="2.4" fill="#222"/>
+    <path d="M${x + 28} ${y - 30} q-6 -4 -9 2 q4 2 9 0z" fill="#8a5a2c"/>
+    <path d="M${x + 32} ${y - 34} q-4 -14 -14 -18 M${x + 26} ${y - 46} l-8 -2 M${x + 29} ${y - 40} l-9 2 M${x + 38} ${y - 35} q2 -14 12 -18 M${x + 45} ${y - 47} l7 -4 M${x + 42} ${y - 41} l8 1" stroke="#7a5432" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    <path d="M${x + 16} ${y - 8} q6 6 16 -2" stroke="#d1322e" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="${x + 24}" cy="${y - 2}" r="3.5" fill="#ffd23f"/>
+  </g>`;
+  return `<svg viewBox="0 0 340 140" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+    <path d="M100 92 Q170 70 200 70 M100 92 Q230 72 266 62" stroke="#7a4a22" stroke-width="3" fill="none"/>
+    ${deer(208, 76, false)}${deer(276, 66, true)}
+    <g class="slede">
+      <path d="M14 128 H118 q16 0 18 -12" stroke="#c9a227" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M34 116 v12 M96 116 v12" stroke="#c9a227" stroke-width="4"/>
+      <path d="M30 30 q-8 4 -6 14" stroke="#6b3e1e" stroke-width="0" fill="none"/>
+      <ellipse cx="40" cy="58" rx="24" ry="22" fill="#8b5a2b"/><path d="M32 38 q8 -10 18 0" stroke="#6b3e1e" stroke-width="4" fill="none"/>
+      <rect x="28" y="40" width="10" height="12" rx="2" fill="#4fb3ff"/><rect x="42" y="44" width="11" height="10" rx="2" fill="#ffd23f"/><path d="M47.5 44 v10" stroke="#e0412f" stroke-width="2"/>
+      <g class="tomte">
+        <path d="M60 92 q0 -40 26 -42 q24 2 24 42z" fill="#e0242d"/>
+        <path d="M66 70 q20 10 40 0" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <circle cx="86" cy="42" r="15" fill="#f6d3b8"/>
+        <path d="M70 44 q16 34 32 0 q-6 6 -16 6 q-10 0 -16 -6z" fill="#fff"/>
+        <path d="M80 50 q6 4 12 0" stroke="#e8e8e8" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <circle cx="81" cy="39" r="2" fill="#222"/><circle cx="92" cy="39" r="2" fill="#222"/>
+        <circle cx="86" cy="44" r="3" fill="#f08a8a"/>
+        <path d="M70 34 q14 -30 34 -8 q6 8 14 6" fill="#e0242d"/><path d="M70 34 q14 -30 34 -8 q6 8 14 6 l-2 4 q-10 0 -16 -6 q-14 -6 -30 8z" fill="#e0242d"/>
+        <rect x="68" y="30" width="38" height="8" rx="4" fill="#fff"/><circle cx="118" cy="34" r="5" fill="#fff"/>
+        <g class="vink"><path d="M104 66 q14 -6 18 -22" stroke="#e0242d" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="122" cy="42" r="6" fill="#2b2d33"/></g>
+      </g>
+      <path d="M14 70 Q12 112 40 116 H112 Q132 114 134 92 Q136 76 122 76 H58 Q40 76 38 62 Q30 56 14 70Z" fill="#d1222b"/>
+      <path d="M22 76 Q22 106 44 108 H110 Q124 106 126 92" stroke="#ffd23f" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M14 70 Q24 60 38 62" stroke="#ffd23f" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="74" cy="94" r="5" fill="#ffd23f"/>
+    </g>
+  </svg>`;
+}

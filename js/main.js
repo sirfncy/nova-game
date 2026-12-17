@@ -680,6 +680,82 @@ function poop(b) {
   setTimeout(() => { birdBy(); scheduleBird(); }, rnd(30000, 60000));
 })();
 setTimeout(birdBy, 24000);
+// ---------- Ibland snöar det (och snön lägger sig på marken) – då kommer jultomten och landar på Novas hus ----------
+let snowing = false, santa = null, melt = 0;
+function snowfall() {
+  if (snowing || state !== 'world' || document.hidden) return;
+  snowing = true;
+  const sn = document.createElement('div');
+  sn.className = 'snow';
+  sn.innerHTML = Array.from({ length: 70 }, () => {
+    const s = rnd(.6, 1.7).toFixed(2);
+    return `<i style="left:${rnd(0, 100).toFixed(1)}%;width:${s}vh;height:${s}vh;opacity:${rnd(.6, 1).toFixed(2)};animation-duration:${rnd(7, 13).toFixed(1)}s,${rnd(1.8, 3.5).toFixed(1)}s;animation-delay:-${rnd(0, 13).toFixed(1)}s,-${rnd(0, 3.5).toFixed(1)}s"></i>`;
+  }).join('');
+  world.append(sn);
+  requestAnimationFrame(() => sn.classList.add('on'));
+  clearTimeout(melt);
+  document.body.classList.add('snowy');
+  setTimeout(santaComes, 2500);
+  setTimeout(() => {
+    sn.classList.remove('on'); snowing = false;
+    setTimeout(() => sn.remove(), 3500);
+    melt = setTimeout(() => document.body.classList.remove('snowy'), 45000); // snön på marken smälter efter ett tag
+  }, rnd(40000, 60000));
+}
+function santaComes() {
+  if (santa || state !== 'world') return;
+  const lot = street.querySelector('.lot[data-id="nova"]'), house = lot && lot.querySelector('.house');
+  if (!house) return;
+  const s = document.createElement('button');
+  s.className = 'xmas flying';
+  s.setAttribute('aria-label', 'Jultomten');
+  s.innerHTML = art2.sleighSVG();
+  lot.append(s);
+  santa = s;
+  // landa på nocken (y≈84 av 340 i husbilden), medarna ligger vid y=128 av 140 i slädbilden
+  const lr = lot.getBoundingClientRect(), hr = house.getBoundingClientRect(), sh = s.offsetHeight, sw = s.offsetWidth;
+  const x = hr.left + hr.width * .3, ridge = hr.top + hr.height * 84 / 340;
+  s.style.left = (x - lr.left) + 'px';
+  s.style.top = (ridge - lr.top - sh * 128 / 140) + 'px';
+  const dx = -(x + sw + 40), dy = -(ridge + 60);
+  sfx.jingle();
+  const land = s.animate([
+    { translate: `${dx}px ${dy}px` },
+    { translate: `${dx * .45}px ${dy * .5}px`, offset: .5 },
+    { translate: `0px ${-vhPx(4)}px`, offset: .85 },
+    { translate: '0px 0px' }
+  ], { duration: 6500, easing: 'ease-out' });
+  const jingles = setInterval(() => sfx.jingle(), 1600);
+  land.onfinish = () => {
+    clearInterval(jingles);
+    s.classList.remove('flying');
+    sfx.hoho();
+    const r = s.getBoundingClientRect();
+    burst(r.left + r.width * .3, r.bottom, { n: 14, r: 70, colors: ['#fff', '#eef6ff', '#dbe9f7'] });
+    flyer('🎅', r.left + r.width * .25, r.top, { dy: -50, size: 6, dur: 1600 });
+  };
+  s.addEventListener('tap', () => {
+    if (s._gone) return;
+    s._gone = true;
+    land.cancel(); clearInterval(jingles);
+    s.classList.add('flying');
+    sfx.hoho(); sfx.jingle();
+    const r = s.getBoundingClientRect();
+    hearts(r.left + r.width / 2, r.top);
+    const fx = innerWidth - r.left + 60, fy = -(r.bottom + 60);
+    s.animate([
+      { translate: '0px 0px' },
+      { translate: `${vhPx(6)}px ${-vhPx(10)}px`, offset: .2 },
+      { translate: `${fx}px ${fy}px` }
+    ], { duration: 3800, easing: 'ease-in', fill: 'forwards' }).onfinish = () => { s.remove(); santa = null; };
+    const more = setInterval(() => sfx.jingle(), 1400);
+    setTimeout(() => clearInterval(more), 3600);
+  });
+}
+(function scheduleSnow() {
+  setTimeout(() => { snowfall(); scheduleSnow(); }, rnd(90000, 180000));
+})();
+setTimeout(snowfall, 35000);
 (function schedule() {
   setTimeout(() => { driveBy(); schedule(); }, rnd(20000, 38000));
 })();
@@ -1130,7 +1206,7 @@ function liftWardrobe(wd, fam) {
 }
 
 // ---------- Garderoben ----------
-// Kläderna gäller tills man går ut ur huset: person -> { head, top, legs } (dräkt-id per del)
+// Kläderna sitter kvar tills spelet startar om: person -> { head, top, legs } (dräkt-id per del)
 const outfits = new Map();
 // Hoho blir lite rundare för varje onyttighet han äter (tills man går ut ur huset)
 const fatness = new Map();
@@ -1649,7 +1725,7 @@ back.addEventListener('tap', () => {
     busy = true;
     iris(x, y, () => {
       clearRoom();
-      outfits.clear(); fatness.clear(); // kläderna (och Hohos mage) stannar i huset
+      fatness.clear(); // Hohos mage stannar i huset – kläderna sitter kvar tills spelet startar om
       setState('world');
       roomEl.innerHTML = '';
     }).then(() => { busy = false; });

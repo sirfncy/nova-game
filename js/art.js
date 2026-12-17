@@ -389,7 +389,7 @@ export const door = (x, y, w, h, c, extra = "") => {
 
 export function houseSVG(h) {
   const { wall, roof, door: dc } = h;
-  const W = h.style === 'pool' ? 880 : h.style === 'villa' ? 480 : h.style === 'tower' ? 520 : 360;
+  const W = h.style === 'pool' ? 880 : h.style === 'villa' ? 600 : h.style === 'tower' ? 520 : 360;
   const shadow = `<ellipse cx="${W / 2}" cy="334" rx="${W / 2 - 8}" ry="10" fill="rgba(0,0,0,.14)"/>`;
   let inner = '';
   switch (h.style) {
@@ -429,27 +429,27 @@ export function houseSVG(h) {
         <rect x="${cx - 40}" y="326" width="80" height="8" rx="3" fill="#9a9ea6"/>`; break;
     }
     case 'villa': { // långt enplanshus med solceller (familjen Seres)
-      const panels = [0, 1].map(r => Array.from({ length: 10 }, (_, i) => {
+      const panels = [0, 1].map(r => Array.from({ length: 14 }, (_, i) => {
         const y = 102 + r * 34, x = 100 + i * 29 - r * 8;
         return `<rect x="${x}" y="${y}" width="27" height="31" rx="1.5" fill="#1b2335"/><path d="M${x + 3} ${y + 4} L${x + 9} ${y + 4}" stroke="#5f7aa8" stroke-width="2" opacity=".6" stroke-linecap="round"/>`;
       }).join('')).join('');
-      const stones = Array.from({ length: 46 }, (_, i) => `<ellipse cx="${18 + i * 10 + (i % 2) * 3}" cy="${322 + (i % 3) * 3}" rx="6" ry="4.5" fill="${['#9aa0a8', '#b5bac1', '#868c95'][i % 3]}"/>`).join('');
-      inner = `<path d="M14 186 L76 86 H404 L466 186Z" fill="${roof}" stroke="${roof}" stroke-width="10" stroke-linejoin="round"/>
-        <path d="M76 86 H404" stroke="#3d4048" stroke-width="5" stroke-linecap="round"/>
+      const stones = Array.from({ length: 58 }, (_, i) => `<ellipse cx="${18 + i * 10 + (i % 2) * 3}" cy="${322 + (i % 3) * 3}" rx="6" ry="4.5" fill="${['#9aa0a8', '#b5bac1', '#868c95'][i % 3]}"/>`).join('');
+      inner = `<path d="M14 186 L76 86 H524 L586 186Z" fill="${roof}" stroke="${roof}" stroke-width="10" stroke-linejoin="round"/>
+        <path d="M76 86 H524" stroke="#3d4048" stroke-width="5" stroke-linecap="round"/>
         ${panels}
-        <rect x="40" y="182" width="400" height="150" rx="6" fill="${wall}"/>
-        <rect x="40" y="182" width="400" height="10" fill="#000" opacity=".06"/>
-        <path d="M48 188 V318 M432 188 V318" stroke="#3a3d45" stroke-width="3"/>
-        ${win(62, 208, 60, 54, false)}${win(140, 208, 28, 54, false)}${win(270, 208, 46, 44, false)}${win(328, 208, 46, 44, false)}${win(388, 208, 38, 44, false)}
-        ${door(196, 222, 58, 110, dc, `<g fill="#bfe6ff" stroke="#e4e4de" stroke-width="2"><rect x="203" y="232" width="18" height="38" rx="3"/><rect x="229" y="232" width="18" height="38" rx="3"/></g>
+        <rect x="40" y="182" width="520" height="150" rx="6" fill="${wall}"/>
+        <rect x="40" y="182" width="520" height="10" fill="#000" opacity=".06"/>
+        <path d="M48 188 V318 M552 188 V318" stroke="#3a3d45" stroke-width="3"/>
+        ${win(62, 208, 60, 54, false)}${win(140, 208, 28, 54, false)}${win(390, 208, 46, 44, false)}${win(448, 208, 46, 44, false)}${win(508, 208, 38, 44, false)}
+        <g transform="translate(60 0)">${door(196, 222, 58, 110, dc, `<g fill="#bfe6ff" stroke="#e4e4de" stroke-width="2"><rect x="203" y="232" width="18" height="38" rx="3"/><rect x="229" y="232" width="18" height="38" rx="3"/></g>
           <path d="M203 232 L221 251 L203 270 M221 232 L203 251 L221 270 M229 232 L247 251 L229 270 M247 232 L229 251 L247 270" stroke="#fff" stroke-width="2" fill="none"/>
           <rect x="203" y="278" width="18" height="42" rx="3" fill="none" stroke="#e4e4de" stroke-width="2"/><rect x="229" y="278" width="18" height="42" rx="3" fill="none" stroke="#e4e4de" stroke-width="2"/>`)}
         <rect x="180" y="234" width="8" height="12" rx="2" fill="#2b2d33"/><rect x="262" y="234" width="8" height="12" rx="2" fill="#2b2d33"/>
         <rect x="118" y="294" width="66" height="22" rx="7" fill="#9fb0a6"/><rect x="118" y="284" width="66" height="14" rx="6" fill="#b4c4ba"/>
         <path d="M172 314 Q166 290 178 280 Q186 292 180 314Z M276 314 Q272 292 284 284 Q292 296 284 314Z" fill="#6fae7a"/>
         <rect x="170" y="306" width="16" height="14" rx="3" fill="#8a8f98"/><rect x="274" y="306" width="16" height="14" rx="3" fill="#8a8f98"/>
-        <circle cx="178" cy="304" r="5" fill="#d96c9a"/><circle cx="283" cy="304" r="5" fill="#e48aa8"/>
-        <g fill="#fff">${[444, 454, 464, 474].map(x => `<path d="M${x} 330 V300 l3 -4 l3 4 V330Z"/>`).join('')}<rect x="440" y="306" width="40" height="4"/><rect x="440" y="320" width="40" height="4"/></g>
+        <circle cx="178" cy="304" r="5" fill="#d96c9a"/><circle cx="283" cy="304" r="5" fill="#e48aa8"/></g>
+        <g fill="#fff">${[564, 574, 584, 594].map(x => `<path d="M${x} 330 V300 l3 -4 l3 4 V330Z"/>`).join('')}<rect x="560" y="306" width="40" height="4"/><rect x="560" y="320" width="40" height="4"/></g>
         ${stones}`; break;
     }
     case 'pool': { // lågt, brett tvåvånings hus i grått med balkong, och en pool bredvid (farmor & farfar)
