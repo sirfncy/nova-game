@@ -23,7 +23,7 @@ export default function start(root, ctx) {
 
   // lerfläckar på karossen (inte på fönster och hjul – ungefär mitt på bilen)
   const spots = [];
-  const PLACES = [[40, 44], [62, 42], [16, 50], [86, 50], [50, 58], [28, 34], [72, 30], [94, 44], [8, 46]];
+  const PLACES = [[40, 44], [62, 42], [20, 48], [84, 50], [50, 58], [28, 34], [72, 30], [90, 44], [14, 40]];
   const places = PLACES.slice(0, Math.max(SPOTS, 5)).sort(() => Math.random() - .5);
   for (let i = 0; i < SPOTS; i++) {
     const m = document.createElement('div');

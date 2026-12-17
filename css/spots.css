@@ -102,3 +102,9 @@ body.night .spot::after { filter: drop-shadow(0 0 1vh #ffd93d); }
   .apple-game .ag-apple { width: 18%; }
   .apple-game .ag-tree { left: 4%; max-width: 72vw; }
 }
+/* äpplet man håller i: lite större, med skugga; korgen lyser när man drar */
+.apple-game > .ag-apple.held { scale: 1.2; z-index: 6; filter: drop-shadow(0 2vh 1.2vh rgba(0,0,0,.25)); }
+.apple-game .ag-apple { touch-action: none; }
+.apple-game .ag-basket.want svg { filter: drop-shadow(0 0 2.5vh #fff6a8) drop-shadow(0 1vh .8vh rgba(0,0,0,.2)); }
+.apple-game .ag-basket.want { animation: agwant 1s ease-in-out infinite alternate; }
+@keyframes agwant { to { transform: scale(1.06); } }

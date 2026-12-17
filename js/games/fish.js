@@ -46,7 +46,7 @@ export default function start(root, ctx) {
     const size = H * (.13 + Math.random() * .04);
     el.style.width = size * 120 / 70 + 'px';
     const dir = Math.random() < .5 ? 1 : -1;
-    const f = { el, c, dir, x: onScreen ? W * (.08 + ((i * .29 + Math.random() * .12) % .7)) : dir > 0 ? -size * 2 : W + size, y: H * (.4 + ((i * .37) % 1) * .3), ph: Math.random() * 6, v: SPEED * (0.8 + Math.random() * .5), gone: false };
+    const f = { el, c, dir, x: onScreen ? W * (.08 + ((i * .29 + Math.random() * .12) % .7)) : dir > 0 ? -size * 2 : W + size, y: H * (.36 + (onScreen ? (i * .37) % 1 : Math.random()) * .22), ph: Math.random() * 6, v: SPEED * (0.8 + Math.random() * .5), gone: false };
     el.addEventListener('tap', () => catchFish(f));
     fish.push(f);
   }

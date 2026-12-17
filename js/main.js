@@ -681,18 +681,19 @@ function birdBy() {
 }
 function poop(b) {
   if (!b.isConnected || state !== 'world') return;
-  const r = b.getBoundingClientRect(), wr = world.getBoundingClientRect(), flip = b.classList.contains('flip');
+  // bajset hamnar på gatan (inte på skärmen), så det följer med när man drar gatan i sidled
+  const r = b.getBoundingClientRect(), wr = street.getBoundingClientRect(), flip = b.classList.contains('flip');
   const x = r.left + r.width * (flip ? .9 : .1) - wr.left, y = r.top + r.height * .6 - wr.top;
   const gy = wr.height - vhPx(rnd(7, 13));
   const d = document.createElement('div');
   d.className = 'birdpoop';
-  world.append(d);
+  street.append(d);
   d.style.translate = `${x}px ${y}px`;
   sfx.pop(7);
   d.animate([{ translate: `${x}px ${y}px` }, { translate: `${x + (flip ? -1 : 1) * vhPx(4)}px ${gy}px` }], { duration: 900, easing: 'cubic-bezier(.5,0,1,1)', fill: 'forwards' }).onfinish = () => {
     sfx.splat();
     d.classList.add('splat');
-    const sx = wr.left + x + (flip ? -1 : 1) * vhPx(4), sy = wr.top + gy;
+    const sr = street.getBoundingClientRect(), sx = sr.left + x + (flip ? -1 : 1) * vhPx(4), sy = sr.top + gy;
     burst(sx, sy, { n: 6, r: 24, colors: ['#fff', '#f2f2ea', '#c9c9bd'] });
     // träffade bajset någon? då säger de till
     const hit = document.elementFromPoint(sx, sy - vhPx(3));
@@ -1899,4 +1900,4 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
 // Dag/natt, regn, djur som går förbi, rösten som säger namnen
 initExtras({ state: () => state, world, street, scroller, floatUp });
-if (location.hostname === "localhost") window.__main = { snowfall, santaComes };
+if (location.hostname === "localhost") window.__main = { snowfall, santaComes, birdBy };

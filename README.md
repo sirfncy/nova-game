@@ -51,7 +51,7 @@ Lägg även nya filer i `FILES` i `sw.js` och höj `CACHE`-versionen, så de fun
   - Mormors hus: räknespelet (`js/games/count.js`), där rösten räknar högt
 - Lekplatser ute i byn (knappar med en stjärna på gatan, `spot()` i `js/main.js`), tillbaka-knappen går ut på gatan igen:
   - Vid stranden: fiska (`js/games/fish.js`) – tryck på fiskarna så hoppar de i hinken, rösten räknar
-  - Vid mormors äppelträd: plocka äpplen (`js/games/apples.js`) – senare nivåer: "Plocka de gröna äpplena!"
+  - Vid mormors äppelträd: plocka äpplen (`js/games/apples.js`) – dra äpplena till korgen; senare nivåer: "Dra de gröna äpplena till korgen!"
   - I Tyringe: biltvätten (`js/games/wash.js`) – gnugga bort leran, bilen glittrar
   - Vid skogen: tittut (`js/games/peek.js`) – djur gömmer sig i buskarna
 - Huset-knappen uppe till vänster går alltid direkt ut på gatan, även från ovanvåningen och källaren.

@@ -1,4 +1,4 @@
-// Plocka äpplen: tryck på ett äpple i trädet så ramlar det ner i korgen. Rösten räknar.
+// Plocka äpplen: dra ett äpple från trädet ner i korgen. Rösten räknar.
 // Högre nivåer: äpplen i olika färger – rösten säger vilken färg man ska plocka.
 import { sfx } from '../audio.js';
 import { burst, hearts } from '../fx.js';
@@ -49,31 +49,65 @@ export default function start(root, ctx) {
     a.style.left = x * 100 + '%'; a.style.top = y * 100 + '%';
     a.style.animationDelay = -Math.random() * 3 + 's';
     a.innerHTML = appleSVG(k);
-    a.addEventListener('tap', () => pick(a, kinds[i]));
+    a._home = [x, y]; a._kind = kinds[i];
+    a.addEventListener('pointerdown', e => grab(a, e));
     tree.append(a);
   });
 
-  function pick(a, kind) {
-    if (done || a.classList.contains('falling')) return;
+  // Dra äpplet från trädet till korgen. Släpper man det utanför flyger det tillbaka till sin gren.
+  let lastHint = 0;
+  const nope = a => { a.classList.remove('nope'); void a.offsetWidth; a.classList.add('nope'); };
+  function grab(a, e) {
+    if (done || a._busy) return;
+    e.preventDefault();
+    const kind = a._kind;
     if (colorMode && kind !== target) {
-      a.classList.remove('nope'); void a.offsetWidth; a.classList.add('nope');
-      sfx.bonk();
+      nope(a); sfx.bonk();
       say('Det är ett ' + KINDS[kind].name + ' äpple', null, true);
       return;
     }
-    a.classList.add('falling');
-    sfx.pop(3);
-    const r = a.getBoundingClientRect(), b = basket.getBoundingClientRect(), rr = root.getBoundingClientRect();
-    // flytta ut äpplet ur trädet så det kan falla fritt
-    const x0 = r.left - rr.left, y0 = r.top - rr.top;
+    try { a.setPointerCapture(e.pointerId); } catch (err) {}
+    a._busy = true;
+    const r = a.getBoundingClientRect(), rr = root.getBoundingClientRect();
+    const ox = e.clientX - r.left, oy = e.clientY - r.top, pid = e.pointerId, sx = e.clientX, sy = e.clientY;
     root.append(a);
-    a.style.left = '0'; a.style.top = '0'; a.style.width = r.width + 'px';
-    const x1 = b.left - rr.left + b.width / 2 - r.width / 2 + (Math.random() - .5) * b.width * .3, y1 = b.top - rr.top + b.height * .05;
-    a.animate([
-      { transform: `translate(${x0}px, ${y0}px) rotate(0deg)` },
-      { transform: `translate(${x0 + (x1 - x0) * .25}px, ${y0 + rr.height * .06}px) rotate(20deg)`, offset: .25 },
-      { transform: `translate(${x1}px, ${y1}px) rotate(200deg)` }
-    ], { duration: 800, easing: 'cubic-bezier(.5,0,.8,.6)', fill: 'forwards' });
+    a.classList.add('held');
+    a.style.width = r.width + 'px';
+    const place = (cx, cy) => { a.style.left = cx - ox - rr.left + 'px'; a.style.top = cy - oy - rr.top + 'px'; };
+    place(e.clientX, e.clientY);
+    sfx.pop(3);
+    basket.classList.add('want');
+    let moved = 0;
+    const mv = ev => { if (ev.pointerId !== pid) return; moved = Math.max(moved, Math.hypot(ev.clientX - sx, ev.clientY - sy)); place(ev.clientX, ev.clientY); };
+    const up = ev => {
+      if (ev.pointerId !== pid) return;
+      removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      basket.classList.remove('want');
+      const ar = a.getBoundingClientRect(), b = basket.getBoundingClientRect();
+      const cx = ar.left + ar.width / 2, cy = ar.top + ar.height / 2, m = b.width * .25;
+      if (cx > b.left - m && cx < b.right + m && cy > b.top - b.height * .8 && cy < b.bottom + m * .5) drop(a, kind);
+      else goHome(a, moved < 12);
+    };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  }
+  function goHome(a, tapped) {
+    const ar = a.getBoundingClientRect(), tr = tree.getBoundingClientRect();
+    const hx = tr.left + tr.width * a._home[0] - ar.width / 2, hy = tr.top + tr.height * a._home[1] - ar.height / 2;
+    a.classList.remove('held');
+    const anim = a.animate([{ transform: 'translate(0, 0)' }, { transform: `translate(${hx - ar.left}px, ${hy - ar.top}px)` }], { duration: 350, easing: 'cubic-bezier(.3,1.3,.5,1)' });
+    anim.onfinish = () => {
+      tree.append(a);
+      a.style.width = ''; a.style.left = a._home[0] * 100 + '%'; a.style.top = a._home[1] * 100 + '%';
+      a._busy = false;
+    };
+    const now = Date.now();
+    if (tapped && now - lastHint > 2500) { lastHint = now; say('Dra äpplet till korgen!', null, true); }
+  }
+  function drop(a, kind) {
+    a.classList.remove('held');
+    const ar = a.getBoundingClientRect(), b = basket.getBoundingClientRect();
+    const tx = b.left + b.width / 2 - ar.width / 2 + (Math.random() - .5) * b.width * .3, ty = b.top + b.height * .1;
+    a.animate([{ transform: 'translate(0, 0) rotate(0)' }, { transform: `translate(${tx - ar.left}px, ${ty - ar.top}px) rotate(160deg) scale(.8)` }], { duration: 380, easing: 'ease-in', fill: 'forwards' });
     picked++;
     const n = picked;
     later(() => {
@@ -89,9 +123,9 @@ export default function start(root, ctx) {
         later(() => say(NUM[n] + (colorMode ? ' ' + KINDS[target].plural : '') + ' äpplen!', null, true), 900);
         later(() => ctx.win({ exit: true }), 1600);
       }
-    }, 800);
+    }, 380);
   }
 
-  later(() => say(colorMode ? 'Plocka de ' + KINDS[target].plural + ' äpplena!' : 'Plocka äpplen!', null, true), 500);
+  later(() => say(colorMode ? 'Dra de ' + KINDS[target].plural + ' äpplena till korgen!' : 'Dra äpplena till korgen!', null, true), 500);
   return () => timers.forEach(clearTimeout);
 }
