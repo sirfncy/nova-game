@@ -6,6 +6,9 @@
 import { makeDrag } from '../drag.js';
 import { sfx, tone } from '../audio.js';
 import { burst, hearts } from '../fx.js';
+import { say } from '../extras.js';
+// Rösten räknar högt
+const NUM = ['', 'En', 'Två', 'Tre', 'Fyra', 'Fem', 'Sex', 'Sju', 'Åtta', 'Nio', 'Tio'];
 
 // Ladda spelets egen CSS om index.html inte redan länkar den.
 function ensureCSS() {
@@ -153,10 +156,12 @@ export default function start(root, ctx) {
           d.classList.add('cnt-on');
           d.lastElementChild.textContent = counted;
           sfx.pling(counted - 1);
+          say(NUM[counted], null, true);
           burst(x + s / 2, y + s / 2, { n: 6, r: s * 0.6 });
         } else {
           // Redan räknad – säg sin siffra igen (med djurets eget ljud då och då)
           if (Math.random() < 0.4) thing.sound(); else sfx.pling(+d.dataset.n - 1);
+          say(NUM[+d.dataset.n], null, true);
         }
       });
     }
@@ -195,10 +200,11 @@ export default function start(root, ctx) {
               const b = it.firstElementChild;
               b.classList.remove('cnt-hop'); void b.offsetWidth; b.classList.add('cnt-jump');
               sfx.pling(k);
-            }, 150 + k * 220);
+              say(NUM[k + 1], null, true);
+            }, 150 + k * 420);
           });
-          later(() => { thing.sound(); hearts(vw / 2, y0 + s * 0.4); }, 250 + n * 220);
-          roundDone();
+          later(() => { thing.sound(); hearts(vw / 2, y0 + s * 0.4); }, 250 + n * 420);
+          later(roundDone, Math.max(0, n * 420 - 900)); // låt rösten räkna klart först
         } else {
           sfx.bonk();
           c.classList.remove('cnt-wobble'); void c.offsetWidth; c.classList.add('cnt-wobble');
@@ -265,6 +271,7 @@ export default function start(root, ctx) {
             holes[fed].classList.add('cnt-full');
             sfx.pling(fed);
             fed++;
+            say(NUM[fed], null, true);
             if (fed === n) {
               full = true;
               st.querySelectorAll('.cnt-apple').forEach(o => { o.dataset.locked = '1'; o.classList.add('cnt-rest'); });

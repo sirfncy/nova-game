@@ -13,12 +13,14 @@ import feed from './games/feed.js';
 import count from './games/count.js';
 import trucks from './games/trucks.js';
 import ghosts from './games/ghosts.js';
+import sounds from './games/sounds.js';
+import sizes from './games/sizes.js';
 import { choicesFor, partsFor, wear, garmentFor, wardrobeSVG, PARTS } from './wardrobe.js';
 import * as edges from './edges.js';
-import { initExtras, isRaining, dropGift } from './extras.js';
+import { initExtras, isRaining, dropGift, colorName } from './extras.js';
 
-const GAMES = { puzzle, bubbles, xylophone, shapes, digger, feed, count, trucks, ghosts };
-const LEVELS = { puzzle: 4, bubbles: 6, xylophone: 6, shapes: 6, digger: 6, feed: 6, count: 6, trucks: 6, ghosts: 6 };
+const GAMES = { puzzle, bubbles, xylophone, shapes, digger, feed, count, trucks, ghosts, sounds, sizes };
+const LEVELS = { puzzle: 4, bubbles: 6, xylophone: 6, shapes: 6, digger: 6, feed: 6, count: 6, trucks: 6, ghosts: 6, sounds: 6, sizes: 6 };
 const NEW_STYLES = new Set(['redhouse', 'bungalow', 'gambrel', 'gbg', 'brick', 'haunted']);
 const $ = s => document.querySelector(s);
 const world = $('#world'), scroller = $('#scroller'), street = $('#street');
@@ -180,6 +182,7 @@ function buildWorld() {
       car.className = 'car';
       car.style.height = h.car.kind === 'suv' ? '16vh' : '13vh';
       car.setAttribute('aria-label', h.car.label || 'Bil');
+      car.dataset.say = colorName(h.car.color) + ' bil';
       car.innerHTML = art.carSVG(h.car.kind, h.car.color);
       car.addEventListener('tap', () => driveCar(car));
       street.append(car);
@@ -576,6 +579,7 @@ function driveBy() {
   const v = document.createElement('button');
   v.className = 'driveby ' + who;
   v.setAttribute('aria-label', { truck: 'Morfar i lastbilen', tractor: 'Farfar i traktorn', digger: 'Farfar i grävmaskinen', bus: 'Farmor i bussen' }[who]);
+  v.dataset.say = { truck: 'Morfar i blåa lastbilen', tractor: 'Farfar i gröna traktorn', digger: 'Farfar i gula grävmaskinen', bus: 'Farmor i gula bussen' }[who];
   v.innerHTML = `<div class="dv-in">${{ tractor: art2.tractorSVG, truck: art2.truckSVG, digger: art2.excavatorSVG, bus: art2.busSVG }[who](p)}</div>`;
   const ltr = Math.random() < .5;
   if (!ltr) v.classList.add('flip');
@@ -1086,8 +1090,16 @@ function openRoom(h, up) {
     const toy = el('toy', '', 'button');
     toy.setAttribute('aria-label', 'Lek');
     toy.innerHTML = art2.gameIcon2(h.game) || art.gameIcon(h.game);
-    toy.addEventListener('tap', () => { sfx.hello(); startGame(0); });
+    toy.addEventListener('tap', () => { sfx.hello(); startGame(0, h.game); });
     room.append(toy);
+    // En andra leksak med ett lek-och-lär-spel i vissa hus
+    if (h.extra) {
+      const t2 = el('toy toy2', '', 'button');
+      t2.setAttribute('aria-label', 'Lek');
+      t2.innerHTML = art2.gameIcon2(h.extra) || art.gameIcon(h.extra);
+      t2.addEventListener('tap', () => { sfx.hello(); startGame(0, h.extra); });
+      room.append(t2);
+    }
   }
   // Trappa upp (farmor) / lucka ner (vinden)
   if (h.upstairs && !up) {
@@ -1679,11 +1691,13 @@ function greet() {
 }
 
 // ---------- Spel ----------
-let cleanup = null, exitTimer = null, curLevel = 0;
-function startGame(level = 0) {
+let cleanup = null, exitTimer = null, curLevel = 0, curGame = null;
+function startGame(level = 0, game) {
+  if (game) curGame = game;
+  const gid = curGame || current.game;
   stopGame();
   gameEl.innerHTML = '';
-  const total = LEVELS[current.game] || 1;
+  const total = LEVELS[gid] || 1;
   curLevel = level;
   const root = document.createElement('div');
   root.className = 'gameroot';
@@ -1695,14 +1709,14 @@ function startGame(level = 0) {
       confetti(); sfx.win();
       if (!exit) return;
       if (level + 1 < total) exitTimer = setTimeout(() => startGame(level + 1), 2200);
-      else { addStar(current.id); exitTimer = setTimeout(() => leaveGame(true), 2600); }
+      else { if (gid === current.game) addStar(current.id); exitTimer = setTimeout(() => leaveGame(true), 2600); }
     }
   };
   const badge = document.createElement('div');
   badge.className = 'lvl';
   badge.innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i <= level ? 'on' : ''}">⭐</i>`).join('');
   gameEl.append(badge);
-  cleanup = GAMES[current.game](root, ctx) || null;
+  cleanup = GAMES[gid](root, ctx) || null;
 }
 function stopGame() {
   clearTimeout(exitTimer);

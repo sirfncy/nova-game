@@ -17,6 +17,7 @@ export function initExtras(ctx) {
   setTimeout(scheduleNight, rnd(120000, 200000));
   setTimeout(() => { rain(); scheduleRain(); }, rnd(90000, 130000));
   setTimeout(() => { walkBy(); scheduleWalk(); }, rnd(12000, 20000));
+  setTimeout(() => { balloon(); scheduleBalloon(); }, rnd(15000, 25000));
 }
 const outside = () => C.state() === 'world' && !document.hidden;
 
@@ -179,11 +180,11 @@ const ANIMALS = {
       <circle cx="102" cy="54" r="3" fill="#222"/><circle cx="103" cy="53" r="1" fill="#fff"/><circle cx="113" cy="62" r="2.6" fill="#e88aa0"/>
       <path d="M113 64 l10 -2 M113 64 l10 3" stroke="#7a6550" stroke-width="1.2"/></g>
       <g class="w-legs"><rect x="76" y="84" width="8" height="18" rx="4" fill="#9c7f62"/></g></svg>` },
-  anka: { h: 7, speed: 6, svg: `<svg viewBox="0 0 220 80">${[[150, 1], [86, .62], [40, .62]].map(([x, s]) => `<g transform="translate(${x} ${80 - 80 * s}) scale(${s})"><g class="w-body">
+  anka: { h: 7, speed: 6, svg: `<svg viewBox="0 0 220 80">${[[150, 1], [86, .62], [40, .62]].map(([x, s]) => `<g transform="translate(${x} ${80 - 80 * s}) scale(${s})"><g class="dk"><g class="w-body">
       <ellipse cx="34" cy="50" rx="30" ry="20" fill="${s === 1 ? '#fff' : '#ffe066'}"/><path d="M8 46 Q0 36 10 34 Q14 42 18 44Z" fill="${s === 1 ? '#fff' : '#ffe066'}"/>
       <path d="M22 46 Q36 36 48 50 Q36 58 22 46Z" fill="${s === 1 ? '#eef0f4' : '#ffd23f'}"/>
       <circle cx="56" cy="26" r="15" fill="${s === 1 ? '#fff' : '#ffe066'}"/><path d="M68 24 Q84 26 82 32 Q74 36 66 32Z" fill="#ff9f1c"/><circle cx="60" cy="22" r="2.6" fill="#222"/></g>
-      <g class="w-legs"><path d="M28 68 v8 h8 M40 68 v8 h8" stroke="#ff9f1c" stroke-width="4" fill="none" stroke-linecap="round"/></g></g>`).join('')}</svg>` }
+      <g class="w-legs"><path d="M28 68 v8 h8 M40 68 v8 h8" stroke="#ff9f1c" stroke-width="4" fill="none" stroke-linecap="round"/></g></g></g>`).join('')}</svg>` }
 };
 let walkTimer = 0;
 function scheduleWalk() { clearTimeout(walkTimer); walkTimer = setTimeout(() => { walkBy(); scheduleWalk(); }, rnd(35000, 70000)); }
@@ -211,7 +212,19 @@ function walkBy() {
       setTimeout(() => { a.classList.remove('curl'); walk.play(); }, 2200);
     } else if (kind === 'räv') { sfx.yip(); restart(a, 'hop'); }
     else if (kind === 'hare') { sfx.boing(4); restart(a, 'hop'); walk.playbackRate = Math.min(4, walk.playbackRate * 2); }
-    else { sfx.quack(); setTimeout(() => sfx.quack(), 260); restart(a, 'hop'); }
+    else { // räkna ankorna: en, två, tre!
+      if (a._counting) return;
+      a._counting = true;
+      const ducks = [...a.querySelectorAll('.dk')];
+      if (!a.classList.contains('flip')) ducks.reverse(); // räkna bakifrån och fram
+      walk.pause();
+      ['En', 'Två', 'Tre'].forEach((w, i) => setTimeout(() => {
+        restart(ducks[i], 'dkhop'); sfx.pling(i * 2); say(w, null, true);
+        const r = ducks[i].getBoundingClientRect();
+        C.floatUp(String(i + 1), r.left + r.width / 2, r.top, 6, 1200);
+      }, i * 900));
+      setTimeout(() => { say('Tre ankor!', null, true); sfx.quack(); setTimeout(() => sfx.quack(), 220); walk.play(); a._counting = false; }, 2900);
+    }
   });
 }
 
@@ -222,26 +235,53 @@ function findVoice() {
   const vs = speechSynthesis.getVoices();
   svVoice = vs.find(v => /^sv/i.test(v.lang) && /alva|klara/i.test(v.name)) || vs.find(v => /^sv/i.test(v.lang)) || null;
 }
-export function say(text) {
-  if (!text || !('speechSynthesis' in window)) return;
+export function say(text, onend, force) {
+  if (!text || !('speechSynthesis' in window)) { onend && setTimeout(onend, 300); return; }
   const now = Date.now();
-  if (text === lastSaid && now - lastAt < 1500) return; // inte samma namn om och om igen
+  if (!force && text === lastSaid && now - lastAt < 1500) return; // inte samma namn om och om igen
   lastSaid = text; lastAt = now;
   if (!svVoice) findVoice();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'sv-SE'; if (svVoice) u.voice = svVoice;
   u.rate = .85; u.pitch = 1.2;
+  if (onend) { let done = false; const fin = () => { if (!done) { done = true; onend(); } }; u.onend = fin; setTimeout(fin, 900 + text.length * 110); }
   speechSynthesis.cancel();
   speechSynthesis.speak(u);
+}
+// Svenskt färgnamn för en färg (hex eller nyans 0–360)
+export function colorName(c) {
+  let h, sat, l;
+  if (typeof c === 'number') { h = c; sat = 1; l = .5; }
+  else {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(c).trim());
+    if (!m) return '';
+    const n = parseInt(m[1], 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    l = (mx + mn) / 2; const d = mx - mn;
+    sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+    h = d === 0 ? 0 : mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4);
+  }
+  h = (h + 360) % 360;
+  if (l > .86 && sat < .5) return 'Vit';
+  if (l < .16) return 'Svart';
+  if (sat < .14) return 'Grå';
+  if (h < 14 || h >= 340) return 'Röd';
+  if (h < 40) return l < .4 ? 'Brun' : 'Orange';
+  if (h < 68) return 'Gul';
+  if (h < 165) return 'Grön';
+  if (h < 200) return 'Turkos';
+  if (h < 252) return 'Blå';
+  if (h < 290) return 'Lila';
+  return 'Rosa';
 }
 function voice() {
   if (!('speechSynthesis' in window)) return;
   findVoice();
   speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', findVoice);
   document.addEventListener('tap', e => {
-    const t = e.target.closest && e.target.closest('.fig, .critter, .wr-person, .cow, .horse, .pet, .walker, .xmas, .mfig');
+    const t = e.target.closest && e.target.closest('.fig, .critter, .wr-person, .cow, .horse, .pet, .walker:not(.w-anka), .xmas, .mfig, .car, .driveby, .balloon');
     if (!t) return;
-    say((t._person && t._person.name) || t.getAttribute('aria-label'));
+    say(t.dataset.say || (t._person && t._person.name) || t.getAttribute('aria-label'));
   });
 }
 
@@ -279,5 +319,37 @@ export function dropGift(lot, from) {
   void gw;
 }
 
+
+// ---------- Ballonger som stiger – rösten säger färgen ----------
+const BALLOONS = ['#ff4b55', '#4d96ff', '#ffd23f', '#5cc96b', '#b07cff', '#ff8fc8', '#ff9f1c'];
+let balloonTimer = 0;
+function scheduleBalloon() { clearTimeout(balloonTimer); balloonTimer = setTimeout(() => { balloon(); scheduleBalloon(); }, rnd(25000, 50000)); }
+export function balloon(color) {
+  if (!outside()) return;
+  const c = color || pick(BALLOONS), name = colorName(c);
+  const b = document.createElement('button');
+  b.className = 'balloon';
+  b.dataset.say = name + ' ballong';
+  b.setAttribute('aria-label', name + ' ballong');
+  b.style.left = rnd(15, 80) + 'vw';
+  b.innerHTML = `<svg viewBox="0 0 60 110"><path d="M30 74 q-6 10 2 18 q-8 8 0 18" stroke="#8a8aa0" stroke-width="1.6" fill="none"/>
+    <ellipse cx="30" cy="34" rx="25" ry="31" fill="${c}"/><path d="M26 64 h8 l-4 6z" fill="${c}"/>
+    <ellipse cx="30" cy="34" rx="25" ry="31" fill="url(#bl-shade)"/><ellipse cx="21" cy="20" rx="6" ry="10" fill="#fff" opacity=".5" transform="rotate(-20 21 20)"/>
+    <defs><radialGradient id="bl-shade" cx=".35" cy=".3" r=".8"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient></defs></svg>`;
+  C.world.append(b);
+  const up = b.animate([{ translate: `0 ${innerHeight + vhPx(5)}px` }, { translate: `${vhPx(6)}px ${innerHeight * .5}px`, offset: .5 }, { translate: `${-vhPx(4)}px ${-vhPx(30)}px` }],
+    { duration: rnd(14000, 19000), easing: 'linear', fill: 'forwards' });
+  up.onfinish = () => b.remove();
+  b.addEventListener('tap', () => {
+    if (b._pop) return;
+    b._pop = true;
+    const r = b.getBoundingClientRect();
+    setTimeout(() => {
+      up.cancel(); b.remove();
+      sfx.pop(); burst(r.left + r.width / 2, r.top + r.height * .3, { n: 16, r: 80, colors: [c, '#fff', c] });
+    }, 450);
+  });
+}
+
 // Bara för test lokalt
-if (location.hostname === 'localhost') window.__extras = { rain, walkBy, toggleNight, thunder };
+if (location.hostname === 'localhost') window.__extras = { rain, walkBy, toggleNight, thunder, balloon, say, colorName };

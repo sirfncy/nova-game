@@ -1,5 +1,6 @@
 import { sfx } from '../audio.js';
 import { burst } from '../fx.js';
+import { say, colorName } from '../extras.js';
 
 export default function start(root, ctx) {
   root.style.setProperty('--bg', 'linear-gradient(#d9f0ff, #fff0f8)');
@@ -28,6 +29,7 @@ export default function start(root, ctx) {
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       burst(cx, cy, { n: 12, r: r.width * 0.7, colors: [`hsl(${hue},90%,70%)`, '#fff', `hsl(${hue + 40},90%,75%)`] });
       sfx.pop();
+      say(colorName(hue), null, true); // rösten säger färgen
       b.animate([{ transform: getComputedStyle(b).transform + ' scale(1)', opacity: 1 }, { transform: getComputedStyle(b).transform + ' scale(1.5)', opacity: 0 }], { duration: 160 }).onfinish = () => b.remove();
       pops++;
       count.textContent = `${pops}/${goal}`;

@@ -2,6 +2,12 @@ import { makeDrag } from '../drag.js';
 import { shapePath } from '../art.js';
 import { sfx } from '../audio.js';
 import { burst } from '../fx.js';
+import { say, colorName } from '../extras.js';
+
+// Rösten säger färg och form när man lägger en bit rätt ("Röd cirkel!", "Rosa hjärta!")
+const NAMES = { circle: 'cirkel', square: 'fyrkant', triangle: 'triangel', star: 'stjärna', heart: 'hjärta', diamond: 'diamant', moon: 'måne', drop: 'droppe' };
+const NEUTER = { Röd: 'Rött', Blå: 'Blått', Gul: 'Gult', Grön: 'Grönt', Turkos: 'Turkost', Vit: 'Vitt', Grå: 'Grått', Svart: 'Svart', Brun: 'Brunt' };
+const sayShape = k => { const c = colorName(COLORS[k]); say(`${k === 'heart' ? (NEUTER[c] || c) : c} ${NAMES[k]}`, null, true); };
 
 const KINDS = ['circle', 'square', 'triangle', 'star', 'heart', 'diamond', 'moon', 'drop'];
 const COLORS = { circle: '#ff6b6b', square: '#4d96ff', triangle: '#ffd93d', star: '#ff9f1c', heart: '#ff7ab8', diamond: '#6bcb77', moon: '#9b6bff', drop: '#4dc9c9' };
@@ -50,6 +56,7 @@ export default function start(root, ctx) {
           el.style.left = slot.x + 'px'; el.style.top = slot.y + 'px';
           el.dataset.locked = '1';
           sfx.pling(placed);
+          sayShape(k);
           burst(slot.x + s / 2, slot.y + s / 2, { n: 8, r: s * 0.7 });
           if (++placed === n) setTimeout(() => ctx.win({ exit: true }), 400);
         } else {

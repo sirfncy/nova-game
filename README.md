@@ -43,4 +43,10 @@ Lägg även nya filer i `FILES` i `sw.js` och höj `CACHE`-versionen, så de fun
   - Djur vandrar förbi: igelkott, räv, hare och ankfamilj. Trycker man på dem gör de något roligt.
   - En svensk röst säger namnet på den man trycker på.
   - Tomten lämnar ett paket vid dörren med en överraskning i.
+  - Ballonger stiger ibland; trycker man säger rösten färgen ("Röd ballong"). Bilar, bubblor och former säger också sin färg.
+  - Trycker man på ankfamiljen räknar rösten "En, två, tre".
+- Lek och lär (andra leksaken i rummet, `extra` i `js/data.js`):
+  - Novas hus: "Vilket djur låter så?" (`js/games/sounds.js`)
+  - Victors hus: "Stora och små" (`js/games/sizes.js`)
+  - Mormors hus: räknespelet (`js/games/count.js`), där rösten räknar högt
 - `js/games/*.js` ett minispel per fil: `export default function start(root, ctx)`; `ctx.win({exit})` ger konfetti/stjärna
