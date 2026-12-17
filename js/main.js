@@ -1181,10 +1181,12 @@ function openWardrobe(wd, people) {
   // och nästa plagg dyker upp i facket.
   const offers = {}; // del -> id för plagget som visas i facket
   const nextOffer = (part, from) => {
-    const l = choicesFor(who, part), n = l.length, worn = sel()[part] || 'vanlig';
-    let i = Math.max(0, l.findIndex(c => c.id === from));
-    for (let k = 0; k < n; k++) { i = (i + 1) % n; if (l[i].id !== worn) return l[i].id; }
-    return l[0].id;
+    // Slumpa – men aldrig det personen redan har på sig eller samma plagg som nyss visades.
+    const l = choicesFor(who, part), worn = sel()[part] || 'vanlig';
+    let pool = l.filter(c => c.id !== worn && c.id !== from);
+    if (!pool.length) pool = l.filter(c => c.id !== worn);
+    if (!pool.length) return l[0].id;
+    return pool[Math.floor(Math.random() * pool.length)].id;
   };
   const makeSlot = (part, k) => {
     const slot = el('wr-slot p-' + part), g = el('wr-g on');
