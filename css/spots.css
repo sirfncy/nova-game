@@ -1,0 +1,104 @@
+/* ============ Lekplatser ute i byn (fiska, äpplen, tittut, biltvätt) ============ */
+
+/* Sakerna på gatan som startar ett spel – en liten stjärna visar att man kan leka där */
+.spot { position: relative; flex: none; align-self: flex-end; margin: 0 1vh; padding: 0; border: 0; background: none; touch-action: manipulation; cursor: pointer; z-index: 3; }
+.spot > svg { height: 100%; width: auto; display: block; overflow: visible; filter: drop-shadow(0 1vh .6vh rgba(0,0,0,.18)); }
+.spot::before { content: ""; position: absolute; left: 10%; right: 10%; bottom: -1vh; height: 2vh; border-radius: 50%; background: rgba(0,0,0,.16); filter: blur(.4vh); z-index: -1; }
+.spot::after { content: "⭐"; position: absolute; right: -1.5vh; top: -2.5vh; font-size: 4.2vh; line-height: 1; animation: spotstar 1.8s ease-in-out infinite; filter: drop-shadow(0 .4vh .3vh rgba(0,0,0,.2)); }
+.spot.pressed > svg { animation: spotpress .45s cubic-bezier(.3,1.6,.5,1); }
+.spot .sp-fish { animation: spfish 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+.spot .sp-bub { animation: spbub 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+.spot .sp-bub:nth-of-type(2n) { animation-delay: -.8s; }
+.spot .sp-eyes { animation: speyes 4s ease-in-out infinite; }
+@keyframes spotstar { 0%, 100% { transform: translateY(0) rotate(-10deg) scale(1); } 50% { transform: translateY(-1vh) rotate(10deg) scale(1.15); } }
+@keyframes spotpress { 40% { transform: scale(.88, 1.08); } }
+@keyframes spfish { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg) translateY(-4px); } }
+@keyframes spbub { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.12); } }
+@keyframes speyes { 0%, 40%, 60%, 100% { opacity: 1; } 45%, 55% { opacity: 0; } }
+body.night .spot::after { filter: drop-shadow(0 0 1vh #ffd93d); }
+
+/* ---- Fiska ---- */
+.fish-game { background: #bfe6ff; }
+.fish-game .fg-sky { position: absolute; left: 0; right: 0; top: 0; height: 34%; background: linear-gradient(#8fd3ff, #d7f0ff); }
+.fish-game .fg-sun { position: absolute; left: 14%; top: 18%; width: 14vh; height: 14vh; border-radius: 50%; background: radial-gradient(circle, #fff6c8, #ffd93d 60%); box-shadow: 0 0 6vh #ffe58f; }
+.fish-game .fg-sea { position: absolute; left: 0; right: 0; top: 34%; bottom: 0; background: linear-gradient(#4aa8e8, #2f7fcf 55%, #23609f); overflow: hidden; }
+.fish-game .fg-sea i { position: absolute; left: -10%; right: -10%; height: 3vh; background: radial-gradient(ellipse at 50% 100%, transparent 60%, rgba(255,255,255,.35) 62%, transparent 70%) 0 0 / 12vh 3vh repeat-x; animation: fgwave 6s linear infinite; }
+.fish-game .fg-sea .w1 { top: 0; } .fish-game .fg-sea .w2 { top: 40%; opacity: .5; animation-duration: 9s; animation-direction: reverse; }
+@keyframes fgwave { to { transform: translateX(12vh); } }
+.fish-game .fg-pier { position: absolute; right: 0; bottom: 0; width: 34%; height: 14%; background: repeating-linear-gradient(90deg, #b98552 0 6vh, #a8743f 6vh 6.4vh); box-shadow: 0 -1vh 0 #8a5a3b inset; border-top-left-radius: 1vh; z-index: 2; }
+.fish-game .fg-bucket { position: absolute; right: 8%; bottom: 8%; width: min(24vh, 22vw); z-index: 4; transform-origin: 50% 100%; }
+.fish-game .fg-bucket svg { width: 100%; display: block; }
+.fish-game .fg-bucket.bump { animation: fgbump .45s cubic-bezier(.3,1.6,.5,1); }
+.fish-game .fg-n { position: absolute; left: 0; right: 0; top: 48%; text-align: center; font: 900 7vh/1 system-ui, sans-serif; color: #fff; text-shadow: 0 .4vh 0 rgba(0,0,0,.2); }
+@keyframes fgbump { 40% { transform: scale(1.12, .9); } }
+.fish-game .fg-fish { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; touch-action: manipulation; cursor: pointer; z-index: 3; }
+.fish-game .fg-fish svg { width: 100%; height: auto; display: block; }
+.fish-game .fg-fish::after { content: ""; position: absolute; inset: -2.5vh; }
+.fish-game .fg-fish .ft { transform-box: fill-box; transform-origin: 100% 50%; animation: fgtail .5s ease-in-out infinite alternate; }
+@keyframes fgtail { to { transform: scaleY(.6) rotate(8deg); } }
+
+/* ---- Plocka äpplen ---- */
+.apple-game { background: linear-gradient(#8fd3ff, #d7f0ff 60%); }
+.apple-game .ag-hill { position: absolute; left: -10%; right: -10%; bottom: 0; height: 24%; border-radius: 50% 50% 0 0 / 30% 30% 0 0; background: linear-gradient(#7cc95f, #5aa844); }
+.apple-game .ag-tree { position: absolute; left: 8%; bottom: 10%; height: 84%; aspect-ratio: 400 / 420; max-width: 62vw; }
+.apple-game .ag-tree > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.apple-game .ag-apple { position: absolute; width: 13%; translate: -50% -50%; padding: 0; border: 0; background: none; touch-action: manipulation; cursor: pointer; z-index: 2; transform-origin: 50% 0; animation: agsway 3s ease-in-out infinite; }
+.apple-game > .ag-apple { translate: none; animation: none; z-index: 5; }
+.apple-game .ag-apple svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 .5vh .3vh rgba(0,0,0,.2)); }
+.apple-game .ag-apple::after { content: ""; position: absolute; inset: -1.8vh; }
+.apple-game .ag-apple.nope { animation: agnope .5s ease-in-out; }
+@keyframes agsway { 0%, 100% { rotate: -5deg; } 50% { rotate: 5deg; } }
+@keyframes agnope { 20%, 60% { rotate: -18deg; } 40%, 80% { rotate: 18deg; } }
+.apple-game .ag-basket { position: absolute; right: 8%; bottom: 6%; width: min(30vh, 28vw); z-index: 4; transform-origin: 50% 100%; }
+.apple-game .ag-basket svg { width: 100%; display: block; filter: drop-shadow(0 1vh .8vh rgba(0,0,0,.2)); }
+.apple-game .ag-basket.bump { animation: fgbump .45s cubic-bezier(.3,1.6,.5,1); }
+.apple-game .ag-n { position: absolute; left: 0; right: 0; top: 52%; text-align: center; font: 900 6.5vh/1 system-ui, sans-serif; color: #fff; text-shadow: 0 .4vh 0 rgba(0,0,0,.25); }
+
+/* ---- Tittut i skogen ---- */
+.peek-game { background: linear-gradient(#bfe6ff, #e6f6e0 55%, #7cc95f 56%, #5aa844); }
+.peek-game .pk-back { position: absolute; left: 0; right: 0; top: 18%; height: 40%;
+  background: radial-gradient(ellipse 12vh 26vh at 8% 100%, #3b7f3a 98%, transparent), radial-gradient(ellipse 14vh 32vh at 26% 100%, #2f6e33 98%, transparent),
+  radial-gradient(ellipse 12vh 24vh at 50% 100%, #3b7f3a 98%, transparent), radial-gradient(ellipse 15vh 34vh at 74% 100%, #2f6e33 98%, transparent), radial-gradient(ellipse 12vh 26vh at 94% 100%, #3b7f3a 98%, transparent); opacity: .55; }
+.peek-game .pk-row { position: absolute; left: 0; right: 0; bottom: 12%; height: 52%; display: flex; align-items: flex-end; justify-content: center; gap: 2vw; padding: 0 3vw; }
+.peek-game .pk-bush { position: relative; flex: 0 1 auto; width: min(40vh, calc((100vw - 6vw - (var(--n) - 1) * 2vw) / var(--n))); aspect-ratio: 200 / 150; padding: 0; border: 0; background: none; touch-action: manipulation; cursor: pointer; animation: cardin .5s cubic-bezier(.3,1.5,.5,1) both; }
+.peek-game .pk-bush svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
+.peek-game .pk-bush .pk-leaves { transform-box: fill-box; transform-origin: 50% 100%; }
+.peek-game .pk-bush:not(.open) .pk-leaves { animation: pkwiggle 3.5s ease-in-out infinite; }
+.peek-game .pk-bush:nth-child(2n) .pk-leaves { animation-delay: -1.4s; }
+.peek-game .pk-who { position: absolute; left: 50%; top: 18%; translate: -50% 0; font-size: min(14vh, calc(min(40vh, (100vw - 6vw) / var(--n)) * .4)); line-height: 1; z-index: 1; transition: top .45s cubic-bezier(.3,1.6,.5,1); filter: drop-shadow(0 .6vh .4vh rgba(0,0,0,.2)); }
+.peek-game .pk-bush.open .pk-who { top: -45%; z-index: 3; animation: pkpop .9s cubic-bezier(.3,1.6,.5,1); }
+.peek-game .pk-bush.open .pk-leaves { animation: pkrustle .5s ease-in-out; }
+@keyframes pkwiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-3deg); } 90% { transform: rotate(3deg); } }
+@keyframes pkrustle { 20%, 60% { transform: rotate(-6deg) scale(1.04); } 40%, 80% { transform: rotate(6deg) scale(1.04); } }
+@keyframes pkpop { 0% { scale: .4; } 60% { scale: 1.2; } 100% { scale: 1; } }
+
+/* ---- Tvätta bilen ---- */
+.wash-game { background: #e6f2fb; }
+.wash-game .wg-wall { position: absolute; left: 0; right: 0; top: 0; height: 70%; background: linear-gradient(#d4ebfa, #eef7fd); display: flex; justify-content: space-around; align-items: flex-start; }
+.wash-game .wg-wall i { width: 7vh; height: 38vh; margin-top: -2vh; border-radius: 0 0 3.5vh 3.5vh; background: repeating-linear-gradient(#4d96ff 0 2vh, #ff6b9a 2vh 4vh, #ffd93d 4vh 6vh); opacity: .55; animation: wgbrush 3s ease-in-out infinite alternate; transform-origin: 50% 0; }
+.wash-game .wg-wall i:nth-child(2) { animation-delay: -1s; } .wash-game .wg-wall i:nth-child(3) { animation-delay: -2s; }
+@keyframes wgbrush { from { rotate: -4deg; } to { rotate: 4deg; } }
+.wash-game .wg-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: repeating-linear-gradient(90deg, #b8c4cf 0 10vh, #aab6c2 10vh 10.4vh); }
+.wash-game .wg-car { position: absolute; left: 50%; bottom: 16%; width: min(86vw, 120vh); translate: -50% 0; }
+.wash-game .wg-car > svg { width: 100%; height: auto; display: block; }
+.wash-game .wg-mud { position: absolute; inset: 0; pointer-events: none; }
+.wash-game .wg-spot { position: absolute; width: 14%; translate: -50% -50%; transition: opacity .15s, scale .15s; }
+.wash-game .wg-spot svg { width: 100%; height: auto; display: block; }
+.wash-game .wg-sponge { position: absolute; left: 0; top: 0; font-size: 12vh; line-height: 1; pointer-events: none; opacity: 0; transition: opacity .2s; z-index: 5; filter: drop-shadow(0 .8vh .6vh rgba(0,0,0,.2)); }
+.wash-game .wg-sponge.on { opacity: 1; animation: wgsponge .25s ease-in-out infinite alternate; }
+@keyframes wgsponge { to { transform: rotate(14deg) scale(1.08); } }
+.wash-game.rinse .wg-car { animation: wgrinse .9s ease-in-out; }
+@keyframes wgrinse { 30% { filter: brightness(1.15) saturate(1.2); } 60% { transform: translateY(-1vh); } }
+.wash-game .wg-car.shine::after { content: "✨"; position: absolute; left: 20%; top: -6%; font-size: 9vh; animation: wgshine 1.2s ease-in-out infinite alternate; }
+.wash-game .wg-car.shine::before { content: "✨"; position: absolute; right: 18%; top: 22%; font-size: 7vh; animation: wgshine 1.2s ease-in-out -.6s infinite alternate; }
+@keyframes wgshine { from { scale: .6; opacity: .4; } to { scale: 1.2; opacity: 1; } }
+/* djuren kikar fram en liten stund ibland */
+.peek-game .pk-bush:not(.open) .pk-who { animation: pkpeek 5s ease-in-out infinite; }
+.peek-game .pk-bush:nth-child(2) .pk-who { animation-delay: -1.7s; }
+.peek-game .pk-bush:nth-child(3) .pk-who { animation-delay: -3.3s; }
+.peek-game .pk-bush:nth-child(4) .pk-who { animation-delay: -.9s; }
+@keyframes pkpeek { 0%, 70%, 100% { top: 18%; } 78%, 86% { top: -6%; } }
+@media (orientation: portrait) {
+  .apple-game .ag-apple { width: 18%; }
+  .apple-game .ag-tree { left: 4%; max-width: 72vw; }
+}

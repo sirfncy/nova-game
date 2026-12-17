@@ -758,3 +758,38 @@ export function sleighSVG() {
     </g>
   </svg>`;
 }
+
+// ---------- Lekplatser ute i byn ----------
+export function spotFishSVG() {
+  return `<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">
+    <path d="M30 140 L104 8" stroke="#8a5a3b" stroke-width="6" stroke-linecap="round"/><circle cx="46" cy="112" r="9" fill="#5a6270"/><circle cx="46" cy="112" r="3.5" fill="#c9ced6"/>
+    <path d="M104 8 Q112 40 100 66" stroke="#fff" stroke-width="1.6" fill="none"/>
+    <g class="sp-fish"><path d="M100 66 L100 74" stroke="#fff" stroke-width="1.6"/><path d="M88 84 L80 76 Q79 84 80 92Z" fill="#ff7a45"/><ellipse cx="100" cy="84" rx="14" ry="9" fill="#ff7a45"/><circle cx="106" cy="82" r="2.6" fill="#fff"/><circle cx="106.6" cy="82" r="1.4" fill="#2a2230"/></g>
+    <path d="M6 104 H62 L56 146 Q55 150 50 150 H18 Q13 150 12 146Z" fill="#4d96ff"/><ellipse cx="34" cy="104" rx="28" ry="6" fill="#2b5fae"/>
+    <path d="M14 98 Q34 72 54 98" stroke="#8a95a5" stroke-width="3" fill="none"/><path d="M22 116 Q23 134 28 142" stroke="#fff" stroke-width="3" opacity=".35" fill="none" stroke-linecap="round"/></svg>`;
+}
+export function spotApplesSVG() {
+  const ap = (x, y, c) => `<g transform="translate(${x} ${y})"><circle r="13" fill="${c}"/><ellipse cx="-4" cy="-4" rx="4" ry="6" fill="#fff" opacity=".35" transform="rotate(-20)"/><path d="M0 -12 Q0 -18 4 -20" stroke="#6b4a33" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`;
+  return `<svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg">
+    <path d="M22 50 Q70 -16 118 50" stroke="#a8743f" stroke-width="6" fill="none"/>
+    ${ap(42, 48, '#e8483c')}${ap(68, 42, '#ffc93c')}${ap(94, 48, '#7cc242')}${ap(56, 58, '#e8483c')}${ap(82, 58, '#e8483c')}
+    <path d="M10 56 H130 L118 104 Q116 110 108 110 H32 Q24 110 22 104Z" fill="#d79b55"/><path d="M16 72 H124 M20 88 H120" stroke="#b57a3c" stroke-width="3.5"/>
+    <rect x="6" y="50" width="128" height="11" rx="5.5" fill="#c48745"/></svg>`;
+}
+export function spotWashSVG() {
+  return `<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+    <path d="M8 160 V56 Q8 20 44 20 H116 Q152 20 152 56 V160 H128 V70 Q128 50 108 50 H52 Q32 50 32 70 V160Z" fill="#4d96ff"/>
+    <path d="M8 160 V56 Q8 20 44 20 H116 Q152 20 152 56 V64 H8Z" fill="#3a7fe0"/>
+    <rect x="34" y="2" width="92" height="28" rx="14" fill="#ffd93d" stroke="#fff" stroke-width="4"/>
+    <text x="80" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="17" fill="#2a4f8f">TVÄTT</text>
+    <g fill="#ff6b9a" opacity=".85"><rect x="40" y="56" width="8" height="40" rx="4"/><rect x="56" y="56" width="8" height="48" rx="4"/><rect x="96" y="56" width="8" height="48" rx="4"/><rect x="112" y="56" width="8" height="40" rx="4"/></g>
+    <g fill="#fff" stroke="#bfe6ff" stroke-width="2"><circle class="sp-bub" cx="62" cy="128" r="11"/><circle class="sp-bub" cx="84" cy="138" r="14"/><circle class="sp-bub" cx="102" cy="124" r="9"/><circle class="sp-bub" cx="76" cy="112" r="7"/></g></svg>`;
+}
+export function spotPeekSVG() {
+  return `<svg viewBox="0 0 160 110" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="42" cy="72" r="38" fill="#3f8a37"/><circle cx="118" cy="72" r="38" fill="#3f8a37"/><circle cx="80" cy="52" r="48" fill="#4f9d3a"/>
+    <circle cx="50" cy="88" r="26" fill="#4f9d3a"/><circle cx="110" cy="88" r="26" fill="#4f9d3a"/><circle cx="66" cy="38" r="16" fill="#7cc95f" opacity=".7"/>
+    <path d="M10 110 H150" stroke="#3a7a30" stroke-width="4"/>
+    <g class="sp-eyes"><ellipse cx="68" cy="62" rx="9" ry="11" fill="#fff"/><ellipse cx="92" cy="62" rx="9" ry="11" fill="#fff"/><circle cx="70" cy="64" r="5" fill="#2a2230"/><circle cx="94" cy="64" r="5" fill="#2a2230"/><circle cx="71.5" cy="62" r="1.8" fill="#fff"/><circle cx="95.5" cy="62" r="1.8" fill="#fff"/></g>
+    <circle cx="36" cy="60" r="5" fill="#ff6b9a"/><circle cx="124" cy="54" r="5" fill="#ffd93d"/><circle cx="112" cy="92" r="5" fill="#ff6b9a"/></svg>`;
+}

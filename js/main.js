@@ -15,12 +15,16 @@ import trucks from './games/trucks.js';
 import ghosts from './games/ghosts.js';
 import sounds from './games/sounds.js';
 import sizes from './games/sizes.js';
+import fish from './games/fish.js';
+import apples from './games/apples.js';
+import peek from './games/peek.js';
+import wash from './games/wash.js';
 import { choicesFor, partsFor, wear, garmentFor, wardrobeSVG, PARTS } from './wardrobe.js';
 import * as edges from './edges.js';
-import { initExtras, isRaining, dropGift, colorName } from './extras.js';
+import { initExtras, isRaining, dropGift, colorName, say } from './extras.js';
 
-const GAMES = { puzzle, bubbles, xylophone, shapes, digger, feed, count, trucks, ghosts, sounds, sizes };
-const LEVELS = { puzzle: 4, bubbles: 6, xylophone: 6, shapes: 6, digger: 6, feed: 6, count: 6, trucks: 6, ghosts: 6, sounds: 6, sizes: 6 };
+const GAMES = { puzzle, bubbles, xylophone, shapes, digger, feed, count, trucks, ghosts, sounds, sizes, fish, apples, peek, wash };
+const LEVELS = { puzzle: 4, bubbles: 6, xylophone: 6, shapes: 6, digger: 6, feed: 6, count: 6, trucks: 6, ghosts: 6, sounds: 6, sizes: 6, fish: 6, apples: 6, peek: 6, wash: 6 };
 const NEW_STYLES = new Set(['redhouse', 'bungalow', 'gambrel', 'gbg', 'brick', 'haunted']);
 const $ = s => document.querySelector(s);
 const world = $('#world'), scroller = $('#scroller'), street = $('#street');
@@ -121,6 +125,19 @@ function critterSound(c) {
 
 const FAMILY = Object.fromEntries(HOUSES.flatMap(h => [...h.family, ...(h.upstairs || []), ...(h.basement || [])]).map(p => [p.name, p]));
 
+// Lekplatser ute i byn: tryck så börjar ett spel (en liten stjärna visar att man kan leka där)
+function spot(game, svg, h, label) {
+  const b = document.createElement('button');
+  b.className = 'spot';
+  b.dataset.game = game;
+  b.style.height = h;
+  b.setAttribute('aria-label', label);
+  b.innerHTML = svg;
+  b.addEventListener('tap', () => worldGame(game, b, label));
+  street.append(b);
+  return b;
+}
+
 function areaSign(name, dir) {
   const d = item(art2.dirSignSVG(name, dir), '19vh', 'sign');
   d.setAttribute('aria-label', name);
@@ -134,12 +151,13 @@ function buildWorld() {
   ground.innerHTML = '<div class="road"></div>';
   street.append(ground);
   edges.buildShore(street); // havet längst till vänster
+  spot('fish', art2.spotFishSVG(), '17vh', 'Fiska');
   item(art.treeSVG(2), '38vh', 'tree');
   item(art.flowersSVG(), '8vh', 'flowers');
   const houses = ['west', 'gbg', 'home', 'tyringe'].flatMap(g => HOUSES.filter(h => h.street === g));
   houses.forEach((h, i) => {
     if (h.id === 'nova') areaSign('Göteborg', -1);
-    if (h.id === 'mormor') item(art.treeSVG(5), '36vh', 'tree');
+    if (h.id === 'mormor') { item(art.treeSVG(5), '36vh', 'tree'); spot('apples', art2.spotApplesSVG(), '11vh', 'Plocka äpplen'); }
     if (h.id === 'ghost') areaSign('Fågelsudd', 1); // skylt som pekar mot spökhuset
     const lot = document.createElement('div');
     lot.className = 'lot';
@@ -163,6 +181,7 @@ function buildWorld() {
     if (h.poop) [18, 52, 86].forEach(x => makePoop(lot, x));
     street.append(lot);
     if (h.id === 'nova') areaSign('Tyringe', 1);
+    if (h.id === 'tyringe') spot('wash', art2.spotWashSVG(), '20vh', 'Biltvätt');
     if (h.roundPool) item(art2.poolRoundSVG(), '14vh', 'pool').classList.add('pool');
     if (h.pool) item(art2.poolSVG(), '13vh', 'pool').classList.add('pool');
     if (h.pet) {
@@ -204,6 +223,7 @@ function buildWorld() {
   item(art.treeSVG(0), '36vh', 'tree');
   item(art.flowersSVG(), '8vh', 'flowers');
   item(art.treeSVG(2), '30vh', 'tree');
+  spot('peek', art2.spotPeekSVG(), '12vh', 'Tittut');
   edges.buildWoods(street); // skogen längst till höger
 }
 // Vägens ändar i px (vid stranden och in i skogen) – fordon och figurer håller sig där emellan
@@ -1779,9 +1799,30 @@ function stopGame() {
   if (typeof cleanup === 'function') cleanup();
   cleanup = null;
 }
+// Spel som startats ute på gatan går tillbaka till gatan
+let gameFromWorld = false;
+function worldGame(game, el, label) {
+  if (busy || state !== 'world') return;
+  el.classList.remove('pressed'); void el.offsetWidth; el.classList.add('pressed');
+  sfx.hello();
+  say(label);
+  const r = el.getBoundingClientRect();
+  busy = true;
+  iris(r.left + r.width / 2, r.top + r.height / 2, () => {
+    gameFromWorld = true;
+    current = { id: 'spot-' + game, game, family: [] };
+    startGame(0, game);
+  }).then(() => { busy = false; });
+}
 function leaveGame(celebrate) {
   stopGame();
   gameEl.innerHTML = '';
+  if (gameFromWorld) {
+    gameFromWorld = false; current = null; curGame = null;
+    setState('world');
+    if (celebrate) { confetti(); sfx.win(); }
+    return;
+  }
   setState('room');
   if (celebrate) {
     roomEl.querySelectorAll('.fig').forEach((f, i) => setTimeout(() => { restart(f, 'jump'); sfx.boing(i * 2); }, i * 150));
@@ -1794,11 +1835,12 @@ back.addEventListener('tap', () => {
   const x = r.left + r.width / 2, y = r.top + r.height / 2;
   if (state === 'game') { leaveGame(false); return; }
   if (state === 'room' && closeWardrobe()) return;
-  if (state === 'room' && upstairs) { goFloor(back, false); return; }
+  // från vilken våning som helst går huset-knappen direkt ut på vägen
   if (state === 'room') {
     busy = true;
     iris(x, y, () => {
       clearRoom();
+      upstairs = false;
       fatness.clear(); // Hohos mage stannar i huset – kläderna sitter kvar tills spelet startar om
       setState('world');
       roomEl.innerHTML = '';
@@ -1843,7 +1885,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   });
   const t0 = performance.now();
   const done = () => setTimeout(hideSplash, Math.max(0, 700 - (performance.now() - t0)));
-  navigator.serviceWorker.register('sw.js').then(reg => {
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
     if (!had) return done();
     const failsafe = setTimeout(done, 2500); // vänta inte länge på uppdateringskollen
     return reg.update().then(() => {
