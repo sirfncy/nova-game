@@ -47,3 +47,14 @@
 .sz-game .sz-item.drag { scale: 1.1; z-index: 20; }
 .sz-game .sz-item.snap { transition: left .35s cubic-bezier(.3,1.4,.5,1), top .35s cubic-bezier(.3,1.4,.5,1), scale .35s; }
 .sz-game .sz-item.in { z-index: 0; scale: .8; }
+
+/* Stående läge: golvet är högt upp, så den andra leksaken läggs bredvid den första i stället för ovanpå (annars täcker den djuren) */
+@media (orientation: portrait) {
+  .room .toy2 { bottom: calc(3vh + (min(19.5vh, 22vw) - min(16vh, 18vw)) / 2); right: calc(max(2.5vw, env(safe-area-inset-right)) + min(19.5vh, 22vw) + 3vw); }
+}
+@media (orientation: portrait) {
+  .t-nova .ballx { left: 42%; bottom: 20%; }
+}
+
+/* Hyllan bakom figurerna när det inte finns plats ovanför huvudena */
+.shelf.behind { z-index: 0; }

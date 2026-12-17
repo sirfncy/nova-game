@@ -665,7 +665,7 @@ function poop(b) {
   const x = r.left + r.width * (flip ? .9 : .1) - wr.left, y = r.top + r.height * .6 - wr.top;
   const gy = wr.height - vhPx(rnd(7, 13));
   const d = document.createElement('div');
-  d.className = 'poop';
+  d.className = 'birdpoop';
   world.append(d);
   d.style.translate = `${x}px ${y}px`;
   sfx.pop(7);
@@ -1192,31 +1192,87 @@ function layoutFamily(room, fam, people) {
   const fh = Math.min(H * (people.length > 2 ? .46 : .4), fit);
   // minst 26 % av höjden – men aldrig bredare än rummet (stående skärm)
   room.style.setProperty('--fh', Math.min(Math.max(H * .26, fh), fit) + 'px');
+  placeShelf(room, fam);
   if (wd) liftWardrobe(wd, fam);
 }
 // Garderoben får aldrig skymmas: står någon framför den flyttas den upp på väggen ovanför huvudena.
 // Mäts med offset-mått (inte getBoundingClientRect) så att figurernas hopp-animationer inte stör.
+// Hyllan får inte hamna framför någons ansikte (händer i stående läge): flytta upp den ovanför huvudena,
+// eller lägg den bakom figurerna om väggen ovanför är upptagen.
+function placeShelf(room, fam) {
+  const shelf = room.querySelector('.shelf');
+  if (!shelf) return;
+  shelf.style.top = ''; shelf.classList.remove('behind');
+  const pr = room.getBoundingClientRect();
+  const box = e => { const r = e.getBoundingClientRect(); return { l: r.left - pr.left, t: r.top - pr.top, r: r.right - pr.left, b: r.bottom - pr.top, h: r.height }; };
+  const sh = box(shelf), shH = sh.b - sh.t, H = room.clientHeight;
+  const heads = [...fam.querySelectorAll('.fig')].map(f => box(f.querySelector('.fig-svg, .fig-img') || f))
+    .filter(f => Math.min(f.r, sh.r) - Math.max(f.l, sh.l) > (sh.r - sh.l) * .12 && sh.b > f.t + f.h * .04 && sh.t < f.t + f.h * .45);
+  if (!heads.length) return;
+  const top = Math.min(...heads.map(f => f.t)) - shH - H * .015;
+  const n = { l: sh.l, r: sh.r, t: top, b: top + shH };
+  const others = [...room.querySelectorAll('.window, .tvset, .frame, .bookshelf, .lamp, .star-l')].filter(e => e.getClientRects().length).map(box);
+  const free = top >= H * .04 && !others.some(o => Math.min(o.r, n.r) - Math.max(o.l, n.l) > 2 && Math.min(o.b, n.b) - Math.max(o.t, n.t) > 2);
+  if (free) shelf.style.top = top + 'px';
+  else shelf.classList.add('behind');
+}
+
 function liftWardrobe(wd, fam) {
-  wd.style.bottom = ''; wd.classList.remove('lifted');
+  wd.style.bottom = ''; wd.style.left = ''; wd.style.right = ''; wd.style.height = ''; wd.classList.remove('lifted');
   const shelf = wd.parentElement.querySelector('.shelf');
-  if (shelf) shelf.style.top = '';
   const par = wd.offsetParent;
   if (!par) return;
-  const box = e => { let x = 0, y = 0, n = e; while (n && n !== par) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return { l: x, t: y, r: x + e.offsetWidth, b: y + e.offsetHeight }; };
-  const w = box(wd), H = par.clientHeight;
+  const pr = par.getBoundingClientRect();
+  const box = e => { const r = e.getBoundingClientRect(); return { l: r.left - pr.left, t: r.top - pr.top, r: r.right - pr.left, b: r.bottom - pr.top, h: r.height }; };
+  const w = box(wd), H = par.clientHeight, Wd = par.clientWidth, ww = w.r - w.l, wh = w.b - w.t;
+  const figs = [...fam.querySelectorAll('.fig')].map(f => box(f.querySelector('.fig-svg, .fig-img') || f));
+  const sh = shelf ? box(shelf) : null;
+  // saker på väggen/golvet som garderoben inte får täcka (leksakerna och tillbaka-knappen också)
+  const others = [...par.querySelectorAll('.window, .tvset, .frame, .bookshelf, .stairs, .bed, .lamp, .plant, .star-l, .hatch')]
+    .concat([...document.querySelectorAll('#room .toy, #back')])
+    .filter(e => e !== wd && !(shelf && shelf.contains(e)) && e.getClientRects().length).map(box);
+  const ov = (a, b2, m = 2) => Math.min(a.r, b2.r) - Math.max(a.l, b2.l) > m && Math.min(a.b, b2.b) - Math.max(a.t, b2.t) > m;
+  // var hamnar garderoben om den står med vänsterkanten vid x? (lyft över figurer och hylla, null om det inte går)
+  const fit = (x, withShelf, ww, wh) => {
+    let t = w.b - wh;
+    for (const f of figs) if (Math.min(f.r, x + ww) - Math.max(f.l, x) > ww * .1) t = Math.min(t, f.t + f.h * .03 - H * .015 - wh);
+    if (withShelf && sh && Math.min(sh.r, x + ww) - Math.max(sh.l, x) > 0 && sh.t < t + wh && sh.b > t) t = Math.min(t, sh.t - H * .012 - wh);
+    if (t < H * .03) return null;
+    const n = { l: x, r: x + ww, t, b: t + wh };
+    if (others.some(o => ov(o, n)) || (withShelf && sh && ov(sh, n))) return null;
+    return t;
+  };
+  // prova närmaste ställen först, helst så lågt som möjligt – och krymp garderoben lite om rummet är fullt
+  let best = null;
+  for (const k of [1, .85, .72, .6, .5]) {
+    const kw = ww * k, kh = wh * k;
+    const xs = [w.r - kw];
+    for (let d = Wd * .02; d < Wd; d += Wd * .02) xs.push(w.r - kw - d, w.r - kw + d);
+    for (const x of xs) {
+      if (x < Wd * .02 || x + kw > Wd * .98) continue;
+      const t = fit(x, true, kw, kh);
+      if (t == null) continue;
+      const cost = Math.abs(x + kw - w.r) + (w.b - kh - t) * .6;
+      if (!best || cost < best.cost) best = { x, t, k, kh, cost };
+    }
+    if (best) break;
+  }
+  if (best) {
+    if (best.k < 1) wd.style.height = best.kh + 'px';
+    if (Math.abs(best.x - (w.r - ww * best.k)) > .5) { wd.style.left = best.x + 'px'; wd.style.right = 'auto'; }
+    else if (best.k < 1) { wd.style.right = Wd - w.r + 'px'; }
+    if (best.t < w.b - best.kh - .5) { wd.style.bottom = H - best.t - best.kh + 'px'; wd.classList.add('lifted'); }
+    return;
+  }
+  // ingen ledig plats: lyft över figurerna och flytta hyllan uppåt om den är i vägen
   let top = Infinity;
-  fam.querySelectorAll('.fig').forEach(f => {
-    const r = box(f), ov = Math.min(r.r, w.r) - Math.max(r.l, w.l);
-    if (ov > (w.r - w.l) * .25) top = Math.min(top, r.t + f.offsetHeight * .03);
-  });
+  for (const f of figs) if (Math.min(f.r, w.r) - Math.max(f.l, w.l) > ww * .25) top = Math.min(top, f.t + f.h * .03);
   if (top >= w.b) return;
-  // nytt avstånd från golvet, men garderoben ska få plats under taket
-  const bottom = Math.min(H - top + H * .015, H - (w.b - w.t) - H * .06);
+  const bottom = Math.min(H - top + H * .015, H - wh - H * .06);
   wd.style.bottom = bottom + 'px';
-  wd.classList.add('lifted'); // ligger då över hyllan, så den alltid går att trycka på
-  // krockar den med hyllan flyttas hyllan upp ovanför garderoben
-  if (shelf) {
-    const sh = box(shelf), wt = H - bottom - (w.b - w.t);
+  wd.classList.add('lifted');
+  if (sh) {
+    const wt = H - bottom - wh;
     if (Math.min(sh.r, w.r) - Math.max(sh.l, w.l) > 0 && sh.b > wt) shelf.style.top = Math.max(H * .04, wt - (sh.b - sh.t) - H * .02) + 'px';
   }
 }
