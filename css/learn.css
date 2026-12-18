@@ -1,7 +1,6 @@
 /* ============ Lek och lär ============ */
 
 /* Andra leksaken i rummet, bredvid den första */
-.room .toy2 { bottom: calc(3vh + min(19.5vh, 22vw) + 3vh); width: min(16vh, 18vw); height: min(16vh, 18vw); right: calc(max(2.5vw, env(safe-area-inset-right)) + (min(19.5vh, 22vw) - min(16vh, 18vw)) / 2); animation-delay: -.8s; }
 
 /* Ballonger som stiger på himlen */
 .balloon { position: absolute; top: 0; width: 8vh; aspect-ratio: 60 / 110; padding: 0; border: 0; background: none; z-index: 6; touch-action: manipulation; cursor: pointer; }
@@ -50,7 +49,6 @@
 
 /* Stående läge: golvet är högt upp, så den andra leksaken läggs bredvid den första i stället för ovanpå (annars täcker den djuren) */
 @media (orientation: portrait) {
-  .room .toy2 { bottom: calc(3vh + (min(19.5vh, 22vw) - min(16vh, 18vw)) / 2); right: calc(max(2.5vw, env(safe-area-inset-right)) + min(19.5vh, 22vw) + 3vw); }
 }
 @media (orientation: portrait) {
   .t-nova .ballx { left: 42%; bottom: 20%; }

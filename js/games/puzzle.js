@@ -21,9 +21,10 @@ export default function start(root, ctx) {
   function build(ratio) {
     ratio = Math.max(0.5, Math.min(1.8, ratio));
     const vw = innerWidth, vh = innerHeight, land = vw > vh;
-    let bw = land ? Math.min(vw * 0.46, vh * 0.63 * ratio) : Math.min(vw * 0.88, vh * 0.46 * ratio); // lite större pussel
+    // stort pussel: brädet till vänster (bitarna till höger), i stående läge brädet överst
+    let bw = land ? Math.min(vw * 0.53, vh * 0.8 * ratio) : Math.min(vw * 0.94, vh * 0.5 * ratio);
     const bh = bw / ratio;
-    const bx = (vw - bw) / 2, by = land ? (vh - bh) / 2 + vh * 0.03 : vh * 0.13;
+    const bx = land ? Math.max(vw * 0.03, (vw * 0.55 - bw) / 2) : (vw - bw) / 2, by = land ? Math.max(vh * 0.12, (vh - bh) / 2 + vh * 0.03) : vh * 0.12;
     const pw = bw / cols, ph = bh / rows;
 
     const board = div('pboard', bx, by, bw, bh);
@@ -56,17 +57,19 @@ export default function start(root, ctx) {
       root.append(sl);
       slots.push({ el: sl, x: bx + c * pw - pad, y: by + r * ph - pad });
     }
-    const spots = [];
-    const guard = 12;
-    for (let i = 0; i < rows * cols; i++) {
-      let x, y, t = 0;
-      do {
-        x = Math.random() * (vw - W);
-        y = vh * 0.1 + Math.random() * Math.max(10, vh * 0.9 - H - vh * 0.1);
-        t++;
-      } while (t < 160 && (overlap(x + pad, y + pad, pw, ph, bx - guard, by - guard, bw + guard * 2, bh + guard * 2) || (t < 70 && spots.some(s => overlap(x + pad, y + pad, pw, ph, s.x + pad - 6, s.y + pad - 6, pw + 12, ph + 12)))));
-      spots.push({ x, y });
-    }
+    // bitarna läggs i ett glest rutnät bredvid brädet (höger) eller under det (stående), i blandad ordning
+    const n = rows * cols;
+    const ax0 = land ? bx + bw + vw * 0.02 : vw * 0.02, ax1 = vw * 0.98;
+    const ay0 = land ? vh * 0.1 : by + bh + vh * 0.02, ay1 = vh * 0.98;
+    let gc = 1;
+    while (gc < n && (ax1 - ax0) / (gc + 1) >= pw * 0.6) gc++;
+    const gr = Math.ceil(n / gc), cw = (ax1 - ax0) / gc, ch = (ay1 - ay0) / gr;
+    const cells = Array.from({ length: n }, (_, i) => i).sort(() => Math.random() - 0.5);
+    const spots = cells.map(k => {
+      const cx = ax0 + (k % gc + 0.5) * cw + (Math.random() - 0.5) * Math.max(0, cw - pw) * 0.6;
+      const cy = ay0 + (Math.floor(k / gc) + 0.5) * ch + (Math.random() - 0.5) * Math.max(0, ch - ph) * 0.6;
+      return { x: Math.max(-pad, Math.min(vw - W + pad, cx - W / 2)), y: Math.max(vh * 0.08 - pad, Math.min(vh - H + pad, cy - H / 2)) };
+    });
     let idx = 0;
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       const sp = spots[idx++];
@@ -108,4 +111,3 @@ function div(cls, x, y, w, h) {
   d.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;`;
   return d;
 }
-function overlap(x1, y1, w1, h1, x2, y2, w2, h2) { return x1 < x2 + w2 && x1 + w1 > x2 && y1 < y2 + h2 && y1 + h1 > y2; }

@@ -13,7 +13,6 @@ import feed from './games/feed.js';
 import count from './games/count.js';
 import trucks from './games/trucks.js';
 import ghosts from './games/ghosts.js';
-import sounds from './games/sounds.js';
 import sizes from './games/sizes.js';
 import fish from './games/fish.js';
 import apples from './games/apples.js';
@@ -23,8 +22,8 @@ import { choicesFor, partsFor, wear, garmentFor, wardrobeSVG, PARTS } from './wa
 import * as edges from './edges.js';
 import { initExtras, isRaining, dropGift, colorName, say } from './extras.js';
 
-const GAMES = { puzzle, bubbles, xylophone, shapes, digger, feed, count, trucks, ghosts, sounds, sizes, fish, apples, peek, wash };
-const LEVELS = { puzzle: 4, bubbles: 6, xylophone: 6, shapes: 6, digger: 6, feed: 6, count: 6, trucks: 6, ghosts: 6, sounds: 6, sizes: 6, fish: 6, apples: 6, peek: 6, wash: 6 };
+const GAMES = { puzzle, bubbles, xylophone, shapes, digger, feed, count, trucks, ghosts, sizes, fish, apples, peek, wash };
+const LEVELS = { puzzle: 4, bubbles: 6, xylophone: 6, shapes: 6, digger: 6, feed: 6, count: 6, trucks: 6, ghosts: 6, sizes: 6, fish: 6, apples: 6, peek: 6, wash: 6 };
 const NEW_STYLES = new Set(['redhouse', 'bungalow', 'gambrel', 'gbg', 'brick', 'haunted']);
 const $ = s => document.querySelector(s);
 const world = $('#world'), scroller = $('#scroller'), street = $('#street');
@@ -563,8 +562,46 @@ Object.values(FAMILY).forEach(p => {
   figMenu.append(b);
 });
 document.body.append(figBtn, figMenu);
-figBtn.addEventListener('tap', () => { sfx.boing && sfx.boing(1); figMenu.hidden = !figMenu.hidden; });
-function syncFigUI() { const w = state === 'world'; figBtn.hidden = !w; if (!w) figMenu.hidden = true; }
+figBtn.addEventListener('tap', () => { sfx.boing && sfx.boing(1); closeGameMenu(); figMenu.hidden = !figMenu.hidden; });
+function syncFigUI() { const w = state === 'world'; figBtn.hidden = !w; gamesBtn.hidden = !w; if (!w) { figMenu.hidden = true; closeGameMenu(); } }
+
+// ---------- Spelknappen: alla spel på ett ställe (bara bilder, ingen text) ----------
+const MENU_GAMES = ['puzzle', 'bubbles', 'xylophone', 'shapes', 'digger', 'feed', 'trucks', 'ghosts', 'count', 'sizes', 'fish', 'apples', 'peek', 'wash'];
+const gameArt = g => art2.gameIcon2(g) || art.gameIcon(g);
+const gamesBtn = el('', '<svg viewBox="0 0 100 100"><rect x="8" y="8" width="38" height="38" rx="10" fill="#ff8fab"/><rect x="54" y="8" width="38" height="38" rx="10" fill="#ffd23f"/><rect x="8" y="54" width="38" height="38" rx="10" fill="#6fb8ff"/><rect x="54" y="54" width="38" height="38" rx="10" fill="#6bcb77"/></svg>', 'button');
+gamesBtn.id = 'gamesbtn'; gamesBtn.setAttribute('aria-label', 'Alla spel');
+const gameMenu = el(''); gameMenu.id = 'gamemenu'; gameMenu.hidden = true;
+gameMenu.innerHTML = '<div class="gm-grid"></div>';
+MENU_GAMES.forEach((g, i) => {
+  const b = el('gm-item', gameArt(g), 'button');
+  b.setAttribute('aria-label', 'Spel'); b.style.animationDelay = i * 30 + 'ms';
+  b.addEventListener('tap', e => { e.stopPropagation(); menuGame(g, b); });
+  gameMenu.firstChild.append(b);
+});
+gameMenu.addEventListener('tap', e => { if (e.target === gameMenu || e.target.classList.contains('gm-grid')) closeGameMenu(); });
+document.body.append(gamesBtn, gameMenu);
+function closeGameMenu() { gameMenu.hidden = true; gamesBtn.classList.remove('on'); }
+gamesBtn.addEventListener('tap', () => {
+  if (busy || state !== 'world') return;
+  sfx.pop(2);
+  if (!gameMenu.hidden) { closeGameMenu(); return; }
+  figMenu.hidden = true;
+  gameMenu.hidden = false; gamesBtn.classList.add('on');
+});
+function menuGame(g, b) {
+  if (busy) return;
+  const r = b.getBoundingClientRect();
+  sfx.hello();
+  busy = true;
+  iris(r.left + r.width / 2, r.top + r.height / 2, () => {
+    closeGameMenu();
+    gameFromWorld = true;
+    // spelet hör till ett hus (pusslet får t.ex. Novas bilder), annars ett eget
+    const h = HOUSES.find(x => x.game === g);
+    current = h || { id: 'spot-' + g, game: g, family: [] };
+    startGame(0, g);
+  }).then(() => { busy = false; });
+}
 
 // ---------- Bilarna kör iväg och kommer tillbaka ----------
 function driveCar(car) {
@@ -1113,14 +1150,6 @@ function openRoom(h, up) {
     toy.innerHTML = art2.gameIcon2(h.game) || art.gameIcon(h.game);
     toy.addEventListener('tap', () => { sfx.hello(); startGame(0, h.game); });
     room.append(toy);
-    // En andra leksak med ett lek-och-lär-spel i vissa hus
-    if (h.extra) {
-      const t2 = el('toy toy2', '', 'button');
-      t2.setAttribute('aria-label', 'Lek');
-      t2.innerHTML = art2.gameIcon2(h.extra) || art.gameIcon(h.extra);
-      t2.addEventListener('tap', () => { sfx.hello(); startGame(0, h.extra); });
-      room.append(t2);
-    }
   }
   // Trappa upp (farmor) / lucka ner (vinden)
   if (h.upstairs && !up) {

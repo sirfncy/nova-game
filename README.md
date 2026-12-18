@@ -45,13 +45,12 @@ Lägg även nya filer i `FILES` i `sw.js` och höj `CACHE`-versionen, så de fun
   - Tomten lämnar ett paket vid dörren med en överraskning i.
   - Ballonger stiger ibland; trycker man säger rösten färgen ("Röd ballong"). Bilar, bubblor och former säger också sin färg.
   - Trycker man på ankfamiljen räknar rösten "En, två, tre".
-- Lek och lär (andra leksaken i rummet, `extra` i `js/data.js`):
-  - Novas hus: "Vilket djur låter så?" (`js/games/sounds.js`)
-  - Victors hus: "Stora och små" (`js/games/sizes.js`)
-  - Mormors hus: räknespelet (`js/games/count.js`), där rösten räknar högt
+- Ett spel per hus (leksaken i rummet). "Stora och små" (`js/games/sizes.js`) och räknespelet (`js/games/count.js`) finns i spelmenyn.
+- Spelmenyn: knappen nere till höger ute på gatan visar alla spel som bilder (ingen text). Spel som hör till ett hus startas med husets saker (pusslet får Novas bilder).
+- Rösten (`say` i `js/extras.js`) väljer den bästa svenska rösten (förbättrad/premium först) och väcks av första trycket på iPad.
 - Lekplatser ute i byn (knappar med en stjärna på gatan, `spot()` i `js/main.js`), tillbaka-knappen går ut på gatan igen:
   - Vid stranden: fiska (`js/games/fish.js`) – tryck på fiskarna så hoppar de i hinken, rösten räknar
-  - Vid mormors äppelträd: plocka äpplen (`js/games/apples.js`) – dra äpplena till korgen; senare nivåer: "Dra de gröna äpplena till korgen!"
+  - Vid mormors äppelträd: plocka äpplen (`js/games/apples.js`) – dra äpplena till korgen; senare nivåer har fler äpplen i olika färger (alla ska i korgen)
   - I Tyringe: biltvätten (`js/games/wash.js`) – gnugga bort leran, bilen glittrar
   - Vid skogen: tittut (`js/games/peek.js`) – djur gömmer sig i buskarna
 - Huset-knappen uppe till vänster går alltid direkt ut på gatan, även från ovanvåningen och källaren.

@@ -229,24 +229,52 @@ function walkBy() {
 }
 
 // ---------- En röst säger vad man trycker på ----------
-let svVoice = null, lastSaid = '', lastAt = 0;
+let svVoice = null, lastSaid = '', lastAt = 0, live = null, unlocked = false;
+// Välj den bästa svenska rösten: förbättrade/premium/naturliga röster först, aldrig de små "compact"-rösterna
+function voiceScore(v) {
+  if (!/^sv/i.test(v.lang)) return -1;
+  const n = v.name;
+  let s = 1;
+  if (/premium/i.test(n)) s += 60;
+  if (/enhanced|förbättrad|natural|neural|online/i.test(n)) s += 40;
+  if (/alva|klara|sofie|hillevi|google/i.test(n)) s += 15;
+  if (/compact|eloquence|grandma|grandpa|rocko|shelley|flo|reed|sandy/i.test(n)) s -= 30;
+  if (/sv[-_]SE/i.test(v.lang)) s += 3;
+  return s;
+}
 function findVoice() {
   if (!('speechSynthesis' in window)) return;
-  const vs = speechSynthesis.getVoices();
-  svVoice = vs.find(v => /^sv/i.test(v.lang) && /alva|klara/i.test(v.name)) || vs.find(v => /^sv/i.test(v.lang)) || null;
+  let best = null, bs = -1;
+  for (const v of speechSynthesis.getVoices()) { const s = voiceScore(v); if (s > bs) { bs = s; best = v; } }
+  svVoice = best;
 }
+// Städa texten (inga dubbla mellanslag)
+const fixText = t => String(t).replace(/\s+/g, ' ').trim();
 export function say(text, onend, force) {
   if (!text || !('speechSynthesis' in window)) { onend && setTimeout(onend, 300); return; }
   const now = Date.now();
   if (!force && text === lastSaid && now - lastAt < 1500) return; // inte samma namn om och om igen
   lastSaid = text; lastAt = now;
   if (!svVoice) findVoice();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'sv-SE'; if (svVoice) u.voice = svVoice;
-  u.rate = .85; u.pitch = 1.2;
-  if (onend) { let done = false; const fin = () => { if (!done) { done = true; onend(); } }; u.onend = fin; setTimeout(fin, 900 + text.length * 110); }
-  speechSynthesis.cancel();
-  speechSynthesis.speak(u);
+  const u = new SpeechSynthesisUtterance(fixText(text));
+  u.lang = svVoice ? svVoice.lang : 'sv-SE'; if (svVoice) u.voice = svVoice;
+  // lugnt och tydligt för en liten, med lite glad ton (för hög ton låter robot)
+  u.rate = .88; u.pitch = 1.08; u.volume = 1;
+  live = u; // Safari tappar annars uttalet (och onend) när det städas bort
+  let done = false;
+  const fin = () => { if (!done) { done = true; if (live === u) live = null; onend && onend(); } };
+  u.onend = fin; u.onerror = fin;
+  if (onend) setTimeout(fin, 1200 + text.length * 110);
+  // att avbryta och direkt tala igen sväljer ibland nästa ord på iPad – vänta en liten stund
+  if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(() => speechSynthesis.speak(u), 60); }
+  else speechSynthesis.speak(u);
+}
+// iPad: rösten måste "väckas" av ett första tryck, annars hörs inte första ordet
+function unlockVoice() {
+  if (unlocked || !('speechSynthesis' in window)) return;
+  unlocked = true;
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'sv-SE'; speechSynthesis.speak(u); } catch (e) {}
+  findVoice();
 }
 // Svenskt färgnamn för en färg (hex eller nyans 0–360)
 export function colorName(c) {
@@ -278,6 +306,7 @@ function voice() {
   if (!('speechSynthesis' in window)) return;
   findVoice();
   speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', findVoice);
+  addEventListener('pointerdown', unlockVoice, { once: true, capture: true });
   document.addEventListener('tap', e => {
     const t = e.target.closest && e.target.closest('.fig, .critter, .wr-person, .cow, .horse, .pet, .walker:not(.w-anka), .xmas, .mfig, .car, .driveby, .balloon');
     if (!t) return;

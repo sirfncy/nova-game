@@ -32,7 +32,7 @@ export const HOUSES = [
   {
     id: 'victor', street: 'west', style: 'tall', wall: '#5b6b7a', roof: '#2b2d33', door: '#f2d36b',
     room: { wall: '#efe9f7', floor: '#c9a27c', theme: 'victor' },
-    game: 'bubbles', extra: 'sizes', image: null,
+    game: 'bubbles', image: null,
     family: [
       { name: 'Victor', skin: '#f0c2a4', hair: '#4a3426', hairStyle: 'long', eyes: '#6f8fa8', beard: true, smile: 'smile',
         shirt: '#2a2a31', pants: '#26262c', shoes: '#1c1c21', watch: '#2a2a2f', broad: 1.15, size: 1.08, image: null },
@@ -46,7 +46,7 @@ export const HOUSES = [
   {
     id: 'nova', street: 'home', style: 'villa', pet: CHARACTERS.kada, wall: '#cdd6e8', roof: '#2b2d33', door: '#fbfbf8',
     room: { wall: '#fff0f3', floor: '#e3b490', theme: 'nova' },
-    game: 'puzzle', extra: 'sounds', photos: ['assets/photos/nova1.jpg', 'assets/photos/nova2.jpg', 'assets/photos/nova3.jpg'], image: null,
+    game: 'puzzle', photos: ['assets/photos/nova1.jpg', 'assets/photos/nova2.jpg', 'assets/photos/nova3.jpg'], image: null,
     family: [CHARACTERS.mamma, CHARACTERS.nova, CHARACTERS.pappa, CHARACTERS.kada, CHARACTERS.echo]
   },
   // ---------- Göteborg: Hannah, Oscar, Max och katten Elsie – Hoho på ovanvåningen (efter foto) ----------
@@ -70,7 +70,7 @@ export const HOUSES = [
   {
     id: 'mormor', street: 'gbg', style: 'redhouse', car: { kind: 'suv', color: '#fbfbf8', label: 'Volvo' }, wall: '#b23a2e', roof: '#5a2a24', door: '#f4efe4',
     room: { wall: '#fbeee6', floor: '#c9a582', theme: 'mormor' },
-    game: 'trucks', extra: 'count', photo: null, image: null, tractor: true,
+    game: 'trucks', photo: null, image: null, tractor: true,
     family: [
       { name: 'Mormor', skin: '#f1c3a3', hair: '#a8603c', hairStyle: 'bob', eyes: '#6f9fc8', lashes: true, smile: 'grin',
         glasses: true, glassesStyle: 'square', glassesColor: '#1d1a1a', glassesWidth: 2.4,
