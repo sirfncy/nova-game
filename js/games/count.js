@@ -122,7 +122,7 @@ export default function start(root, ctx) {
     done++;
     count.textContent = `${done}/${ROUNDS}`;
     count.classList.remove('bump'); void count.offsetWidth; count.classList.add('bump');
-    later(nextRound, done >= ROUNDS ? 1500 : 1700);
+    later(nextRound, done >= ROUNDS ? 800 : 1500);
   }
 
   // ---------- "Hur många?" ----------

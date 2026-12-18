@@ -30,8 +30,9 @@ function buildSky() {
     return `<i style="left:${rnd(1, 99).toFixed(1)}%;top:${rnd(1, 48).toFixed(1)}%;width:${s}vh;height:${s}vh;animation-delay:-${rnd(0, 3).toFixed(1)}s"></i>`;
   }).join('');
   sky.insertAdjacentHTML('beforeend', `<div class="sk-night"></div><div class="sk-stars">${stars}</div><div class="sk-rain"></div>`);
-  $('#sun').insertAdjacentHTML('afterend', `<div id="rainbow" aria-hidden="true"><svg viewBox="0 0 200 100">${
-    ['#ff5a5a', '#ff9f3f', '#ffe14d', '#6fd36f', '#4fb3ff', '#8a6bff'].map((c, i) => `<path d="M${8 + i * 7} 100 A${92 - i * 7} ${92 - i * 7} 0 0 1 ${192 - i * 7} 100" stroke="${c}" stroke-width="7.4" fill="none"/>`).join('')}</svg></div>`);
+  $('#sun').insertAdjacentHTML('afterend', `<div id="rainbow" aria-hidden="true"><svg viewBox="0 0 200 220">${
+    // bågen går ända ner bakom kullarna, så den inte hänger i luften
+    ['#ff5a5a', '#ff9f3f', '#ffe14d', '#6fd36f', '#4fb3ff', '#8a6bff'].map((c, i) => `<path d="M${8 + i * 7} 220 V100 A${92 - i * 7} ${92 - i * 7} 0 0 1 ${192 - i * 7} 100 V220" stroke="${c}" stroke-width="7.4" fill="none"/>`).join('')}</svg></div>`);
   veil = document.createElement('div'); veil.id = 'nightveil'; C.world.append(veil);
   lit = document.createElement('div'); lit.id = 'litlayer'; C.scroller.append(lit);
   // Solen/månen ligger bakom gatan – en osynlig knapp ovanpå gör att man kan trycka på den

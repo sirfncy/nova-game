@@ -478,9 +478,9 @@ html, body { background: #8fd3ff; }
   display: flex; flex-direction: column; gap: 2vh; animation: wr-pop .38s cubic-bezier(.3,1.5,.5,1); }
 @keyframes wr-pop { from { transform: scale(.6) translateY(10vh); } }
 /* Personerna i en kolumn till vänster om spegeln */
-.wr-who { grid-column: 1; justify-self: end; display: flex; flex-direction: column; gap: 1.6vh; align-items: center; justify-content: center; overflow-y: auto; overflow-x: hidden; padding: 13vh 1.2vh 1vh; scrollbar-width: none; min-height: 0; }
+.wr-who { grid-column: 1; justify-self: end; display: flex; flex-direction: column; gap: 2.6vh; align-items: center; justify-content: safe center; overflow-y: auto; overflow-x: hidden; padding: 13vh 2.2vh 2vh; scrollbar-width: none; min-height: 0; }
 .wr-person { flex: none; width: 12vh; height: 12vh; border-radius: 50%; background: #fff7ec; box-shadow: 0 .6vh 0 rgba(0,0,0,.15); overflow: hidden; transition: transform .2s; }
-.wr-person svg { width: 100%; height: 100%; display: block; }
+.wr-person svg { width: 100%; height: 100%; display: block; transform: scale(.86) translateY(5%); } /* hela huvudet (t.ex. antenner) syns i cirkeln */
 .wr-person.on { box-shadow: 0 0 0 .9vh #ffd23f, 0 .6vh 0 rgba(0,0,0,.15); transform: scale(1.08); }
 .wr-person:active, .wr-done:active { transform: scale(.9); }
 /* Spegeln stor i mitten, ett plagg per del till höger (huvud, tröja, ben) */
@@ -510,7 +510,7 @@ html, body { background: #8fd3ff; }
   .wardrobe.solo { right: 6vw; bottom: 18%; height: min(24vh, 30vw); }
   .wr-box { width: 96vw; height: auto; padding: 1.5vh; }
   .wr-stage { gap: 1.5vw; flex: none; height: min(84vw, 70vh); }
-  .wr-who { padding: 9vh .8vh 1vh; gap: 1.2vh; }
+  .wr-who { padding: 9vh 1.6vh 1.6vh; gap: 2vh; }
   .wr-person { width: min(8vh, 13vw); height: min(8vh, 13vw); }
   .wr-slot { width: 100%; }
   .wr-done { width: 8vh; height: 8vh; font-size: 4.8vh; line-height: 8vh; top: 5vh; left: 3vw; }
@@ -615,7 +615,7 @@ html, body { background: #8fd3ff; }
 .rain i { position: absolute; top: -6vh; width: .35vh; border-radius: .2vh; background: linear-gradient(transparent, #dff1ff); rotate: 12deg; animation: raindrop linear infinite; }
 @keyframes raindrop { to { transform: translate(-14vh, 115vh); } }
 .flash { position: fixed; inset: 0; background: #fff; pointer-events: none; z-index: 60; opacity: 0; }
-#rainbow { position: fixed; left: 12vw; top: 6vh; width: 60vh; aspect-ratio: 2 / 1; opacity: 0; transition: opacity 4s ease; pointer-events: none; }
+#rainbow { position: fixed; left: 12vw; top: 6vh; width: 60vh; aspect-ratio: 200 / 220; opacity: 0; transition: opacity 4s ease; pointer-events: none; }
 #rainbow svg { width: 100%; height: 100%; display: block; opacity: .75; }
 .rainbow #rainbow { opacity: 1; }
 .puddle { position: absolute; bottom: 13.6vh; width: 17vh; height: 4.2vh; padding: 0; border: 0; background: none; z-index: 2; touch-action: manipulation;
@@ -684,3 +684,6 @@ html, body { background: #8fd3ff; }
   background: radial-gradient(closest-side, rgba(0,0,0,.24), transparent); z-index: -1; pointer-events: none; }
 .room:not(.t-mormor)::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 30%, rgba(255,255,255,.18), transparent 55%), radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(0,0,0,.09)); z-index: 0; }
 .room .floor { box-shadow: inset 0 1.6vh 1.6vh -.8vh rgba(0,0,0,.14); }
+/* snö på kullar, träd och buskar när det snöar (smälter med snön på marken) */
+.snowcap { opacity: 0; transition: opacity 30s ease; pointer-events: none; }
+.snowy .snowcap { opacity: .95; transition-duration: 18s; }

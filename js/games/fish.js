@@ -89,8 +89,8 @@ export default function start(root, ctx) {
       say(NUM[n] + '!', null, true);
       if (n >= GOAL) {
         done = true;
-        later(() => say(NUM[n] + ' fiskar!', null, true), 900);
-        later(() => ctx.win({ exit: true }), 1500);
+        later(() => say(NUM[n] + ' fiskar!', null, true), 450);
+        later(() => ctx.win({ exit: true }), 1000);
       } else later(() => spawn(SWIM), 400);
     }, 900);
   }

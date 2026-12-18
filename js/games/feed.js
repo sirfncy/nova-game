@@ -297,7 +297,7 @@ export default function start(root, ctx) {
       }
       if (fed >= goal && !done) {
         done = true;
-        later(() => ctx.win({ exit: true }), 1300);
+        later(() => ctx.win({ exit: true }), 800);
       }
     }, 900);
   }

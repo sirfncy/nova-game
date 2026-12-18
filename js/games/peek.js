@@ -59,8 +59,8 @@ export default function start(root, ctx) {
     found++;
     if (found >= hidden.length) {
       done = true;
-      later(() => { hearts(innerWidth / 2, innerHeight * .4); say('Du hittade alla!', null, true); }, 1700);
-      later(() => ctx.win({ exit: true }), 2400);
+      later(() => { hearts(innerWidth / 2, innerHeight * .4); say('Du hittade alla!', null, true); }, 1300);
+      later(() => ctx.win({ exit: true }), 1900);
     }
   }
 

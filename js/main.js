@@ -18,12 +18,16 @@ import fish from './games/fish.js';
 import apples from './games/apples.js';
 import peek from './games/peek.js';
 import wash from './games/wash.js';
+import wood from './games/wood.js';
+import memory from './games/memory.js';
+import paint from './games/paint.js';
+import shadows from './games/shadows.js';
 import { choicesFor, partsFor, wear, garmentFor, wardrobeSVG, PARTS } from './wardrobe.js';
 import * as edges from './edges.js';
 import { initExtras, isRaining, dropGift, colorName, say } from './extras.js';
 
-const GAMES = { puzzle, bubbles, xylophone, shapes, digger, feed, count, trucks, ghosts, sizes, fish, apples, peek, wash };
-const LEVELS = { puzzle: 4, bubbles: 6, xylophone: 6, shapes: 6, digger: 6, feed: 6, count: 6, trucks: 6, ghosts: 6, sizes: 6, fish: 6, apples: 6, peek: 6, wash: 6 };
+const GAMES = { puzzle, bubbles, xylophone, shapes, digger, feed, count, trucks, ghosts, sizes, fish, apples, peek, wash, wood, memory, paint, shadows };
+const LEVELS = { puzzle: 4, bubbles: 6, xylophone: 6, shapes: 6, digger: 6, feed: 6, count: 6, trucks: 6, ghosts: 6, sizes: 6, fish: 6, apples: 6, peek: 6, wash: 6, wood: 6, memory: 6, paint: 6, shadows: 6 };
 const NEW_STYLES = new Set(['redhouse', 'bungalow', 'gambrel', 'gbg', 'brick', 'haunted']);
 const $ = s => document.querySelector(s);
 const world = $('#world'), scroller = $('#scroller'), street = $('#street');
@@ -224,6 +228,10 @@ function buildWorld() {
   item(art.treeSVG(2), '30vh', 'tree');
   spot('peek', art2.spotPeekSVG(), '12vh', 'Tittut');
   edges.buildWoods(street); // skogen längst till höger
+  // vedboden står inne i skogen
+  const wd = spot('wood', art2.spotWoodSVG(), '13vh', 'Lägg ved');
+  street.querySelector('.woods').append(wd);
+  wd.classList.add('in-woods');
 }
 // Vägens ändar i px (vid stranden och in i skogen) – fordon och figurer håller sig där emellan
 const roadL = () => vhPx(edges.SHORE_LAND);
@@ -566,8 +574,8 @@ figBtn.addEventListener('tap', () => { sfx.boing && sfx.boing(1); closeGameMenu(
 function syncFigUI() { const w = state === 'world'; figBtn.hidden = !w; gamesBtn.hidden = !w; if (!w) { figMenu.hidden = true; closeGameMenu(); } }
 
 // ---------- Spelknappen: alla spel på ett ställe (bara bilder, ingen text) ----------
-const MENU_GAMES = ['puzzle', 'bubbles', 'xylophone', 'shapes', 'digger', 'feed', 'trucks', 'ghosts', 'count', 'sizes', 'fish', 'apples', 'peek', 'wash'];
-const gameArt = g => art2.gameIcon2(g) || art.gameIcon(g);
+const MENU_GAMES = ['puzzle', 'bubbles', 'xylophone', 'shapes', 'digger', 'feed', 'trucks', 'ghosts', 'count', 'sizes', 'fish', 'apples', 'peek', 'wash', 'wood', 'memory', 'paint', 'shadows'];
+const gameArt = g => art2.menuIcon(g) || art2.gameIcon2(g) || art.gameIcon(g);
 const gamesBtn = el('', '<svg viewBox="0 0 100 100"><rect x="8" y="8" width="38" height="38" rx="10" fill="#ff8fab"/><rect x="54" y="8" width="38" height="38" rx="10" fill="#ffd23f"/><rect x="8" y="54" width="38" height="38" rx="10" fill="#6fb8ff"/><rect x="54" y="54" width="38" height="38" rx="10" fill="#6bcb77"/></svg>', 'button');
 gamesBtn.id = 'gamesbtn'; gamesBtn.setAttribute('aria-label', 'Alla spel');
 const gameMenu = el(''); gameMenu.id = 'gamemenu'; gameMenu.hidden = true;
@@ -1814,8 +1822,8 @@ function startGame(level = 0, game) {
     win({ exit }) {
       confetti(); sfx.win();
       if (!exit) return;
-      if (level + 1 < total) exitTimer = setTimeout(() => startGame(level + 1), 2200);
-      else { if (gid === current.game) addStar(current.id); exitTimer = setTimeout(() => leaveGame(true), 2600); }
+      if (level + 1 < total) exitTimer = setTimeout(() => startGame(level + 1), 1000);
+      else { if (gid === current.game) addStar(current.id); exitTimer = setTimeout(() => leaveGame(true), 1800); }
     }
   };
   const badge = document.createElement('div');

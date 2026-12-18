@@ -111,8 +111,8 @@ export default function start(root, ctx) {
       if (n >= total) {
         done = true;
         hearts(b.left + b.width / 2, b.top);
-        later(() => say(NUM[n] + ' äpplen!', null, true), 900);
-        later(() => ctx.win({ exit: true }), 1700);
+        later(() => say(NUM[n] + ' äpplen!', null, true), 450);
+        later(() => ctx.win({ exit: true }), 1100);
       }
     }, 350);
   }

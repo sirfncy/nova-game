@@ -796,3 +796,38 @@ export function spotPeekSVG() {
     <g class="sp-eyes"><ellipse cx="68" cy="62" rx="9" ry="11" fill="#fff"/><ellipse cx="92" cy="62" rx="9" ry="11" fill="#fff"/><circle cx="70" cy="64" r="5" fill="#2a2230"/><circle cx="94" cy="64" r="5" fill="#2a2230"/><circle cx="71.5" cy="62" r="1.8" fill="#fff"/><circle cx="95.5" cy="62" r="1.8" fill="#fff"/></g>
     <circle cx="36" cy="60" r="5" fill="#ff6b9a"/><circle cx="124" cy="54" r="5" fill="#ffd93d"/><circle cx="112" cy="92" r="5" fill="#ff6b9a"/></svg>`;
 }
+
+// ---------- Ikoner till spelmenyn: stora, tydliga bilder på en egen färgad rund botten ----------
+const piece = 'M0 0 H14 C14 -9 26 -9 26 0 H40 V14 C49 14 49 26 40 26 V40 H26 C26 31 14 31 14 40 H0 V26 C9 26 9 14 0 14 Z';
+const MENU = {
+  puzzle: ['#ffd9e4', `<g transform="translate(5 30) scale(.96)"><path d="${piece}" fill="#ff6b8b" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><g transform="translate(46 -8) rotate(8 20 20)"><path d="${piece}" fill="#4d96ff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g></g>`],
+  bubbles: ['#d3eeff', '<circle cx="58" cy="42" r="24" fill="#a8dcff" stroke="#fff" stroke-width="4"/><path d="M44 34 A15 15 0 0 1 56 26" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="76" cy="72" r="12" fill="#ffc2dc" stroke="#fff" stroke-width="3.5"/><circle cx="36" cy="72" r="9" fill="#c8f0a0" stroke="#fff" stroke-width="3"/><path d="M16 90 L28 76" stroke="#ff6b6b" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="71" r="7" fill="none" stroke="#ff6b6b" stroke-width="4"/>'],
+  xylophone: ['#fff0c2', '<path d="M14 38 L86 46 M14 70 L86 62" stroke="#a8743f" stroke-width="6" stroke-linecap="round"/>' + ['#ff6b6b', '#ff9f1c', '#ffd93d', '#6bcb77', '#4d96ff'].map((c, k) => { const h = 50 - k * 7, x = 17 + k * 14; return `<rect x="${x}" y="${54 - h / 2}" width="11" height="${h}" rx="4" fill="${c}" stroke="#fff" stroke-width="2.5"/>`; }).join('') + '<path d="M56 94 L78 72" stroke="#8a5a3b" stroke-width="5" stroke-linecap="round"/><circle cx="81" cy="69" r="8" fill="#ff6b6b" stroke="#fff" stroke-width="3"/>'],
+  shapes: ['#e6e0ff', '<circle cx="32" cy="34" r="17" fill="#ff6b6b" stroke="#fff" stroke-width="4"/><rect x="52" y="17" width="32" height="32" rx="6" fill="#4d96ff" stroke="#fff" stroke-width="4"/><path d="M50 56 L72 88 H28Z" fill="#ffd23f" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>'],
+  wood: ['#e4f4dc', '<path d="M14 40 L50 18 L86 40Z" fill="#d8463a" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><rect x="20" y="40" width="5" height="44" fill="#8a5a3b"/><rect x="75" y="40" width="5" height="44" fill="#8a5a3b"/>' + [[34, 74], [50, 74], [66, 74], [42, 59], [58, 59], [50, 44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8.5" fill="#7a4e2d"/><circle cx="${x}" cy="${y}" r="6" fill="#f0cf98"/><circle cx="${x}" cy="${y}" r="2.5" fill="none" stroke="#c58f50" stroke-width="1.4"/>`).join('') + '<rect x="16" y="83" width="68" height="5" rx="2.5" fill="#6e4426"/>'],
+  memory: ['#ffe9c7', '<g transform="rotate(-8 34 52)"><rect x="12" y="24" width="40" height="54" rx="8" fill="#ff8fab" stroke="#fff" stroke-width="3.5"/><text x="32" y="60" text-anchor="middle" font-size="26" font-weight="900" fill="#fff" font-family="ui-rounded, system-ui, sans-serif">?</text></g><g transform="rotate(8 66 52)"><rect x="46" y="24" width="40" height="54" rx="8" fill="#fff" stroke="#6fb8ff" stroke-width="3.5"/><text x="66" y="62" text-anchor="middle" font-size="28">🐶</text></g>'],
+  paint: ['#fde7f1', '<path d="M24 74 Q20 50 40 40 Q62 28 78 40 Q92 52 84 64 Q78 72 68 68 Q58 64 56 74 Q54 86 40 86 Q26 86 24 74Z" fill="#fff4dc" stroke="#c99b5e" stroke-width="3"/><circle cx="40" cy="54" r="7" fill="#ff5a5a"/><circle cx="58" cy="46" r="7" fill="#ffd93d"/><circle cx="72" cy="56" r="6" fill="#4d96ff"/><circle cx="38" cy="72" r="6" fill="#5ccf6a"/><path d="M64 88 L88 26" stroke="#8a5a3b" stroke-width="6" stroke-linecap="round"/><path d="M84 30 L90 14 L94 32Z" fill="#b57bff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'],
+  shadows: ['#e6f0ff', '<text x="32" y="78" text-anchor="middle" font-size="54">🦒</text><text x="72" y="78" text-anchor="middle" font-size="54" style="filter:brightness(0)" opacity=".55">🦒</text>'],
+  count: ['#dff5da', '<text x="36" y="72" text-anchor="middle" font-family="ui-rounded, system-ui, sans-serif" font-weight="900" font-size="58" fill="#4d96ff" stroke="#fff" stroke-width="4" paint-order="stroke">3</text><circle cx="74" cy="28" r="9" fill="#ff6b6b" stroke="#fff" stroke-width="3"/><circle cx="74" cy="51" r="9" fill="#ffd23f" stroke="#fff" stroke-width="3"/><circle cx="74" cy="74" r="9" fill="#6bcb77" stroke="#fff" stroke-width="3"/>'],
+  peek: ['#d9f0ff', '<path d="M33 44 L36 20 L49 36Z M67 44 L64 20 L51 36Z" fill="#ff8a3d" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M36 38 L37 26 L44 34Z M64 38 L63 26 L56 34Z" fill="#ffd2b0"/><ellipse cx="50" cy="48" rx="20" ry="16" fill="#ff8a3d"/><path d="M36 51 Q50 66 64 51 Q50 56 36 51Z" fill="#fff"/><circle cx="43" cy="45" r="3.2" fill="#2a221e"/><circle cx="57" cy="45" r="3.2" fill="#2a221e"/><circle cx="50" cy="54" r="3" fill="#2a221e"/><circle cx="24" cy="76" r="20" fill="#4f9d3a"/><circle cx="76" cy="76" r="20" fill="#4f9d3a"/><circle cx="50" cy="82" r="22" fill="#5aa844"/><circle cx="22" cy="70" r="3" fill="#ff8fab"/><circle cx="74" cy="70" r="3" fill="#ffd23f"/><circle cx="48" cy="74" r="3" fill="#fff"/>']
+};
+// spel som redan har bra ritade bilder: lägg dem på en rund botten
+const MENU_BG = { digger: '#fff0c2', feed: '#ffe4cf', trucks: '#d9ecff', sizes: '#fff0d9' };
+export function menuIcon(g) {
+  if (MENU[g]) return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="${MENU[g][0]}"/>${MENU[g][1]}</svg>`;
+  const inner = gameIcon2(g);
+  if (!inner) return null;
+  const body = inner.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+  // ikoner med egen rund botten (r=44) förstoras så botten fyller knappen
+  if (!MENU_BG[g]) return `<svg viewBox="0 0 100 100"><g transform="translate(50 50) scale(1.06) translate(-50 -50)">${body}</g></svg>`;
+  return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="${MENU_BG[g]}"/><g transform="translate(50 52) scale(.78) translate(-50 -50)">${body}</g></svg>`;
+}
+
+export function spotWoodSVG() {
+  const log = (x, y) => `<circle cx="${x}" cy="${y}" r="11" fill="#7a4e2d"/><circle cx="${x}" cy="${y}" r="8" fill="#f0cf98"/><circle cx="${x}" cy="${y}" r="4" fill="none" stroke="#d2a466" stroke-width="1.6"/>`;
+  return `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg">
+    <path d="M14 40 L80 14 L146 40 Z" fill="#c0392b"/><path d="M14 40 L80 14 L146 40 L140 46 L80 22 L20 46Z" fill="#a93226"/>
+    <rect x="24" y="40" width="8" height="74" rx="2" fill="#8a5a3b"/><rect x="128" y="40" width="8" height="74" rx="2" fill="#8a5a3b"/>
+    ${[44, 66, 88, 110].map(x => log(x, 102)).join('')}${[55, 77, 99].map(x => log(x, 83)).join('')}${[66, 88].map(x => log(x, 64)).join('')}
+    <rect x="18" y="112" width="124" height="6" rx="3" fill="#6e4426"/></svg>`;
+}

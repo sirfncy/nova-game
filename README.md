@@ -47,6 +47,10 @@ Lägg även nya filer i `FILES` i `sw.js` och höj `CACHE`-versionen, så de fun
   - Trycker man på ankfamiljen räknar rösten "En, två, tre".
 - Ett spel per hus (leksaken i rummet). "Stora och små" (`js/games/sizes.js`) och räknespelet (`js/games/count.js`) finns i spelmenyn.
 - Spelmenyn: knappen nere till höger ute på gatan visar alla spel som bilder (ingen text). Spel som hör till ett hus startas med husets saker (pusslet får Novas bilder).
+- Lägga ved (`js/games/wood.js`): vedboden i skogen – dra vedträna till boden så travas de, rösten räknar.
+- Bara i spelmenyn: memory (`js/games/memory.js`, hitta par), måla (`js/games/paint.js`, välj färg och tryck på bildens delar) och skuggspel (`js/games/shadows.js`, dra djuret till sin skugga).
+- Biltvätten: den rena bilen kör iväg åt höger och nästa smutsiga bil rullar in från vänster.
+- Kortare paus mellan nivåerna (cirka 1 sekund). När det snöar lägger sig snö på kullar, träd och buskar.
 - Rösten (`say` i `js/extras.js`) väljer den bästa svenska rösten (förbättrad/premium först) och väcks av första trycket på iPad.
 - Lekplatser ute i byn (knappar med en stjärna på gatan, `spot()` i `js/main.js`), tillbaka-knappen går ut på gatan igen:
   - Vid stranden: fiska (`js/games/fish.js`) – tryck på fiskarna så hoppar de i hinken, rösten räknar

@@ -73,7 +73,7 @@ export default function start(root, ctx) {
           burst(r.left + r.width / 2, r.top + r.height * .2, { n: 12, r: r.width * .5 });
           say(it.big ? 'Stor!' : 'Liten!', null, true);
           restart(right, 'gulp');
-          if (--left === 0) later(() => { say('Bra sorterat!', null, true); ctx.win({ exit: true }); }, 900);
+          if (--left === 0) later(() => { say('Bra sorterat!', null, true); ctx.win({ exit: true }); }, 600);
         } else {
           if (inBox(wrong)) { sfx.bonk(); say(it.big ? 'Den är stor' : 'Den är liten', null, true); restart(wrong, 'nope'); }
           el.classList.add('snap');

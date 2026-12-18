@@ -1,5 +1,5 @@
 // Tvätta bilen: bilen är full av lera. Gnugga (eller tryck) på fläckarna med fingret så skummar det och de försvinner.
-// När bilen är ren sköljs den och glittrar. Rösten säger bilens färg.
+// När bilen är ren sköljs den, glittrar och kör iväg åt höger – nästa bil rullar in från vänster. Rösten säger bilens färg.
 import { sfx } from '../audio.js';
 import { burst, hearts } from '../fx.js';
 import { say, colorName } from '../extras.js';
@@ -19,7 +19,11 @@ export default function start(root, ctx) {
   const car = root.querySelector('.wg-car'), mudBox = root.querySelector('.wg-mud'), sponge = root.querySelector('.wg-sponge');
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
-  let left = SPOTS, done = false, lastSnd = 0;
+  let left = SPOTS, done = false, lastSnd = 0, ready = false;
+  // bilen rullar in från vänster; man kan tvätta när den stannat
+  car.animate([{ transform: 'translateX(-110vw)' }, { transform: 'translateX(2vw)', offset: .85 }, { transform: 'none' }], { duration: 1100, easing: 'cubic-bezier(.2,.7,.3,1)' });
+  sfx.vroom();
+  later(() => { ready = true; }, 900);
 
   // lerfläckar på karossen (inte på fönster och hjul – ungefär mitt på bilen)
   const spots = [];
@@ -38,7 +42,7 @@ export default function start(root, ctx) {
   }
 
   function scrub(x, y, power) {
-    if (done) return;
+    if (done || !ready) return;
     sponge.style.translate = `${x - sponge.offsetWidth / 2}px ${y - sponge.offsetHeight / 2}px`;
     sponge.classList.add('on');
     for (const m of spots) {
@@ -71,10 +75,14 @@ export default function start(root, ctx) {
       car.classList.add('shine');
       const r = car.getBoundingClientRect();
       hearts(r.left + r.width / 2, r.top);
-      sfx.vroom();
       say(colorName(color) + ' bil, ren och fin!', null, true);
-    }, 1300);
-    later(() => ctx.win({ exit: true }), 2600);
+    }, 900);
+    // den rena bilen kör iväg åt höger
+    later(() => {
+      sfx.vroom();
+      car.animate([{ transform: 'none' }, { transform: 'translateX(-2vw)', offset: .15 }, { transform: 'translateX(115vw)' }], { duration: 1000, easing: 'cubic-bezier(.5,0,.8,.5)', fill: 'forwards' });
+    }, 1700);
+    later(() => ctx.win({ exit: true }), 2300);
   }
 
   // gnugga: följ fingret medan det är nere; ett tryck tvättar också en bit
@@ -86,7 +94,7 @@ export default function start(root, ctx) {
   addEventListener('pointermove', onMove);
   addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
 
-  later(() => say('Bilen är smutsig! Tvätta den!', null, true), 500);
+  later(() => say('Bilen är smutsig! Tvätta den!', null, true), 1000);
   return () => {
     timers.forEach(clearTimeout);
     removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp);
