@@ -63,7 +63,6 @@
 .gull svg { width: 100%; height: auto; display: block; }
 @keyframes gull { to { transform: translateY(1vh) scaleY(.6); } }
 .flyer.bird { font-size: 7vh; }
-.critter.sea { z-index: 3; }
 
 /* Sandslottet: rasar vid tryck, byggs upp igen */
 .edge .castle { cursor: pointer; pointer-events: visiblePainted; }

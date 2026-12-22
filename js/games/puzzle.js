@@ -1,4 +1,4 @@
-import { makeDrag } from '../drag.js';
+import { makeDrag, insets } from '../drag.js';
 import { pictureURI } from '../art.js';
 import { sfx } from '../audio.js';
 import { say } from '../extras.js';
@@ -38,29 +38,41 @@ export default function start(root, ctx) {
     const rim = tableEdge(), px0 = land ? Math.max(vh * .15, 92) : Math.max(vh * .135, 96), px1 = land ? vw - Math.max(vh * .3, 150) : vw * .96;
     const step = Math.min((px1 - px0) / FAMILY.length, vh * .2), ph0 = Math.min(land ? vh * .115 : vh * .08, step * .7);
     FAMILY.forEach((name, i) => peep(root, name, { x: (px0 + px1) / 2 + (i - 2) * step, edge: rim + vh * .006, h: ph0 * (name === 'Nova' ? .9 : name === 'Echo' ? .82 : 1) }));
-    // stort pussel: brädet till vänster (bitarna till höger), i stående läge brädet överst
-    // så många kolumner för de lösa bitarna att de täcker varandra så lite som möjligt (1 = precis kant i kant)
-    const n = rows * cols;
-    const fitIn = (aw, ah, pw, ph) => { const room = g => Math.min(1.15, aw / g / pw, ah / Math.ceil(n / g) / ph); let g = 1; for (let i = 2; i <= n; i++) if (room(i) > room(g) + .01) g = i; return [g, room(g)]; };
-    let bw = land ? Math.min(vw * 0.53, vh * 0.8 * ratio) : 0;
-    // stående: så stort bräde som möjligt utan att bitarna under blir trånga
-    for (let k = .5; !land && k > .3; k -= .01) { bw = Math.min(vw * .94, vh * k * ratio); const h = bw / ratio; if (fitIn(vw * .96, vh * .935 - rim - h, bw / cols, h / rows)[1] >= .86) break; }
-    const bh = bw / ratio;
-    const bx = land ? Math.max(vw * 0.03, (vw * 0.55 - bw) / 2) : (vw - bw) / 2, by = land ? rim + Math.max(vh * .032, (vh - rim - bh) / 2) : rim + vh * .025;
-    const pw = bw / cols, ph = bh / rows;
+    // Stort pussel: brädet till vänster och bitarna till höger, i stående läge brädet överst och bitarna under.
+    // Allt ligger en bra bit från skärmkanten: där tar surfplattans egna svep över och det är svårt att få tag i bitarna.
+    const n = rows * cols, sa = insets(), RAM = 10, rand = Math.max(28, Math.min(vw, vh) * .045), gap = rand * .8, luft = Math.max(8, vh * .012);
+    const y0 = rim + Math.max(12, vh * .025), y1 = vh - Math.max(rand * 1.1, sa.b + 16), hem = Math.max(vh * .135, 86);
+    const x0 = Math.max(sa.l + rand, land && y0 < hem ? sa.l + hem : 0), x1 = vw - sa.r - rand; // på mobiler når hemknappen ner till bordet
+    // Bitarna är lite mindre när de ligger löst och blir stora när man tar upp dem. Då får brädet vara stort
+    // utan att bitarna täcker varandra. s = hur stora de är när de ligger, g = hur många i bredd.
+    const plan = bw => {
+      const bh = bw / ratio, pw = bw / cols, ph = bh / rows, tapp = Math.min(pw, ph) * .256;
+      const aw = land ? x1 - x0 - bw - 2 * RAM - gap : x1 - x0, ah = land ? y1 - y0 : y1 - y0 - bh - 2 * RAM - gap;
+      const cw = pw + tapp + luft, ch = ph + tapp + luft;
+      let s = 0, g = 1;
+      for (let i = 1; i <= n; i++) { const k = Math.min(1, aw / i / cw, ah / Math.ceil(n / i) / ch); if (k > s + .001) { s = k; g = i; } }
+      const gr = Math.ceil(n / g);
+      return { bw, bh, pw, ph, tapp, s, g, gr, left: land ? aw - g * cw * s : ah - gr * ch * s };
+    };
+    let pl = plan(Math.min((x1 - x0 - 2 * RAM) * (land ? .6 : 1), (y1 - y0 - 2 * RAM) * (land ? 1 : .68) * ratio));
+    // så stort bräde som möjligt, men bitarna ska vara lätta att få tag i
+    while (pl.s < .72 && (pl.s < .55 || pl.s * Math.min(pl.pw, pl.ph) < 95) && pl.bw > vw * .2) pl = plan(pl.bw * .985);
+    const { bw, bh, pw, ph, tapp, s, g, gr } = pl;
+    const bx = land ? x0 + RAM + pl.left * .3 : (vw - bw) / 2, by = y0 + RAM + (land ? (y1 - y0 - 2 * RAM - bh) / 2 : pl.left * .25);
 
     const board = div('pboard', bx, by, bw, bh);
     root.append(board);
-    const pad = Math.max(pw, ph) * 0.27, W = pw + 2 * pad, H = ph + 2 * pad;
-    // Jämna kanter: tabbar (+1) och hål (-1) slumpas mellan grannar
-    const hs = Array.from({ length: rows }, () => Array.from({ length: cols }, () => (Math.random() < 0.5 ? 1 : -1)));
-    const vs = Array.from({ length: rows }, () => Array.from({ length: cols }, () => (Math.random() < 0.5 ? 1 : -1)));
-    const top = (c, r) => (r === 0 ? 0 : -hs[r - 1][c]), bottom = (c, r) => (r === rows - 1 ? 0 : hs[r][c]);
+    const short = Math.min(pw, ph), pad = short * .27, W = pw + 2 * pad, H = ph + 2 * pad;
+    // Jämna kanter: tappar (+1) och hål (-1) slumpas mellan grannar, men aldrig tappar åt båda hållen på samma bit (då tar den för stor plats)
+    const row = len => { let v = 1; return Array.from({ length: len }, () => (v = v < 0 || Math.random() < .5 ? -1 : 1)); };
+    const vs = Array.from({ length: rows }, () => row(cols - 1)), hsc = Array.from({ length: cols }, () => row(rows - 1));
+    const top = (c, r) => (r === 0 ? 0 : -hsc[c][r - 1]), bottom = (c, r) => (r === rows - 1 ? 0 : hsc[c][r]);
     const left = (c, r) => (c === 0 ? 0 : -vs[r][c - 1]), right = (c, r) => (c === cols - 1 ? 0 : vs[r][c]);
+    // en kant med lika stor tapp på alla sidor, även om biten är avlång
     const edge = (x0, y0, dx, dy, L, sgn) => {
       if (!sgn) return `L${x0 + dx * L} ${y0 + dy * L}`;
       const nx = dy, ny = -dx; // utåt (medurs)
-      const P = (u, v) => `${(x0 + dx * L * u + nx * L * v * sgn * 0.8).toFixed(1)} ${(y0 + dy * L * u + ny * L * v * sgn * 0.8).toFixed(1)}`;
+      const P = (u, v) => { const a = L / 2 + (u - .5) * short, b = v * short * sgn * .8; return `${(x0 + dx * a + nx * b).toFixed(1)} ${(y0 + dy * a + ny * b).toFixed(1)}`; };
       return `L${P(0.37, 0)} C${P(0.37, 0.07)} ${P(0.30, 0.10)} ${P(0.31, 0.19)} C${P(0.32, 0.30)} ${P(0.43, 0.32)} ${P(0.50, 0.32)} C${P(0.57, 0.32)} ${P(0.68, 0.30)} ${P(0.69, 0.19)} C${P(0.70, 0.10)} ${P(0.63, 0.07)} ${P(0.63, 0)} L${x0 + dx * L} ${y0 + dy * L}`;
     };
     const shape = (c, r) => {
@@ -68,7 +80,7 @@ export default function start(root, ctx) {
       return `M${x0} ${y0} ${edge(x0, y0, 1, 0, pw, top(c, r))} ${edge(x1, y0, 0, 1, ph, right(c, r))} ${edge(x1, y1, -1, 0, pw, bottom(c, r))} ${edge(x0, y1, 0, -1, ph, left(c, r))}Z`;
     };
     const bgOf = (c, r) => `background-image:url("${src}");background-size:${bw}px ${bh}px;background-position:${pad - c * pw}px ${pad - r * ph}px;`;
-    const slots = [], pieces = [];
+    const slots = [];
     let placed = 0;
 
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
@@ -79,46 +91,38 @@ export default function start(root, ctx) {
       root.append(sl);
       slots.push({ el: sl, x: bx + c * pw - pad, y: by + r * ph - pad });
     }
-    // bitarna läggs i ett glest rutnät bredvid brädet (höger) eller under det (stående), i blandad ordning
-    const ax0 = land ? bx + bw + vw * 0.02 : vw * 0.02, ax1 = vw * 0.98;
-    const ay0 = land ? rim + vh * 0.02 : by + bh + vh * 0.02, ay1 = vh * 0.98;
-    const [gc] = fitIn(ax1 - ax0, ay1 - ay0, pw, ph);
-    const gr = Math.ceil(n / gc), cw = (ax1 - ax0) / gc, ch = (ay1 - ay0) / gr;
+    // De lösa bitarna får var sin ruta bredvid eller under brädet, i blandad ordning och lite huller om buller i rutan
+    const ax = land ? bx + bw + RAM + gap : x0, ay = land ? y0 : by + bh + RAM + gap, cw = (x1 - ax) / g, ch = (y1 - ay) / gr;
     const cells = Array.from({ length: n }, (_, i) => i).sort(() => Math.random() - 0.5);
-    const spots = cells.map(k => {
-      const cx = ax0 + (k % gc + 0.5) * cw + (Math.random() - 0.5) * Math.max(0, cw - pw) * 0.6;
-      // en enda rad: varannan bit lite högre upp och varannan lite längre ner
-      const cy = ay0 + (Math.floor(k / gc) + 0.5) * ch + (gr === 1 ? (k % 2 ? .4 : -.4) : (Math.random() - 0.5) * 0.6) * Math.max(0, ch - ph);
-      return { x: cx - W / 2, y: cy - H / 2 };
-    });
-    // håll hela biten inne på skärmen, även tapparna som sticker ut
-    const keep = (sp, c, r) => {
-      const t = (v, L) => (v > 0 ? L * .26 : 0) + 4 - pad;
-      return { x: Math.max(t(left(c, r), ph), Math.min(vw - W - t(right(c, r), ph), sp.x)), y: Math.max(rim + vh * .012 + t(top(c, r), pw), Math.min(vh - H - t(bottom(c, r), pw), sp.y)) };
+    const home = (k, c, r) => {
+      const inRow = Math.floor(k / g) === gr - 1 ? n - g * (gr - 1) : g; // sista raden kan ha färre bitar: ställ dem i mitten
+      const [eL, eR, eT, eB] = [left(c, r), right(c, r), top(c, r), bottom(c, r)].map(v => v > 0 ? tapp : 0);
+      const free = [cw - (pw + eL + eR + luft) * s, ch - (ph + eT + eB + luft) * s].map(v => (Math.random() - .5) * Math.max(0, v) * .8);
+      return { x: ax + (k % g + .5 + (g - inRow) / 2) * cw + free[0] - (eR - eL) / 2 * s - W / 2, y: ay + (Math.floor(k / g) + .5) * ch + free[1] - (eB - eT) / 2 * s - H / 2 };
     };
-    let idx = 0;
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const sp = keep(spots[idx++], c, r);
-      const d = shape(c, r);
+      const i = r * cols + c, sp = home(cells[i], c, r), slot = slots[i], d = shape(c, r);
       const p = div('jp', sp.x, sp.y, W, H);
-      p.innerHTML = `<div class="pimg"></div><svg viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>`;
-      p.firstChild.style.cssText = bgOf(c, r) + `clip-path:path("${d}")`;
-      p.dataset.i = r * cols + c;
+      p.style.setProperty('--s', s.toFixed(3));
+      p.innerHTML = `<i class="hit" style="inset:${Math.max(0, pad - 14)}px"></i><div class="pimg"></div><svg viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>`;
+      p.querySelector('.pimg').style.cssText = bgOf(c, r) + `clip-path:path("${d}")`;
+      p.dataset.i = i;
       root.append(p);
-      pieces.push(p);
+      const near = (x, y) => Math.hypot((x - slot.x) / pw, (y - slot.y) / ph) < .62;
       makeDrag(p, {
+        free: true,
+        move(el, x, y) { slot.el.classList.toggle('near', near(x, y)); }, // platsen lyser när biten är rätt
         end(el, x, y) {
-          const s = slots[+el.dataset.i];
-          const d = Math.hypot(x - s.x, y - s.y);
-          if (d < Math.max(pw, ph) * 0.5) {
+          slot.el.classList.remove('near');
+          if (near(x, y)) {
             el.classList.add('snap', 'placed');
-            el.style.left = s.x + 'px'; el.style.top = s.y + 'px';
+            el.style.left = slot.x + 'px'; el.style.top = slot.y + 'px';
             el.dataset.locked = '1';
             el.style.zIndex = 1;
-            s.el.style.display = 'none';
+            slot.el.style.display = 'none';
             sfx.pling(placed++);
-            cheer(root, placed === rows * cols);
-            if (placed === rows * cols) { say('Pusslet är klart!', null, true); setTimeout(() => ctx.win({ exit: true }), 350); }
+            cheer(root, placed === n);
+            if (placed === n) { say('Pusslet är klart!', null, true); setTimeout(() => ctx.win({ exit: true }), 350); }
             else say(pick(['Bra!', 'Där ja!', 'Rätt!']), null, true);
           } else {
             // Fel plats: tillbaka till startplatsen

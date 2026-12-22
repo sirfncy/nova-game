@@ -40,7 +40,7 @@ const glade = (hz, stump) => (W, H) => {
     + far.svg + back + near.svg + T.map(([x, h, v]) => tree(W * x, near.at(W * x) + 2 * u, h * u, v)).join('') + toned(0, hz + 2 * u, W, H - hz, ['#8bd181', '#5fb35c']) + meadow(W * .01, W * .99, hz + 6 * u, H * .995, land ? 48 : 60, u)
     + oval(sx, sy, k * .62, k * .12, '#143a1c', .25) + `<path d="M${sx - k * .42} ${sy - k * .5} L${sx - k * .5} ${sy} Q${sx} ${sy + k * .13} ${sx + k * .5} ${sy} L${sx + k * .42} ${sy - k * .5}Z" fill="#7d5636"/><path d="M${sx + k * .1} ${sy - k * .5} L${sx + k * .14} ${sy + k * .06} Q${sx + k * .36} ${sy + k * .05} ${sx + k * .5} ${sy} L${sx + k * .42} ${sy - k * .5}Z" fill="#5f3f28" opacity=".7"/>` + oval(sx, sy - k * .5, k * .42, k * .13, '#f0cf98') + oval(sx, sy - k * .5, k * .27, k * .08, '#dcb377') + oval(sx, sy - k * .5, k * .14, k * .04, '#f0cf98')
     + `<g transform="translate(${sx} ${sy - k * .52}) rotate(24)"><rect x="${-k * .035}" y="${-k * .98}" width="${k * .085}" height="${k * .96}" rx="${k * .04}" fill="#c98f52"/><path d="M${-k * .2} ${-k * .24} Q${-k * .04} ${-k * .2} ${k * .1} ${-k * .22} L${k * .1} ${-k * .02} Q${-k * .06} ${k * .04} ${-k * .24} ${k * .05} Q${-k * .28} ${-k * .1} ${-k * .2} ${-k * .24}Z" fill="#b7c2cf"/><path d="M${-k * .2} ${-k * .24} Q${-k * .28} ${-k * .1} ${-k * .24} ${k * .05} L${-k * .17} ${k * .035} Q${-k * .2} ${-k * .1} ${-k * .14} ${-k * .22}Z" fill="#eef3f7"/></g>`
-    + [[-.75, .02], [.8, -.05], [.62, .12], [-.6, .14]].map(([a, b], i) => `<rect x="${sx + a * k}" y="${sy + b * k}" width="${k * .15}" height="${k * .05}" rx="${k * .02}" fill="#f0cf98" transform="rotate(${i * 50 - 30} ${sx + a * k} ${sy + b * k})"/>`).join('') + (land ? at(pic('mushroom'), W * .945, H * .885, 7 * u, 7 * u) + at(pic('mushroom'), W * .975, H * .915, 5 * u, 5 * u) : '');
+    + [[-.75, .02], [.8, -.05], [.62, .12], [-.6, .14]].map(([a, b], i) => `<rect x="${sx + a * k}" y="${sy + b * k}" width="${k * .15}" height="${k * .05}" rx="${k * .02}" fill="#f0cf98" transform="rotate(${i * 50 - 30} ${sx + a * k} ${sy + b * k})"/>`).join('') + (land ? at(pic('mushroom'), W - 11 * u, H * .885, 7 * u, 7 * u) + at(pic('mushroom'), W - 6 * u, H * .915, 5 * u, 5 * u) : at(pic('mushroom'), 4 * u, H * .9, 6 * u, 6 * u) + at(pic('mushroom'), 9 * u, H * .93, 4.4 * u, 4.4 * u));
 };
 
 export default function start(root, ctx) {
@@ -55,8 +55,10 @@ export default function start(root, ctx) {
   for (let c = base; left > 0; c--) { const k = Math.min(c, left); rows.push(k); left -= k; }
   // horizon: där gräset börjar. groundY: där vedboden står. Vedträna ligger på gräset, aldrig i luften.
   const horizon = vh * .46, groundY = vh * (land ? .84 : .62);
-  const s = Math.min(vh * (land ? .15 : .1), (land ? vw * .4 : vw * .7) / (base + .4));
   const shedCx = land ? vw * .72 : vw * .5;
+  const s = Math.min(vh * (land ? .137 : .1), (land ? vw * .4 : vw * .7) / (base + .4),
+    (groundY - vh * .12) / ((1 + (rows.length - 1) * .88 + .9) * 1.16), // taket ryms under stjärnorna
+    land ? (shedCx - vw * .03) / (Math.ceil(n / 2) * 1.09 + (base * 1.02 + 1.2) / 2 + .3) : 1e4); // veden ryms i två rader nedanför pappa och Echo
   const slots = [];
   rows.forEach((c, r) => {
     for (let i = 0; i < c; i++) slots.push({ x: shedCx + (i - (c - 1) / 2) * s * 1.02 - s / 2, y: groundY - s - r * s * .88 });
@@ -66,7 +68,7 @@ export default function start(root, ctx) {
   // bakgrund: skog, mark och vedbod med tak
   const shedW = base * s * 1.02 + s * 1.2, roofY = pileTop - s * .9;
   root.innerHTML = `<div class="wd-shed" style="left:${shedCx - shedW / 2}px;width:${shedW}px;top:${roofY}px;height:${groundY - roofY}px">${shedSVG(shedW, groundY - roofY)}</div>`;
-  scene(root, glade(horizon, land ? [vw * .245, vh * .6, vh * .13] : [vw * .87, vh * .545, vh * .075]));
+  scene(root, glade(horizon, land ? [vw * .245, vh * .6, vh * .13] : [vw * .86, vh * .965, vh * .078]));
   const shed = root.querySelector('.wd-shed');
   // Pappa har huggit veden och hunden Echo tittar på
   const h = Math.min(vh * (land ? .46 : .3), vw * .42);
@@ -87,7 +89,7 @@ export default function start(root, ctx) {
   nextSlot();
 
   // vedträn utspridda på gräset (till vänster, eller nedtill i stående läge), var och en i sin ruta så de inte täcker varandra
-  const area = land ? { x0: vw * .03, x1: shedCx - shedW / 2 - s * .3, y0: horizon + s * .15, y1: vh * .97 } : { x0: vw * .03, x1: vw * .97, y0: groundY + s * .3, y1: vh * .98 };
+  const area = land ? { x0: vw * .03, x1: shedCx - shedW / 2 - s * .3, y0: horizon + s * .15, y1: vh * .97 } : { x0: vw * .03, x1: vw * .97, y0: groundY + s * .3, y1: vh * .855 }; // (kubben står längst ner)
   // liggande skärm: så långt ner som möjligt, så att pappa, kubben och hunden syns
   if (land) area.y0 = Math.max(area.y0, area.y1 - Math.max(2, Math.ceil(n / Math.max(1, Math.floor((area.x1 - area.x0) / (s * 1.08))))) * s * 1.08);
   const aw = area.x1 - area.x0, ah = area.y1 - area.y0;

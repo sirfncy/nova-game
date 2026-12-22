@@ -3,7 +3,7 @@ import { shapePath } from '../art.js';
 import { sfx } from '../audio.js';
 import { burst } from '../fx.js';
 import { say, colorName } from '../extras.js';
-import { scene, box, oval, toned, planks } from '../scenes.js';
+import { scene, box, toned, planks } from '../scenes.js';
 import { peep, cheer } from '../crew.js';
 
 // Rösten säger färg och form när man lägger en bit rätt ("Röd cirkel!", "Rosa hjärta!")
@@ -21,20 +21,28 @@ export default function start(root, ctx) {
   const vw = innerWidth, vh = innerHeight;
   const n = [3, 4, 5, 6, 7, 8][Math.min(ctx.level || 0, 5)];
   // en eller två rader – det som ger störst bitar på just den här skärmen
-  const G = 1.24, fit = rows => { const per = Math.ceil(n / rows); return { rows, per, s: Math.min(vw * .96 / (per * G), vh * (rows < 2 ? .24 : vw > vh ? .165 : .155)) }; };
+  const G = 1.24, Gy = 1.12, fit = rows => { const per = Math.ceil(n / rows); return { rows, per, s: Math.min(vw * .96 / (per * G), vh * (rows < 2 ? .24 : vw > vh ? .162 : .15)) }; };
   const { rows, per, s } = [fit(1), fit(2)].sort((a, b) => b.s - a.s)[0];
-  const gap = s * G, wide = Math.min(s * 1.6, vw * .96 / per), tall = s * (1 + (rows - 1) * G); // avstånd i höjdled och i sidled
+  const gap = s * Gy, wide = Math.min(s * 1.6, vw * .94 / per), tall = s * (1 + (rows - 1) * Gy); // avstånd i höjdled och i sidled
   const pick = [...KINDS].sort(() => Math.random() - 0.5).slice(0, n);
   const order = [...pick].sort(() => Math.random() - 0.5);
   // tavlan med hål: familjen kikar fram över kanten
   // (två rader på stående skärm: lite längre ner, så att de får plats ovanför)
-  const slotY = vh * (rows < 2 ? .345 : vw > vh ? .37 : .39) - tall / 2, pieceY = vh * (rows < 2 ? .77 : vw > vh ? .78 : .787) - tall / 2, m = Math.min(s * .24, vh * .045);
-  const bw = Math.min(vw * .98, per * wide - (wide - s) + m * 3), top = slotY - m, bottom = slotY + tall + m;
+  const m = Math.min(s * .24, vh * .045), bw = Math.min(vw * .98, per * wide - (wide - s) + m * 3), btn = Math.max(vh * .145, 84); // btn = hemknappens hörn
+  const slotY = Math.max(vh * (rows < 2 ? .345 : vw > vh ? .355 : .39) - tall / 2, (vw - bw) / 2 < btn ? btn + m : 0), top = slotY - m, bottom = slotY + tall + m;
+  const pieceY = Math.max(vh * (rows < 2 ? .77 : vw > vh ? .79 : .795) - tall / 2, bottom + vh * .055);
+  // mattan som bitarna ligger på: fransar på kortsidorna och en ljusare ruta i mitten
+  const rug = (W, H, u) => {
+    const fr = 1.8 * u, w = Math.min(W - 2 * fr - 1.6 * u, per * wide - (wide - s) + 11 * u), x = (W - w) / 2, y = pieceY - 3.4 * u, h = Math.min(H - 1.2 * u - y, tall + 6.8 * u);
+    let f = '';
+    for (let k = 1.6 * u; k < h - u; k += 2 * u) f += `M${x + u} ${y + k} h${-u - fr} M${x + w - u} ${y + k} h${u + fr}`;
+    return `<path d="${f}" stroke="#7fc4ad" stroke-width="${.75 * u}" stroke-linecap="round"/>` + box(x, y + .8 * u, w, h, '#5a3a20', 3 * u, 'opacity=".16"') + box(x, y, w, h, '#8fcfb9', 3 * u) + box(x + 1.5 * u, y + 1.5 * u, w - 3 * u, h - 3 * u, '#b9e8d6', 2.2 * u) + `<rect x="${x + 2.6 * u}" y="${y + 2.6 * u}" width="${w - 5.2 * u}" height="${h - 5.2 * u}" rx="${1.6 * u}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="${.45 * u}" stroke-dasharray="${1.6 * u} ${1.1 * u}"/>`;
+  };
   scene(root, (W, H) => {
     const u = H / 100, floor = Math.min(bottom - 2 * u, H * .56), x = (W - bw) / 2;
     return toned(0, 0, W, floor, ['#e6f4ff', '#d2e9fb']) + Array.from({ length: 14 }, (_, i) => `<path d="${shapeDot(i, W * ((i * .618 + .08) % 1), floor * ((i * .377 + .12) % 1), 2.6 * u)}" fill="#fff" opacity=".55"/>`).join('')
       + planks(W, floor, H, 4, '#ecc79c', '#dbaf7d', u, true) + box(0, floor - 1.6 * u, W, 2.2 * u, '#fff')
-      + oval(W / 2, pieceY + tall / 2 + s * .1, Math.min(W * .49, bw * .62), tall * .5 + 6 * u, '#9fd8c4') + oval(W / 2, pieceY + tall / 2 + s * .1, Math.min(W * .46, bw * .585), tall * .5 + 4.4 * u, '#b9e8d6')
+      + rug(W, H, u)
       + box(x + bw * .12, bottom - u, 5 * u, 4.4 * u, '#a96f3e', u) + box(x + bw * .88 - 5 * u, bottom - u, 5 * u, 4.4 * u, '#a96f3e', u)
       + box(x, top + .9 * u, bw, bottom - top, '#a96f3e', 3 * u) + toned(x, top, bw, bottom - top, ['#e2ac74', '#d1965b'], 3 * u) + `<rect x="${x + .9 * u}" y="${top + .9 * u}" width="${bw - 1.8 * u}" height="${bottom - top - 1.8 * u}" rx="${2.3 * u}" fill="none" stroke="#f3c897" stroke-width="${.7 * u}"/>`
       + [.3, .62, .86].map((f, i) => `<path d="M${x + bw * .05} ${top + (bottom - top) * f} q${bw * .22} ${(i % 2 ? 1 : -1) * 1.6 * u} ${bw * .45} 0 t${bw * .45} 0" stroke="#a96f3e" stroke-opacity=".28" stroke-width="${.45 * u}" fill="none" stroke-linecap="round"/>`).join('');

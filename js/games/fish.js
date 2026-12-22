@@ -45,7 +45,7 @@ function archipelago(W, H) {
   let deck = toned(0, dy, end, 3.4 * u, ['#d9a873', '#b98552'], .5 * u) + box(0, dy + 2.5 * u, end, .9 * u, '#7c5534', .4 * u);
   for (let x = 7 * u; x < end - 3 * u; x += 7 * u) deck += `<path d="M${x} ${dy} v${2.5 * u}" stroke="#7c5534" stroke-opacity=".5" stroke-width="${.35 * u}"/>`;
   return toned(0, 0, W, sy, ['#8fd3ff', '#e2f6ff']) + sun(W * (land ? .665 : .31), H * (land ? .19 : .1), 5.4 * u) + cloud(W * (land ? .8 : .86), H * (land ? .2 : .24), 17 * u) + cloud(W * .04, H * .23, 17 * u, .85) + cloud(W * (land ? .53 : .72), H * (land ? .25 : .31), 13 * u, .85)
-    + isle(W * (land ? .6 : .74), 24 * u, 4 * u, '#b9b3b8', '#a19ba3') + isle(W * .9, 34 * u, 6 * u, '#cfc3b8', '#b3a69d') + hut(W * .9 - 9 * u, sy - 4.4 * u, .8 * u) + light
+    + isle(W * (land ? .6 : .74), 24 * u, 4 * u, '#b9b3b8', '#a19ba3') + isle(W * .9, 34 * u, 6 * u, '#cfc3b8', '#b3a69d') + (land ? hut(W * .9 - 9 * u, sy - 4.4 * u, .8 * u) : '') + light
     + toned(0, sy, W, H - sy, ['#6cc4f2', '#3b95dc', '#236fb8']) + rays
     + `<path d="M0 ${H} V${sand + 2 * u} Q${W * .14} ${sand - 3 * u} ${W * .32} ${sand + u} T${W * .66} ${sand + .5 * u} T${W} ${sand - 1.4 * u} V${H}Z" fill="#f0d59c"/><path d="M0 ${H} V${sand + 5.4 * u} Q${W * .2} ${sand + 2.4 * u} ${W * .45} ${sand + 5 * u} T${W} ${sand + 3.6 * u} V${H}Z" fill="#e2c081"/>`
     + WEED(W * .035, H * .965, 24 * u, '#2f9d6a', 0) + WEED(W * .3, H * .94, 16 * u, '#3fae74', 1) + WEED(W * (land ? .955 : .95), H * .965, 27 * u, '#2f9d6a', 1) + (land ? WEED(W * .62, H * .95, 18 * u, '#d9647c', 0) : '') + STONE(W * .1, H * .955, 5 * u) + STONE(W * .13, H * .975, 3 * u, '#a3b0c0') + STONE(W * (land ? .7 : .62), H * .965, 4 * u, '#a3b0c0')
@@ -61,11 +61,13 @@ export default function start(root, ctx) {
   const vw = innerWidth, vh = innerHeight, { u, land, sy, dy, end, h } = place(vw, vh);
   root.style.setProperty('--sy', sy + 'px');
   // Hoho står längst ut på bryggan med spöt i handen, katten Elsie väntar på fisk och hinken står emellan
-  const px = end - h * (land ? .34 : .3), Hh = h * 1.05, k = Hh / 168, foot = dy + .6 * u, tip = land ? [196, 8] : [186, 24], len = (sy + 3 * u - (foot - Hh * .97)) / k - tip[1];
+  const px = end - h * (land ? .34 : .3), Hh = h * 1.05, k = Hh / 168, foot = dy + .6 * u, tip = land ? [196, 8] : [140, 16], len = (sy + 3 * u - (foot - Hh * .97)) / k - tip[1];
   const rod = `<path d="M82 52 L${tip[0]} ${tip[1]}" stroke="#7a4a24" stroke-width="3.4" stroke-linecap="round"/><path d="M82 52 L104 ${52 - (52 - tip[1]) * 22 / (tip[0] - 82)}" stroke="#3b3f48" stroke-width="5.4" stroke-linecap="round"/><circle cx="103" cy="${57 - (52 - tip[1]) * 21 / (tip[0] - 82)}" r="4.4" fill="#e8483f"/><path d="M${tip[0]} ${tip[1]} v${len}" stroke="#fff" stroke-width="1.1"/><circle cx="${tip[0]}" cy="${tip[1] + len}" r="5.4" fill="#fff"/><path d="M${tip[0] - 5.4} ${tip[1] + len} a5.4 5.4 0 0 1 10.8 0Z" fill="#e8483f"/>`;
   stand(root, 'Hoho', { x: px, foot, h, prop: rod });
   stand(root, 'Elsie', { x: land ? vw * .055 : vw * .075, foot: dy + .8 * u, h: h * 1.1 });
-  thing(root, pic('boat'), { x: vw * (land ? .625 : .74), foot: sy + 1.6 * u, w: land ? 13 * u : 10 * u, word: 'Båt!', snd: sfx.toot, cls: 'bob' });
+  // båten seglar mellan bryggan och metspöets lina (spöets mått växer 1,59 gånger i Hohos hand)
+  const lineX = px + (255 + (tip[0] - 186) * 1.59 - 50) * k;
+  thing(root, pic('boat'), { x: (end + lineX) / 2, foot: sy + 1.6 * u, w: land ? 13 * u : 10 * u, word: 'Båt!', snd: sfx.toot, cls: 'bob' });
   thing(root, pic('crab'), { x: vw * (land ? .83 : .8), foot: vh * .985, w: 11 * u, word: 'Krabba!', snd: () => { sfx.knock(); setTimeout(sfx.knock, 160); } });
   const heap = root.querySelector('.fg-heap');
   const bucket = root.querySelector('.fg-bucket'), nEl = root.querySelector('.fg-n'), bs = Math.min(vh * .2, vw * (land ? .16 : .2));
@@ -77,7 +79,7 @@ export default function start(root, ctx) {
 
   function spawn(i, onScreen) {
     const W = root.clientWidth, H = root.clientHeight;
-    const c = COLORS[(Math.random() * COLORS.length) | 0];
+    const free = COLORS.filter(k => !fish.some(f => !f.gone && f.c === k)), c = free[(Math.random() * free.length) | 0]; // en färg som ingen annan fisk har just nu
     const el = document.createElement('button');
     el.className = 'fg-fish';
     el.setAttribute('aria-label', colorName(c) + ' fisk');

@@ -4,6 +4,7 @@
 import { sfx } from './audio.js';
 import { say, litTwin } from './extras.js';
 import { personSVG } from './art.js';
+import { who as dressed } from './crew.js';
 
 const vh = n => innerHeight * n / 100;
 const turn = {}; // husets id -> vems tur det är att titta ut
@@ -40,7 +41,7 @@ function lookOut(h, g, btn, api) {
   if (!home.length) { sfx.knock(); say('Ingen hemma!', null, true); setTimeout(() => { g._busy = false; }, 1200); return; }
   const n = turn[h.id] = (turn[h.id] || 0) + 1, p = home[(n - 1) % home.length];
   const [x, y, w, hh] = g.dataset.w.split(' ').map(Number), s = Math.min(w * .96, hh * 1.04);
-  const who = `<svg x="${x}" y="${y}" width="${w}" height="${hh}" viewBox="0 0 ${w} ${hh}"><g class="hw-who">${personSVG(p, { head: true, attrs: `x="${(w - s) / 2}" y="${hh - s * .94}" width="${s}" height="${s}"` })}</g></svg>`;
+  const who = `<svg x="${x}" y="${y}" width="${w}" height="${hh}" viewBox="0 0 ${w} ${hh}"><g class="hw-who">${personSVG(dressed(p.name), { head: true, attrs: `x="${(w - s) / 2}" y="${hh - s * .94}" width="${s}" height="${s}"` })}</g></svg>`;
   [g, twin].forEach(e => { if (e) e.innerHTML = who; });
   sfx.pop(4);
   setTimeout(() => { (sfx[VOICE[p.kind]] || sfx.hello)(); say(`Hej, ${p.name}!`, null, true); hi(p.kind ? '❤️' : '👋', .85); }, 330);

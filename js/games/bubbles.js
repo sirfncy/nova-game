@@ -19,7 +19,7 @@ function bathroom(W, H) {
   const u = H / 100, floor = H * .87, t = Math.max(8.5 * u, W / 16), land = W > H;
   const lines = Array.from({ length: Math.ceil(W / t) }, (_, i) => `M${i * t} 0 V${floor}`).join('') + Array.from({ length: Math.ceil(floor / t) }, (_, i) => `M0 ${floor - i * t} H${W}`).join('');
   const by = floor - 5 * t, band = Array.from({ length: Math.ceil(W / t * 2) }, (_, i) => box(i * t / 2 + t * .03, by + t * .03, t * .44, t * .44, ['#8fd6e8', '#ffb9cf', '#fff', '#ffe08a'][i % 4], t * .06)).join('');
-  const wx = W * (land ? .3 : .27), wy = H * (land ? .3 : .24), wr = Math.min(12 * u, W * .13), rx = W * (land ? .6 : .56), ry = H * (land ? .24 : .19), rw = Math.min(26 * u, W * .3);
+  const wx = W * (land ? .3 : .27), wy = H * (land ? .3 : .285), wr = Math.min(12 * u, W * .13), rx = W * (land ? .6 : .56), ry = H * (land ? .24 : .225), rw = Math.min(26 * u, W * .3);
   const towel = (x, w, h, c, d) => box(x, ry, w, h, c, w * .1) + box(x, ry + h * .72, w, h * .1, d) + box(x + w * .8, ry, w * .2, h, '#000', w * .08, 'opacity=".07"');
   return toned(0, 0, W, floor, ['#e9f8fd', '#cdebf5']) + `<path d="${lines}" stroke="#fff" stroke-width="${.45 * u}" opacity=".8"/>` + band
     + oval(wx, wy, wr * 1.14, wr * 1.14, '#fff') + oval(wx, wy, wr, wr, '#9fdcff') + `<path d="M${wx - wr * .97} ${wy + wr * .25} Q${wx - wr * .3} ${wy - wr * .25} ${wx + wr * .97} ${wy + wr * .25} A${wr} ${wr} 0 0 1 ${wx - wr * .97} ${wy + wr * .25}Z" fill="#8fd18a"/>` + oval(wx + wr * .35, wy - wr * .42, wr * .22, wr * .22, '#ffe066') + `<path d="M${wx} ${wy - wr} V${wy + wr} M${wx - wr} ${wy} H${wx + wr}" stroke="#fff" stroke-width="${.9 * u}"/>`

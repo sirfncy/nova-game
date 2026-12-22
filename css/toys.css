@@ -105,7 +105,7 @@
 .starry-on .star-l { z-index: 22; filter: drop-shadow(0 0 2vh #ffe98a); }
 .starry-on .star-l .sl-glow { opacity: .35; }
 .starry-on .star-l .sl-asleep { opacity: 1; } .starry-on .star-l .sl-awake { opacity: 0; }
-.starry-on .night { --lx: 40%; }
+.room.starry-on .night { --mx: 40%; --my: 14%; background: radial-gradient(circle at var(--mx) var(--my), rgba(255,240,170,0) 0, rgba(20,24,70,.55) 40%); }
 .starry { position: absolute; inset: 0; z-index: 21; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
 .starry-on .starry { opacity: 1; }
 .starry i { position: absolute; font-style: normal; line-height: 1; color: #ffeb9c; text-shadow: 0 0 1.4vh rgba(255,235,150,.9); animation: starry 9s ease-in-out var(--d) infinite alternate; animation-play-state: paused; }
@@ -182,16 +182,65 @@
 .g-bat { animation: g-bat 7s ease-in-out infinite; }
 @keyframes g-bat { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(26px, -16px); } 60% { transform: translate(38px, 4px); } }
 
-/* ---- Garderoben: står på golvet, eller på en vägghylla när någon annars skulle stå framför ---- */
-.wd-ledge { display: none; }
-.wardrobe.lifted .wd-ledge { display: inline; } .wardrobe.lifted .wd-legs { display: none; }
 /* på vinden står den till vänster om Farfar, så att väggen han spikar på syns */
 .t-attic .wardrobe.solo { right: auto; left: 21%; }
 
 /* ---- Stående skärm ---- */
 @media (orientation: portrait) {
+  /* farmors tavlor: bredvid varandra, till vänster om lampan */
+  .room .frame.f1 { left: 20%; } .room .frame.f2 { left: 40%; }
   .t-nova .ballx { left: 42%; bottom: 20%; }
   /* familjen fyller hela väggen: blomman får stå längst fram i vänstra hörnet i stället för bakom någon */
   .room:not(.t-gbg) .plant.p-r, .room.t-mormor .plant, .room .vase { right: auto; left: 4%; bottom: 4.5%; }
   .t-victor .plant.p-r { bottom: 7%; }
 }
+
+/* ============ Spelhörnan i källaren (js/gamer.js). 1em = figurernas höjd / 40, så att Jonatan alltid passar i stolen ============ */
+.nook { position: absolute; left: 28%; bottom: 26%; width: 74em; height: 38em; font-size: calc(var(--fh) / 40); z-index: 2; pointer-events: none; }
+.nook button { position: absolute; padding: 0; border: 0; background: none; font-size: 1em; pointer-events: auto; cursor: pointer; touch-action: manipulation; }
+.nk-top { position: absolute; left: 0; right: 0; bottom: 10em; height: 1.7em; border-radius: .7em; background: #d3a171; box-shadow: 0 .6em 0 #a9754a; }
+.nk-leg { position: absolute; left: 3em; bottom: 0; width: 2.6em; height: 10em; border-radius: 0 0 .6em .6em; background: linear-gradient(90deg, #a9754a 60%, #936238 60%); }
+.nk-leg.r { left: auto; right: 3em; }
+.nk-kb { position: absolute; left: 27em; bottom: 11.6em; width: 13em; height: 1em; border-radius: .5em .5em .2em .2em; background: repeating-linear-gradient(90deg, #5b6080 0 .8em, #3b3f55 .8em 1.1em); box-shadow: 0 .35em 0 #23263a; }
+.nk-kb.k2 { left: 53.5em; width: 14em; background: repeating-linear-gradient(90deg, #fff 0 .8em, #d5d8e4 .8em 1.1em); box-shadow: 0 .35em 0 #b3b7c9; }
+.pc { bottom: 11.5em; display: flex; flex-direction: column; align-items: center; }
+.pc:active { transform: scale(.97); }
+.pc1 { left: 2em; width: 40em; }
+.pc2 { left: 50em; width: 21em; }
+.pc-body { display: block; box-sizing: border-box; width: 100%; padding: 1em 1em 1.7em; border-radius: 1.7em; background: linear-gradient(#34384c, #232636); box-shadow: 0 .7em 0 rgba(0,0,0,.16); }
+.pc2 .pc-body { padding: .9em .9em 1.6em; border-radius: 1.4em; background: linear-gradient(#fff, #e4e6ee); }
+.pc-screen { display: block; position: relative; aspect-ratio: 16 / 9; border-radius: .9em; overflow: hidden; background: #141826; }
+.pc2 .pc-screen { aspect-ratio: 16 / 11; }
+.pc-screen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(118deg, rgba(255,255,255,.16) 0 16%, transparent 17%); pointer-events: none; }
+.pc-screen svg { display: block; width: 100%; height: 100%; }
+.pc.on .pc-body { box-shadow: 0 0 3em rgba(143,211,255,.75), 0 .7em 0 rgba(0,0,0,.16); }
+.pc-neck { width: 3.4em; height: 2.2em; background: #4a4f66; }
+.pc-foot { width: 13em; height: 1em; border-radius: 1em 1em 0 0; background: #5b6080; }
+.pc2 .pc-neck { width: 2.4em; background: #c8c9d4; } .pc2 .pc-foot { width: 8em; background: #b9bac6; }
+.gchair { left: -.9em; bottom: -9em; height: 43.2em; aspect-ratio: 100 / 168; }
+.gchair svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.gchair.taken { visibility: hidden; }
+.gm-turn { transform-origin: 50px 100px; }
+.fig.sit:not(.jump) { animation: none; }
+.fig.sit::before { opacity: 0; }
+/* spelen på skärmarna */
+.gs-dash { animation: gs-dash .45s linear infinite; }
+@keyframes gs-dash { to { stroke-dashoffset: -16px; } }
+.gs-tree { animation: gs-tree 1.8s linear infinite; }
+.gs-tree.b { animation: gs-treeb 1.8s linear -.9s infinite; }
+@keyframes gs-tree { from { transform: translate(88px, 42px) scale(.15); } to { transform: translate(-18px, 104px) scale(2.6); } }
+@keyframes gs-treeb { from { transform: translate(112px, 42px) scale(.15); } to { transform: translate(198px, 100px) scale(2.6); } }
+.gs-car { animation: gs-car 2.6s ease-in-out infinite; transform-origin: 100px 84px; }
+@keyframes gs-car { 0%, 100% { transform: translateX(-9px) rotate(-3deg); } 50% { transform: translateX(13px) rotate(3deg); } }
+.gs-run { animation: gs-run 3.2s linear infinite; }
+@keyframes gs-run { to { transform: translateX(-160px); } }
+.gs-jump { animation: gs-jump 3.2s infinite; }
+@keyframes gs-jump { 0%, 13% { transform: translateY(0); animation-timing-function: cubic-bezier(.2,.7,.5,1); } 28% { transform: translateY(-31px); animation-timing-function: cubic-bezier(.5,0,.8,.4); } 43%, 100% { transform: translateY(0); } }
+.gs-stars { animation: gs-run 7s linear infinite; }
+.gs-ship { animation: gs-ship 2.4s ease-in-out infinite alternate; }
+@keyframes gs-ship { from { transform: translateY(-9px); } to { transform: translateY(12px); } }
+.gs-shot { animation: gs-shot .8s linear infinite; }
+@keyframes gs-shot { from { transform: translateX(-8px); } to { transform: translateX(52px); } }
+.gs-fire { transform-origin: 71px 48px; animation: gs-fire .16s linear infinite alternate; }
+@keyframes gs-fire { to { transform: scaleX(1.35); } }
+.gs-ufo { animation: gs-ship 1.7s ease-in-out infinite alternate-reverse; }

@@ -11,7 +11,7 @@
 //  ögon y≈46, axlar y≈75, midja y≈108, vänster hand (21,117), skor y 150–162).
 // ============================================================
 
-import { personSVG, garmentSVG } from './art.js';
+import { personSVG, garmentSVG, darken } from './art.js';
 
 const star = (cx, cy, r, fill, extra = '') => {
   let d = '';
@@ -109,7 +109,8 @@ export const COSTUMES = [
     head: { pet: true, hat: `<path fill-rule="evenodd" d="M19 46 Q17 4 50 3 Q83 4 81 46 Q83 74 64 77 H36 Q17 74 19 46Z M29 41 Q29 19 50 19 Q71 19 71 41 Q71 68 50 70 Q29 68 29 41Z" fill="#6cc24a"/>
       <path d="M33 22 L36 28 L39 21 L42 27 L45 20 L48 26 L51 20 L54 26 L57 20 L60 27 L63 21 L66 28 L68 23 Q50 15 33 22Z" fill="#fff"/>
       <path d="M43 4 L46 -5 L50 3Z M50 3 L54 -6 L57 4Z" fill="#ff9a3a"/>
-      <circle cx="36" cy="10" r="5.4" fill="#fff"/><circle cx="64" cy="10" r="5.4" fill="#fff"/><circle cx="37" cy="10.5" r="2.6" fill="#1d1b22"/><circle cx="63" cy="10.5" r="2.6" fill="#1d1b22"/>` },
+      <circle cx="36" cy="10" r="5.4" fill="#fff"/><circle cx="64" cy="10" r="5.4" fill="#fff"/><circle cx="37" cy="10.5" r="2.6" fill="#1d1b22"/><circle cx="63" cy="10.5" r="2.6" fill="#1d1b22"/>`,
+      rear: `<path d="M19 46 Q17 4 50 3 Q83 4 81 46 Q83 74 64 77 H36 Q17 74 19 46Z" fill="#6cc24a"/><path d="M42 5 L50 -7 L58 5Z M42 21 L50 8 L58 21Z M42 38 L50 25 L58 38Z M42 55 L50 42 L58 55Z" fill="#ff9a3a"/>` },
     top: { props: { shirt: '#6cc24a', sleeves: 'long', gloves: '#6cc24a' }, body: belly('#b6e67a') + `<path d="M40 92 H60 M39 99 H61 M41 106 H59" stroke="#8fcf5a" stroke-width="1.4"/>` },
     legs: { props: { pants: '#6cc24a', legs: 'pants', shoes: '#4a9a32' },
       behind: `<path d="M58 112 Q84 112 98 150 Q90 152 84 144 Q74 128 58 126Z" fill="#6cc24a"/><path d="M68 110 L72 103 L76 112Z M80 116 L86 110 L87 120Z M89 126 L96 122 L94 132Z" fill="#ff9a3a"/>`,
@@ -243,7 +244,8 @@ export const COSTUMES = [
   },
   { id: 'riddare', name: 'Riddare',
     head: { pet: true, hat: `<path fill-rule="evenodd" d="M24 46 Q22 7 50 6 Q78 7 76 46 L76 62 H70 L70 42 Q70 22 50 22 Q30 22 30 42 L30 62 H24Z" fill="#c2c8d0"/>
-      <path d="M30 24 Q50 14 70 24" stroke="#9aa2ad" stroke-width="2.4" fill="none"/><path d="M50 6 Q46 -6 56 -10 Q54 -2 62 -2 Q56 4 50 6Z" fill="#e23a3a"/>` },
+      <path d="M30 24 Q50 14 70 24" stroke="#9aa2ad" stroke-width="2.4" fill="none"/><path d="M50 6 Q46 -6 56 -10 Q54 -2 62 -2 Q56 4 50 6Z" fill="#e23a3a"/>`,
+      rear: `<path d="M24 46 Q22 7 50 6 Q78 7 76 46 V64 H24Z" fill="#c2c8d0"/><path d="M50 8 V64 M25 40 Q50 48 75 40" stroke="#9aa2ad" stroke-width="2.4" fill="none"/><path d="M50 6 Q46 -6 56 -10 Q54 -2 62 -2 Q56 4 50 6Z" fill="#e23a3a"/>` },
     top: { props: { shirt: '#c2c8d0', sleeves: 'long', gloves: '#9aa2ad' },
       body: `<path d="M38 76 H62 L60 112 H40Z" fill="#2f6fe0"/><path d="M50 82 V106 M43 92 H57" stroke="#ffd23f" stroke-width="3"/>
       <path d="M6 98 H32 V112 Q32 126 19 132 Q6 126 6 112Z" fill="#e23a3a" stroke="#c9ccd2" stroke-width="2.4"/>${star(19, 112, 6, '#ffd23f')}` },
@@ -326,7 +328,8 @@ export function wear(p, sel) {
   q.wear = {
     behind: (legs?.behind || '') + (top?.behind || ''),
     body: (top?.body || '') + (legs?.body || ''),
-    head: head ? (head.hat || '') + (head.face || '') : ''
+    head: head ? (head.hat || '') + (head.face || '') : '',
+    rear: head ? head.rear || head.hat || '' : '' // hatten bakifrån (Jonatan vid datorn)
   };
   return q;
 }
@@ -343,25 +346,81 @@ export function garmentFor(p, part, id) {
   return garmentSVG(wear({ ...p, kid: false, broad: null }, { [part]: id }), part);
 }
 
-export const wardrobeSVG = () => `<svg viewBox="0 0 120 186" xmlns="http://www.w3.org/2000/svg">
-  <g class="wd-legs"><rect x="8" y="176" width="12" height="10" rx="2" fill="#7a4e2e"/><rect x="100" y="176" width="12" height="10" rx="2" fill="#7a4e2e"/></g>
-  <g class="wd-ledge"><path d="M16 184 V195 L34 184Z M104 184 V195 L86 184Z" fill="#8f6340"/><rect x="-3" y="177" width="126" height="9" rx="4" fill="#b9845a"/></g>
-  <path d="M26 14 Q60 -6 94 14Z" fill="#c48a58"/><path d="M60 0 a4 4 0 0 1 7 4 Q66 9 60 12 Q54 9 53 4 a4 4 0 0 1 7 -4Z" fill="#ff6f9a"/>
-  <path d="M2 26 Q2 12 16 12 H104 Q118 12 118 26 V178 H2Z" fill="#b07a4c"/>
-  <rect x="9" y="22" width="102" height="150" rx="6" fill="#5a3a2a"/>
-  <path d="M14 34 H106" stroke="#c9ccd2" stroke-width="3" stroke-linecap="round"/>
-  <g class="wd-in">
-    <path d="M22 34 L16 46 H30 L24 34Z M18 46 L14 104 Q23 108 32 104 L28 46Z" fill="#ff9ed2"/>
-    <path d="M44 34 L38 44 H52 L46 34Z M36 44 Q32 70 34 96 H54 Q56 70 52 44Z" fill="#2f6fe0"/><path d="M38 70 L44 66 L50 70" stroke="#ffd23f" stroke-width="3" fill="none"/>
-    <path d="M66 34 L60 46 H74 L68 34Z M58 46 L56 120 Q67 126 78 120 L76 46Z" fill="#6cc24a"/>
-    <path d="M90 34 L84 44 H98 L92 34Z M82 44 L80 92 Q91 96 102 92 L100 44Z" fill="#ffd23f"/><path d="M82 56 H100 M81 68 H101 M81 80 H101" stroke="#1d1b22" stroke-width="3"/>
-    <path d="M16 150 Q24 140 34 150Z M40 154 Q52 136 66 150 Q56 158 40 154Z" fill="#d8232a"/><circle cx="84" cy="152" r="10" fill="#ffd23f"/><path d="M76 150 L74 140 L80 146 L84 136 L88 146 L94 140 L92 150Z" fill="#f4b400"/>
-  </g>
-  <g class="wd-l"><rect x="9" y="22" width="51" height="150" rx="5" fill="#d29a64"/><rect x="16" y="30" width="37" height="62" rx="5" fill="none" stroke="#b07a4c" stroke-width="3"/>
-    <rect x="16" y="102" width="37" height="62" rx="5" fill="none" stroke="#b07a4c" stroke-width="3"/><circle cx="53" cy="96" r="4" fill="#ffd23f"/>
-    <ellipse cx="34.5" cy="61" rx="12" ry="22" fill="#cfeeff" stroke="#fff" stroke-width="2"/><path d="M28 50 Q31 44 36 42" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
-  <g class="wd-r"><rect x="60" y="22" width="51" height="150" rx="5" fill="#d29a64"/><rect x="67" y="30" width="37" height="62" rx="5" fill="none" stroke="#b07a4c" stroke-width="3"/>
-    <rect x="67" y="102" width="37" height="62" rx="5" fill="none" stroke="#b07a4c" stroke-width="3"/><circle cx="67" cy="96" r="4" fill="#ffd23f"/>
-    <path d="M85.5 50 L78 60 H93Z" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><circle cx="85.5" cy="47" r="2.6" fill="none" stroke="#fff" stroke-width="2"/></g>
-  <path d="M58 140 Q50 150 56 160 Q64 156 60 146Z" fill="#ff5a8a" class="wd-sock"/>
+// ---------- Själva möbeln ----------
+// Står den på golvet är det ett målat skåp. Finns det ingen golvplats (main.js: liftWardrobe) hänger det i stället
+// en klädhylla på väggen: hattar på hyllan och kläder på galgar. Varje rum har egna färger: [stomme, dörrar, lister, blommor, motiv].
+const LOOKS = {
+  victor: ['#5fae98', '#94d6c2', '#ffffff', '#ff8fab', 'bloom'],
+  nova: ['#ee8db2', '#fcc6da', '#ffffff', '#ff5f95', 'bloom'],
+  gbg: ['#3f74b5', '#7fb0e3', '#ffffff', '#ffd23f', 'bloom'],
+  mormor: ['#b5473c', '#dd7263', '#ffe6bd', '#ffd23f', 'bloom'],
+  farmor: ['#5a92c8', '#93c1ea', '#ffffff', '#ff8fab', 'bloom'],
+  tyringe: ['#6aa758', '#9fd08c', '#fff8df', '#ff8a5a', 'bloom'],
+  tyringe2: ['#e57c6c', '#f9ad9e', '#ffffff', '#ffd23f', 'bloom'],
+  ghost: ['#4d3c7c', '#7560b0', '#cdbdf5', '#8ff0c8', 'ghost'],
+  attic: ['#a9774a', '#d3a16c', '#fbe3bf', '#e5384a', 'heart'],
+  lounge: ['#77563f', '#a37c5e', '#f0d9b8', '#ffd23f', 'bloom'],
+  cellar: ['#3d4c80', '#6a7fbd', '#e6ecff', '#ffd23f', 'star']
+};
+const lookOf = theme => LOOKS[theme] || LOOKS.nova;
+// samma färger i garderobens stora ruta (css: .wr-box)
+export const wardrobeVars = theme => { const [b, d, l, a] = lookOf(theme); return `--wb:${b};--wd:${d};--wl:${l};--wa:${a}`; };
+
+const heartAt = (x, y, k, c) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 5 Q-7 0 -6 -4 Q-4.5 -7.5 0 -4 Q4.5 -7.5 6 -4 Q7 0 0 5Z" fill="${c}"/>`;
+const bloom = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})">${[0, 72, 144, 216, 288].map(a => `<circle cx="0" cy="-5" r="4" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="3.2" fill="${c === '#ffd23f' ? '#fff' : '#ffd23f'}"/></g>`;
+// det målade motivet på högra dörren (mitten 0,0)
+const MOTIF = {
+  bloom: (a, l) => `<path d="M0 30 Q-3 12 0 -8 M0 22 Q-11 16 -11 2 M0 16 Q11 12 11 -4" stroke="${l}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M0 26 Q-9 27 -11 20 Q-3 18 0 26Z M0 22 Q9 23 11 15 Q3 14 0 22Z" fill="${l}"/>${bloom(0, -14, 1.05, a)}${bloom(-11, -1, .72, a)}${bloom(11, -7, .72, a)}`,
+  heart: (a, l) => `${heartAt(0, 0, 2.1, a)}<path d="M-13 18 Q0 8 13 18 M-13 -20 Q0 -10 13 -20" stroke="${l}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+  star: a => star(0, 0, 14, a) + star(-9, -24, 4.5, a) + star(9, 24, 4.5, a),
+  ghost: () => `<path d="M-11 18 V-4 Q-11 -17 0 -17 Q11 -17 11 -4 V18 L7.4 13.5 L3.7 18 L0 13.5 L-3.7 18 L-7.4 13.5Z" fill="#fff"/><circle cx="-4" cy="-4" r="2.2" fill="#2b2147"/><circle cx="4" cy="-4" r="2.2" fill="#2b2147"/><path d="M-2.5 3 q2.5 3 5 0" stroke="#2b2147" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
+};
+
+// Plaggen på galgarna (kroken i 0,0)
+const HOOK = `<path d="M0 10 V5 Q0 -5 4.5 -3.5" stroke="#8d95a5" stroke-width="1.9" fill="none" stroke-linecap="round"/><path d="M-11.5 17 Q-6 12 0 9.5 Q6 12 11.5 17" stroke="#b9814f" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+const GARB = [
+  // prinsessklänning
+  `<circle cx="-10.5" cy="20" r="5.6" fill="#ffc4e2"/><circle cx="10.5" cy="20" r="5.6" fill="#ffc4e2"/><path d="M-8 15.5 Q0 22 8 15.5 L10 33 Q17 50 19.5 72 Q10 78 0 74 Q-10 78 -19.5 72 Q-17 50 -10 33Z" fill="#ff93cc"/><path d="M-5 40 Q-8 56 -9 73 M0 40 V73 M5 40 Q8 56 9 73" stroke="#ff6fb8" stroke-width="1.3" fill="none" opacity=".7"/><path d="M-9.8 33 Q0 37 9.8 33" stroke="#ff5fa8" stroke-width="3.6" fill="none" stroke-linecap="round"/>${dots([[-12, 58], [12, 54], [-3.5, 64], [6, 66], [-6, 48]], '#fff', 1.5)}`,
+  // superhjälte med mantel
+  `<path d="M-9 14.5 H9 L18 68 Q9 63 0 68 Q-9 63 -18 68Z" fill="#e5384a"/><path d="M-8.5 15.5 Q0 21 8.5 15.5 L15.5 30 L9.5 33.5 L9 54 Q0 57.5 -9 54 L-9.5 33.5 L-15.5 30Z" fill="#3f86f2"/><path d="M-9 48 Q0 51.5 9 48" stroke="#ffd23f" stroke-width="3.4" fill="none"/>${star(0, 34, 7, '#ffd23f')}`,
+  // dinosaurie med huva
+  `<path d="M7 50 Q21 52 23 72 Q13 68 6 62Z" fill="#6cc24a"/><path d="M15 53 L20.5 50 L20 57Z M20 60 L25.5 59 L23.5 65Z" fill="#ff9a3a"/><path d="M-9 17 Q-10 4 0 4 Q10 4 9 17 Q0 22 -9 17Z" fill="#57ad38"/><circle cx="-5" cy="5.5" r="3.2" fill="#fff"/><circle cx="5" cy="5.5" r="3.2" fill="#fff"/><circle cx="-5" cy="5.8" r="1.5" fill="#1d1b22"/><circle cx="5" cy="5.8" r="1.5" fill="#1d1b22"/><path d="M-9 16 Q0 22 9 16 L15.5 31 L9.5 34 L10 73 H1.8 L0 55 L-1.8 73 H-10 L-9.5 34 L-15.5 31Z" fill="#6cc24a"/><ellipse cx="0" cy="37" rx="5.6" ry="12.5" fill="#b6e67a"/><path d="M-4 33 H4 M-4.5 38 H4.5 M-4 43 H4" stroke="#8fcf5a" stroke-width="1.3" stroke-linecap="round"/>`,
+  // bi med vingar
+  `<ellipse cx="-13" cy="25" rx="9.5" ry="6" fill="#dff3ff" stroke="#b9dcf2" stroke-width="1" transform="rotate(-32 -13 25)"/><ellipse cx="13" cy="25" rx="9.5" ry="6" fill="#dff3ff" stroke="#b9dcf2" stroke-width="1" transform="rotate(32 13 25)"/><path d="M-8.5 15.5 Q0 21 8.5 15.5 L10.5 30 V60 Q0 66 -10.5 60 V30Z" fill="#ffd23f"/><path d="M-10.5 32 Q0 36 10.5 32 V38 Q0 42 -10.5 38Z M-10.5 45 Q0 49 10.5 45 V51 Q0 55 -10.5 51Z" fill="#2a2430"/>`,
+  // trollkarlskåpa
+  `<path d="M-8 15 Q0 20 8 15 L19 71 Q9.5 77 0 73 Q-9.5 77 -19 71Z" fill="#6d4fd6"/><path d="M-8 15 L0 29 L8 15" stroke="#ffd23f" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 29 V73" stroke="#4f36ab" stroke-width="1.4"/>${star(-8, 46, 4.2, '#ffd23f')}${star(9, 60, 4.2, '#ffd23f')}${star(-9, 65, 2.6, '#fff')}${star(6, 41, 2.6, '#fff')}`
+];
+const garb = (i, x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><g class="wd-h" style="--i:${i}">${HOOK}${GARB[i]}</g></g>`;
+
+// Hattarna på hyllan: krona, hopvikta tröjor och en trollkarlshatt
+const HATS = `<path d="M23 35 L19.5 15 L29 24 L37 8 L45 24 L54.5 15 L51 35Z" fill="#ffd23f" stroke="#eab000" stroke-width="1.4" stroke-linejoin="round"/><path d="M22.5 35 L21.8 30 H52.2 L51.5 35Z" fill="#f4b400"/><circle cx="37" cy="26" r="2.6" fill="#ff5d73"/><circle cx="28.5" cy="28" r="1.8" fill="#4da3ff"/><circle cx="45.5" cy="28" r="1.8" fill="#4da3ff"/>${dots([[19.5, 14], [37, 7], [54.5, 14]], '#fff', 2.2)}
+  <rect x="76" y="26.5" width="38" height="8.5" rx="4.2" fill="#ff8a5a"/><rect x="78" y="18.5" width="34" height="8.5" rx="4.2" fill="#b79bf0"/><path d="M85 18.5 v8.5 M95 18.5 v8.5 M105 18.5 v8.5" stroke="#fff" stroke-width="2.6"/><rect x="77" y="10.5" width="36" height="8.5" rx="4.2" fill="#5fc3dc"/><path d="M112 26.5 h-31 M111 34.6 h-32 M111 18.5 h-31" stroke="#000" stroke-width="1" opacity=".12" stroke-linecap="round"/>
+  <path d="M137 32 Q147 18 151 3 Q156 -3 163 -1 Q158 3 160 10 Q162 22 167 32Z" fill="#6d4fd6"/><ellipse cx="152" cy="32.5" rx="22" ry="3.8" fill="#5a3dc0"/><path d="M139.5 29.5 Q152 33.5 165.5 29" stroke="#ffd23f" stroke-width="3" fill="none"/>${star(153, 17, 4.2, '#ffd23f')}${star(159.5, 24, 2.3, '#fff')}`;
+
+const floorSVG = ([b, d, l, a, m]) => {
+  const dark = darken(b, .74), door = (x, inner) => `<rect x="${x}" y="33" width="49" height="103" rx="3" fill="${d}"/><path d="M${x + 6} 57 Q${x + 6} 40 ${x + 24.5} 40 Q${x + 43} 40 ${x + 43} 57 V128 H${x + 6}Z" fill="${darken(d, .94)}" stroke="${l}" stroke-width="2.3" stroke-linejoin="round"/>${inner}`;
+  return `<svg class="wd-floor" viewBox="0 -6 120 192" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="60" cy="183" rx="61" ry="4.5" fill="#000" opacity=".15"/><path d="M11 174 H27 L24 183 Q19 186 14 183Z M93 174 H109 L106 183 Q101 186 96 183Z" fill="${dark}"/>
+  <path d="M8 23 Q24 21 33 11 Q44 -4 60 -4 Q76 -4 87 11 Q96 21 112 23Z" fill="${b}"/><path d="M22 21 Q33 18 40 9.5 Q48 1.5 60 1.5 Q72 1.5 80 9.5 Q87 18 98 21Z" fill="${d}"/>${heartAt(60, 11, 1.15, a)}<path d="M31 18.5 Q39 17 44 11 M89 18.5 Q81 17 76 11" stroke="${l}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M5 26 H115 V174 H5Z" fill="${b}"/><path d="M110 26 H115 V174 H110Z" fill="#000" opacity=".1"/><path d="M5 26 H9 V174 H5Z" fill="#fff" opacity=".18"/>
+  <rect x="11" y="33" width="98" height="103" rx="4" fill="${darken(b, .5)}"/><path d="M13 42 H107" stroke="#d8dce6" stroke-width="2.6" stroke-linecap="round"/>
+  <g class="wd-in">${garb(0, 27, 43, .86)}${garb(1, 60, 43, .86)}${garb(4, 92, 43, .86)}<rect x="17" y="126" width="26" height="8" rx="4" fill="#ff8a5a"/><rect x="19" y="119" width="22" height="7.5" rx="3.7" fill="#5fc3dc"/><path d="M76 135 l-2.5 -13 l6 6 l5 -10 l5 10 l6 -6 l-2.5 13Z" fill="#ffd23f"/></g>
+  <g class="wd-l">${door(11, `<ellipse cx="35.3" cy="84" rx="12.5" ry="30" fill="#d5f0ff" stroke="#ffd23f" stroke-width="3"/><path d="M28.5 74 Q30 62 36 58 M29 82 L29.3 79" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>`)}<circle cx="56" cy="92" r="3" fill="#ffd23f"/><circle cx="55.2" cy="91.2" r="1" fill="#fff"/></g>
+  <g class="wd-r">${door(60, `<path d="M60 35 V134" stroke="#000" stroke-width="1.4" opacity=".28"/><g transform="translate(84.5 84)">${MOTIF[m](a, l)}</g>`)}<circle cx="64" cy="92" r="3" fill="#ffd23f"/><circle cx="63.2" cy="91.2" r="1" fill="#fff"/></g>
+  <rect x="11" y="141" width="98" height="28" rx="5" fill="${d}"/><rect x="16" y="145.5" width="88" height="19" rx="4" fill="${darken(d, .94)}" stroke="${l}" stroke-width="2.2"/>${heartAt(60, 155.5, .95, a)}<circle cx="34" cy="155" r="3.2" fill="#ffd23f"/><circle cx="86" cy="155" r="3.2" fill="#ffd23f"/>
+  <g class="wd-sock"><path d="M91 141 Q89 154 93 166 Q98.5 169 102.5 165 Q99.5 153 101 141Z" fill="#fff4dc"/><path d="M90.3 147 H100.3 M90.5 154 H100.5 M92 161 H101.5" stroke="#ff7ca0" stroke-width="3.2"/><path d="M94 167 v4.5 M97.5 167.5 v4.5 M101 166 v4.5" stroke="#ff7ca0" stroke-width="1.7" stroke-linecap="round"/></g>
+  <rect x="0" y="21" width="120" height="8.5" rx="4.2" fill="${l}"/><path d="M4 28 H116" stroke="#000" stroke-width="1.6" opacity=".12"/><rect x="1" y="169" width="118" height="7.5" rx="3.7" fill="${l}"/><path d="M5 175.3 H115" stroke="#000" stroke-width="1.6" opacity=".12"/>
 </svg>`;
+};
+const PEGS = [26, 61, 95, 129, 164];
+const wallSVG = ([b, d, l, a]) => `<svg class="wd-wall" viewBox="0 0 190 140" xmlns="http://www.w3.org/2000/svg">
+  <path d="M12 47 H184 V76 Q184 80 180 80 H16 Q12 80 12 76Z" fill="#000" opacity=".1"/>
+  <path d="M26 42 V58 Q14 54 12 42Z M164 42 V58 Q176 54 178 42Z" fill="${darken(b, .8)}"/>
+  <rect x="8" y="46" width="174" height="27" rx="8" fill="${b}"/><rect x="12.5" y="50" width="165" height="19" rx="5.5" fill="${d}" stroke="${l}" stroke-width="1.8"/>
+  ${[43.5, 78, 112, 146.5].map((x, i) => i % 2 ? bloom(x, 59.5, .62, a) : heartAt(x, 60, .82, a)).join('')}
+  <rect x="0" y="35" width="190" height="9" rx="4.5" fill="${l}"/><path d="M5 43 H185" stroke="#000" stroke-width="2" opacity=".14" stroke-linecap="round"/>
+  ${HATS}
+  ${PEGS.map((x, i) => garb(i, x, 60)).join('')}
+  ${PEGS.map(x => `<circle cx="${x}" cy="59" r="4.3" fill="#ffd23f" stroke="#e6a800" stroke-width="1.2"/><circle cx="${x - 1.3}" cy="57.7" r="1.3" fill="#fff"/>`).join('')}
+</svg>`;
+export const wardrobeSVG = theme => floorSVG(lookOf(theme)) + wallSVG(lookOf(theme));

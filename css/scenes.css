@@ -8,6 +8,7 @@
 .crew-stand { animation: idle 3s ease-in-out infinite; animation-delay: var(--d); }
 .crew .eyes { animation-delay: var(--d); }
 .crew .tail { transform-origin: 84px 132px; animation: wag .45s ease-in-out infinite alternate; }
+.crew.no-tail .tail { display: none; }
 .crew.wave .arm-r, .crew.hold .arm-r { display: none; }
 .crew.wave .arm-wave, .crew.hold .arm-wave { display: inline; }
 .crew .fore { transform-origin: 88px 77px; }

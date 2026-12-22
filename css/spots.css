@@ -1,7 +1,7 @@
 /* ============ Lekplatser ute i byn (fiska, äpplen, tittut, biltvätt) ============ */
 
 /* Sakerna på gatan som startar ett spel – en liten stjärna visar att man kan leka där */
-.spot { position: relative; flex: none; align-self: flex-end; margin: 0 1vh; padding: 0; border: 0; background: none; touch-action: manipulation; cursor: pointer; z-index: 3; }
+.spot { position: relative; flex: none; align-self: flex-end; margin: 0 1vh; padding: 0; border: 0; background: none; touch-action: manipulation; cursor: pointer; z-index: 1; }
 .spot > svg { height: 100%; width: auto; display: block; overflow: visible; filter: drop-shadow(0 1vh .6vh rgba(0,0,0,.18)); }
 .spot::before { content: ""; position: absolute; left: 10%; right: 10%; bottom: -1vh; height: 2vh; border-radius: 50%; background: rgba(0,0,0,.16); filter: blur(.4vh); z-index: -1; }
 .spot::after { content: "⭐"; position: absolute; right: -1.5vh; top: -2.5vh; font-size: 4.2vh; line-height: 1; animation: spotstar 1.8s ease-in-out infinite; filter: drop-shadow(0 .4vh .3vh rgba(0,0,0,.2)); }
@@ -183,10 +183,6 @@ body.night .spot::after { filter: drop-shadow(0 0 1vh #ffd93d); }
 .shadow-game .sh-animal.drag { scale: 1.15; z-index: 20 !important; }
 .shadow-game .sh-animal.snap { transition: left .2s ease-out, top .2s ease-out; }
 .shadow-game .sh-animal.home { filter: drop-shadow(0 .4vh .3vh rgba(0,0,0,.2)); }
-/* Målat klart: pil vidare till nästa bild */
-.paint-game .pt-next { position: absolute; z-index: 5; right: max(2.5vh, env(safe-area-inset-right)); bottom: max(2.5vh, env(safe-area-inset-bottom)); width: 15vh; height: 15vh; min-width: 76px; min-height: 76px; padding: 2.6vh; border: .8vh solid #fff; border-radius: 50%; background: #5fd068; box-shadow: 0 .8vh 0 rgba(0,0,0,.18); touch-action: manipulation; cursor: pointer; animation: wdin .4s cubic-bezier(.3,1.5,.5,1) both, ptnext 1.1s ease-in-out .4s infinite alternate; }
-.paint-game .pt-next svg { width: 100%; height: 100%; display: block; }
-@keyframes ptnext { to { scale: 1.1; } }
 
 /* Hjälpande hand när man fastnar (js/help.js). Nollpunkten är fingertoppen. */
 .helphand { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 5000; pointer-events: none; opacity: 0; }

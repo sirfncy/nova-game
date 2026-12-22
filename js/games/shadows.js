@@ -42,8 +42,10 @@ export default function start(root, ctx) {
   const rows = !land && n > 3 ? 2 : 1, cols = Math.ceil(n / rows);
   const s = Math.min(vh * (rows > 1 ? .165 : land ? .25 : .21), vw * .92 / (cols * 1.1)), gap = Math.min(s * 1.3, vw * .92 / cols), line = s * 1.12;
   const xs = i => { const r = (i / cols) | 0, inRow = Math.min(cols, n - r * cols); return vw / 2 + (i % cols - (inRow - 1) / 2) * gap - s / 2; };
-  const topY = vh * .165, d = { w: Math.min(vw * .965, cols * gap + s * .3), y: topY - vh * .03, h: rows * line + vh * .035 };
+  const d = { w: Math.min(vw * .965, cols * gap + s * .3), h: rows * line + vh * .035 }, btn = Math.max(vh * .135, 80); // btn = hemknappens hörn
   d.x = (vw - d.w) / 2;
+  const topY = Math.max(vh * .165, d.x - vh * .03 < btn ? btn + vh * .058 : 0);
+  d.y = topY - vh * .03;
   const floor = Math.max(d.y + d.h + vh * .035, vh * (land ? .6 : .58)), botY = vh * (rows > 1 ? .965 : land ? .93 : .9) - s - (rows - 1) * line;
   scene(root, theatre(d, Array.from({ length: rows }, (_, r) => topY + r * line + s * .95), floor));
   // två ur familjen vid ridån när det finns plats

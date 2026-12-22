@@ -169,7 +169,8 @@ export default function start(root, ctx) {
 
   const BOFF = 5.5 * u;   // skopans mitt under handleden
   // Armlängder: kort bom, lång sticka. Maskinen kör i sidled så armen når.
-  const L1 = 30 * u, L2 = Math.max(52 * u, (vh - P.y) * 1.05 - L1);
+  // (bommen är inte längre än att armbågen ryms under skärmens överkant)
+  const L1 = 26 * u, L2 = Math.max(52 * u, (vh - P.y) * 1.05 - L1);
   const R = (L1 + L2) * 0.85;   // armen är som snyggast lagom utsträckt
   const offX = ty => Math.max(15 * u, Math.sqrt(Math.max(0, R * R - (ty - BOFF - P.y) ** 2)));
   const armW = 4.2 * u;

@@ -61,7 +61,7 @@ export default function start(root, ctx) {
   let loaded = 0;
   pick.forEach((k, i) => {
     const x0 = vw / 2 + (i - (n - 1) / 2) * gap - s / 2;
-    const y0 = vh * 0.72 + (i % 2) * vh * 0.06;
+    const y0 = vh * (.87 + (i % 2) * .06) - s; // står på bryggan
     const d = document.createElement('div');
     d.style.cssText = `left:${x0}px;top:${y0}px;width:${s}px;height:${s}px;`;
     d.className = 'shape thing';

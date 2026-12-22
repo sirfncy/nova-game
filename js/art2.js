@@ -538,7 +538,7 @@ export function atticHTML() {
     <svg class="planks" viewBox="0 0 160 70" xmlns="http://www.w3.org/2000/svg">${[0, 1, 2, 3].map(i => `<rect x="${4 + i * 3}" y="${50 - i * 13}" width="${150 - i * 6}" height="14" rx="3" fill="${i % 2 ? '#e0b47a' : '#d3a46a'}" stroke="#b7864f" stroke-width="1.5"/>`).join('')}</svg>
     <svg class="bucket" viewBox="0 0 80 90" xmlns="http://www.w3.org/2000/svg"><path d="M10 26 H70 L64 86 H16Z" fill="#cfd5dd"/><ellipse cx="40" cy="26" rx="30" ry="8" fill="#6fa4d6"/><path d="M10 26 Q40 -6 70 26" stroke="#8b909a" stroke-width="3" fill="none"/><path d="M30 26 Q32 44 28 52 Q26 56 30 56 Q34 56 32 50 Q30 40 34 26" fill="#6fa4d6"/></svg>
     <svg class="toolbox" viewBox="0 0 110 70" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="24" width="102" height="44" rx="6" fill="#e2483c"/><path d="M36 24 V12 H74 V24" stroke="#555a63" stroke-width="6" fill="none"/><rect x="4" y="38" width="102" height="5" fill="#b8352b"/><path d="M80 24 L96 2" stroke="#8b909a" stroke-width="5" stroke-linecap="round"/></svg>
-    <svg class="worklamp" viewBox="0 0 60 120" xmlns="http://www.w3.org/2000/svg"><path d="M30 50 L10 118 M30 50 L50 118 M30 50 L30 118" stroke="#3a3d45" stroke-width="4"/><circle cx="30" cy="30" r="30" fill="#fff3a0" opacity=".35"/><rect x="14" y="16" width="32" height="30" rx="6" fill="#ffc21a"/><rect x="19" y="21" width="22" height="20" rx="3" fill="#fff7c8"/></svg>`;
+    <svg class="worklamp" viewBox="0 0 60 120" xmlns="http://www.w3.org/2000/svg"><path d="M30 50 L10 118 M30 50 L50 118 M30 50 L30 118" stroke="#3a3d45" stroke-width="4"/><circle class="glow" cx="30" cy="30" r="30" fill="#fff3a0" opacity=".35"/><rect x="14" y="16" width="32" height="30" rx="6" fill="#ffc21a"/><rect x="19" y="21" width="22" height="20" rx="3" fill="#fff7c8"/></svg>`;
 }
 // Hohos ovanvåning: ensam i fåtöljen med gin och smörgåstårta. Regn och måne i fönstret, en klocka som tickar.
 const smorgastartaSVG = () => `<svg viewBox="0 0 120 70" xmlns="http://www.w3.org/2000/svg" overflow="visible">
@@ -658,16 +658,14 @@ export function dirSignSVG(name, dir) {
 }
 
 
-// ---------- Källaren hos Josefin och Jonatan: datorer, sällskapsspel, tärning ----------
+// ---------- Källaren hos Josefin och Jonatan: sällskapsspel, tärning, affisch (spelhörnan finns i js/gamer.js) ----------
 const checker = () => { let r = ''; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if ((x + y) % 2) r += `<rect x="${8 + x * 14}" y="${8 + y * 14}" width="14" height="14" fill="#6b4a33"/>`; return r; };
 export const diceSVG = n => {
   const P = { 1: [[50, 50]], 2: [[30, 30], [70, 70]], 3: [[28, 28], [50, 50], [72, 72]], 4: [[30, 30], [70, 30], [30, 70], [70, 70]], 5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]], 6: [[30, 26], [70, 26], [30, 50], [70, 50], [30, 74], [70, 74]] }[n];
   return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="6" width="88" height="88" rx="18" fill="#fff" stroke="#d9d4e0" stroke-width="4"/>${P.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="#e5384a"/>`).join('')}</svg>`;
 };
 export function cellarHTML() {
-  const pc = (cls, left) => `<button class="pc ${cls}" style="left:${left}%" aria-label="Dator"><div class="pc-body"><div class="pc-screen"></div></div><div class="pc-neck"></div><div class="pc-foot"></div><div class="pc-kb"></div></button>`;
   return `<svg class="window w-cellar" viewBox="0 0 100 60" overflow="visible"><rect x="2" y="2" width="96" height="56" rx="8" fill="#fff"/><rect class="w-sky" x="8" y="8" width="84" height="44" rx="4" fill="#bfe6ff"/><circle class="w-sun" cx="72" cy="26" r="9" fill="#fff7c2"/><g class="w-night"><circle cx="76.5" cy="22.5" r="8" fill="#2b3876"/><g fill="#fff"><circle cx="20" cy="18" r="1.1"/><circle cx="34" cy="28" r="1"/><circle cx="42" cy="15" r="1.1"/><circle cx="58" cy="18" r="1"/></g></g><path class="w-hill" d="M8 52 Q30 36 52 46 Q72 38 92 48 V52Z" fill="#8fd7a0"/><path d="M50 8 V52" stroke="#fff" stroke-width="3"/></svg>
-    <div class="cdesk"><div class="cdesk-top"></div><i class="l1"></i><i class="l2"></i>${pc('pc1', 6)}${pc('pc2', 52)}</div>
     <svg class="posterc" viewBox="0 0 70 90" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="64" height="84" rx="5" fill="#fff"/><rect x="9" y="9" width="52" height="72" rx="3" fill="#2b2f5a"/><circle cx="35" cy="34" r="14" fill="#ffd93d"/><path d="M12 80 L26 56 L38 70 L48 58 L60 80Z" fill="#6bcb77"/><circle cx="18" cy="20" r="1.6" fill="#fff"/><circle cx="52" cy="16" r="1.6" fill="#fff"/><circle cx="48" cy="46" r="1.2" fill="#fff"/></svg>
     <button class="board" aria-label="Spelbräde"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="116" height="116" rx="8" fill="#a9754a"/><rect x="6" y="6" width="108" height="108" rx="5" fill="#f1dcb4"/>${checker()}
       <g class="pieces"><circle class="pi" cx="29" cy="29" r="5.5" fill="#e5384a"/><circle class="pi" cx="71" cy="43" r="5.5" fill="#e5384a"/><circle class="pi" cx="43" cy="85" r="5.5" fill="#3b82f6"/><circle class="pi" cx="85" cy="71" r="5.5" fill="#3b82f6"/><circle class="pi" cx="57" cy="57" r="5.5" fill="#ffd93d"/></g></svg></button>

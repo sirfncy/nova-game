@@ -125,14 +125,15 @@ export const HOUSES = [
       { name: 'Josefin', skin: '#f3cdb0', hair: '#b98f66', hairStyle: 'bun', eyes: '#6f8f5f', lashes: true, cheeksStrong: true, smile: 'grin',
         glasses: true, glassesColor: '#e6b9bd', glassesWidth: 1.5, outfit: 'dress', shirt: '#f4685a', necklace: '#e9d6a8', tattoo: 'right',
         shoes: '#e8d2c2', size: 1, image: null },
-      { name: 'Jonatan', skin: '#f1c7a3', hair: '#b08a5c', hairStyle: 'short', eyes: '#5f7f9a', smile: 'smile', stubble: true,
-        glasses: true, glassesColor: '#2b2b30', glassesWidth: 1.1, shirt: '#5d6b3a', collar: true, sleeves: 'long', watch: '#c9ccd2', watchSide: 'left',
-        legs: 'shorts', pants: '#cba97a', shoes: '#ffffff', broad: 1.15, size: 1.08, image: null },
       { name: 'Yuumi', kind: 'cat', coat: '#2b2523', stripe: '#6b4326', chest: '#e8913a', ear: '#e8913a', eyeColor: '#d9b24a', size: 0.48, image: null },
       { name: 'Wasabi', kind: 'cat', coat: '#ec9a45', stripe: '#c8681f', chest: '#fdebd3', eyeColor: '#8fbf4a', size: 0.46, image: null }
     ],
-    // Källaren: datorer, sällskapsspel och godis
-    basement: []
+    // Källaren: datorer, sällskapsspel och godis. Den första i listan sitter i gamingstolen och spelar (js/gamer.js).
+    basement: [
+      { name: 'Jonatan', skin: '#f1c7a3', hair: '#b08a5c', hairStyle: 'short', eyes: '#5f7f9a', smile: 'smile', stubble: true,
+        glasses: true, glassesColor: '#2b2b30', glassesWidth: 1.1, shirt: '#5d6b3a', collar: true, sleeves: 'long', watch: '#c9ccd2', watchSide: 'left',
+        legs: 'shorts', pants: '#cba97a', shoes: '#ffffff', broad: 1.15, size: 1.08, image: null }
+    ]
   },
   // ---------- Längst till höger: spökhuset med snälla spöken och ett spökspel ----------
   {

@@ -22,8 +22,9 @@ import wood from './games/wood.js';
 import memory from './games/memory.js';
 import paint from './games/paint.js';
 import shadows from './games/shadows.js';
-import { choicesFor, partsFor, wear, garmentFor, wardrobeSVG, PARTS } from './wardrobe.js';
+import { choicesFor, partsFor, wear, garmentFor, wardrobeSVG, wardrobeVars, PARTS } from './wardrobe.js';
 import * as edges from './edges.js';
+import { nookHTML, gamerCorner, gamerSVG, PAD } from './gamer.js';
 import { startHelp } from './help.js';
 import { initExtras, isRaining, dropGift, colorName, say } from './extras.js';
 import { addToy, lullaby, react } from './toys.js';
@@ -119,11 +120,14 @@ function critter(cls, html, h, label) {
   c.innerHTML = html;
   c._p = { x: 0, y: 0 };
   street.append(c);
-  return c;
+  return layer(c);
 }
+// Alla figurer står framför hus, spel och parkerade bilar, och små framför stora, så att man alltid kan ta upp dem (se #street i CSS)
+const layer = a => { a.style.setProperty('--z', clamp(Math.round(26 - Math.sqrt(a.offsetWidth * a.offsetHeight) / vhPx(1)), 5, 24)); return a; };
 function critterSound(c) {
   if (c._snd) { c._snd(); restart(c, 'bark'); return; }
   if (c.classList.contains('dragon')) dragonRoar();
+  else if (c.classList.contains('runner')) { sfx.giggle(); restart(c.firstChild, 'flipjump'); }
   else if (c.classList.contains('pet')) { sfx.bark(); restart(c, 'bark'); }
   else if (c.classList.contains('horse')) { sfx.neigh(); restart(c, 'munch'); }
   else { sfx.moo(); restart(c, 'munch'); }
@@ -342,13 +346,14 @@ street.addEventListener('pointerdown', e => {
     a._p = { x: cur.left - sr0.left, y: a._p.y }; setT(a, a._p); a._w.x = a._p.x;
   }
   if (a._swing) leaveSwing(a);
-  const sx = e.clientX, sy = e.clientY, o = { ...a._p }, sl0 = scroller.scrollLeft;
-  let moved = false;
+  const sx = e.clientX, sy = e.clientY, sl0 = scroller.scrollLeft;
+  let moved = false, o = { ...a._p };
   follow(e, ev => {
     const dx = ev.clientX - sx + (scroller.scrollLeft - sl0), dy = ev.clientY - sy;
     if (!moved && Math.hypot(dx, dy) < 12) return;
     if (!moved) {
       moved = true; a.classList.add('lifted'); sfx.boing(1);
+      if (a._adopt) o = moveOut(a); // husdjuret följer med ut på gatan, annars hamnar det bakom grannhuset och går inte att ta upp igen
       if (a.classList.contains('swim')) { a.classList.remove('swim', 'sea'); a.style.clipPath = ''; }
     }
     const sr = street.getBoundingClientRect(), r0 = a.getBoundingClientRect();
@@ -366,13 +371,32 @@ street.addEventListener('pointerdown', e => {
     a.classList.remove('lifted');
     if (tryBathe(a)) { if (a._w) a._w.x = a._p.x; return; }
     if (trySwing(a)) return;
-    const y = a._p.y;
-    a._p = { x: a._p.x, y: 0 }; setT(a, a._p);
-    if (y < -5) a.animate([{ translate: `${a._p.x}px ${y}px` }, { translate: `${a._p.x}px 0px`, offset: .7 }, { translate: `${a._p.x}px ${-vhPx(1.5)}px`, offset: .85 }, { translate: `${a._p.x}px 0px` }],
+    const { x: x0, y } = a._p;
+    a._p = { x: x0 + pastButtons(a), y: 0 }; setT(a, a._p);
+    if (a._w) a._w.x = a._p.x;
+    if (y < -5 || a._p.x !== x0) a.animate([{ translate: `${x0}px ${y}px` }, { translate: `${a._p.x}px 0px`, offset: .7 }, { translate: `${a._p.x}px ${-vhPx(1.5)}px`, offset: .85 }, { translate: `${a._p.x}px 0px` }],
       { duration: 500, easing: 'ease-in' }).onfinish = () => sfx.bonk();
     else sfx.bonk();
   });
 });
+// Längst ut på gatan går det inte att scrolla vidare, så där får ingen hamna bakom de runda knapparna.
+// Ger hur många px figuren ska flyttas för att stå fritt.
+const freeL = () => figBtn.getBoundingClientRect().right + vhPx(1), freeR = () => street.offsetWidth - innerWidth + gamesBtn.getBoundingClientRect().left - vhPx(1);
+function pastButtons(a) {
+  const r = a.getBoundingClientRect(), l = r.left - street.getBoundingClientRect().left;
+  return clamp(l, freeL(), freeR() - r.width) - l;
+}
+// Husdjuret utanför dörren hör till sin tomt. När man lyfter det blir det en vanlig figur på gatan, på samma ställe.
+function moveOut(a) {
+  const r = a.getBoundingClientRect();
+  a._adopt = false; a.classList.add('spawn');
+  a.style.position = ''; a.style.margin = '0'; a.style.bottom = ''; a.style.left = '';
+  street.append(a);
+  a._p = { x: 0, y: 0 }; setT(a, a._p);
+  const n = a.getBoundingClientRect();
+  a._p = { x: r.left - n.left, y: r.top - n.top }; setT(a, a._p);
+  return { ...a._p };
+}
 // ---------- Gungan: släpp ett djur på sitsen så gungar det ----------
 const SWINGERS = '.cow, .pet, .horse, .dragon, .runner, .spawn';
 function swingGeom(it) {
@@ -478,7 +502,7 @@ function trySea(a) {
   if (cx > sh.left + vhPx(edges.SEA_EDGE) || r.bottom < sh.bottom - vhPx(46)) return false;
   if (a._cat) return catLeap(a, r.bottom, sh.left + vhPx(edges.SEA_EDGE) + vhPx(5));
   const sink = r.height * .42, y0 = clamp(a._p.y, -vhPx(18), 0);
-  const tx = clamp(cx, sh.left + r.width / 2 + vhPx(2), sh.left + vhPx(edges.SEA_EDGE) - r.width / 2);
+  const tx = clamp(cx, sh.left + freeL() + r.width / 2, sh.left + vhPx(edges.SEA_EDGE) - r.width / 2);
   const p = { x: a._p.x + tx - cx, y: y0 + sink };
   const from = { ...a._p };
   a._p = p; setT(a, p);
@@ -513,29 +537,26 @@ function spawnFigure(p, cx) {
     a.className = 'spawn critter';
     a.setAttribute('aria-label', p.name);
     a.style.height = (pet ? (p.kind === 'cat' ? 9 : 14) : 17 * (p.size || 1)) + 'vh';
-    a.innerHTML = art.personSVG(p);
+    a.innerHTML = art.personSVG(dressed(p));
     street.append(a);
+    layer(a);
     a._cat = p.kind === 'cat';
     a._snd = p.kind === 'cat' ? sfx.meow : p.kind === 'dog' ? sfx.bark : p.kind === 'ghost' ? sfx.boo : sfx.giggle;
     a.addEventListener('tap', () => critterSound(a));
     spawned[p.name] = a;
   }
-  if (a._adopt) { // husdjuret som stod utanför huset flyttas ut på gatan
-    a._adopt = false; a.classList.add('spawn');
-    a.style.position = ''; a.style.margin = '0'; a.style.bottom = ''; a.style.left = '';
-    street.append(a);
-  }
+  if (a._adopt) moveOut(a); // husdjuret som stod utanför huset flyttas ut på gatan
   const sr = street.getBoundingClientRect(), w = a.offsetWidth || vhPx(8);
-  const max = street.scrollWidth - w, m = .22; // figurernas bilder har luft på sidorna: räkna bara med kroppen
+  const min = freeL(), max = freeR() - w, m = .22; // figurernas bilder har luft på sidorna: räkna bara med kroppen
   const others = Object.values(spawned).filter(o => o !== a && o.isConnected).map(o => { const r = o.getBoundingClientRect(); return [r.left - sr.left + r.width * m, r.right - sr.left - r.width * m]; });
   const free = x => others.every(([l, r]) => x + w * (1 - m) <= l || x + w * m >= r);
-  const x0 = clamp(cx - sr.left - w / 2, 0, max);
+  const x0 = clamp(cx - sr.left - w / 2, min, max);
   // Lägg bredvid de som redan står där: prova åt höger/vänster i växande steg
   let x = x0;
   for (let i = 1; !free(x) && i < 160; i++) {
     const step = w * .3 * Math.ceil(i / 2) * (i % 2 ? 1 : -1);
     const t = x0 + step;
-    if (t >= 0 && t <= max && free(t)) { x = t; break; }
+    if (t >= min && t <= max && free(t)) { x = t; break; }
   }
   a._p = { x, y: 0 }; a.style.translate = `${x}px 0px`; a.style.clipPath = ''; a.classList.remove('swim', 'sea');
   refreshMenu();
@@ -544,13 +565,24 @@ function spawnFigure(p, cx) {
 }
 const figBtn = el('button', '<svg viewBox="0 0 100 100"><circle cx="35" cy="34" r="14" fill="#ff8fab"/><path d="M12 80 Q12 52 35 52 Q58 52 58 80Z" fill="#ff8fab"/><circle cx="68" cy="40" r="12" fill="#6fb8ff"/><path d="M46 82 Q46 58 68 58 Q90 58 90 82Z" fill="#6fb8ff"/></svg>'); figBtn.id = 'figbtn'; figBtn.setAttribute('aria-label', 'Figurer');
 const figMenu = el('div'); figMenu.id = 'figmenu'; figMenu.hidden = true;
+// Nya kläder från garderoben syns ute på gatan och i figurmenyn också
+const worn = new Map(); // namn -> kläderna figuren är ritad med
+function redress() {
+  for (const n in FAMILY) {
+    const p = FAMILY[n], now = outfits.get(p);
+    if (worn.get(n) === now) continue;
+    worn.set(n, now);
+    if (spawned[n]) spawned[n].innerHTML = art.personSVG(dressed(p));
+    figMenu.querySelector(`[data-n="${n}"] .fig-head`).innerHTML = art.personSVG(dressed(p), { head: true });
+  }
+}
 function refreshMenu() { figMenu.querySelectorAll('.mfig').forEach(b => b.classList.toggle('placed', !!spawned[b.dataset.n])); }
 Object.values(FAMILY).forEach(p => {
   const b = el('button', `<div class="fig-head">${art.personSVG(p, { head: true })}</div><span>${p.name}</span>`, 'button');
   b.className = 'mfig' + (p.kind ? ' animal' : ''); b.dataset.n = p.name;
   b.addEventListener('pointerdown', e => {
     e.preventDefault(); b.setPointerCapture(e.pointerId);
-    const ghost = el('div', `<div class="fig-svg">${art.personSVG(p)}</div>`); ghost.className = 'fig-ghost'; ghost.hidden = true; document.body.append(ghost);
+    const ghost = el('div', `<div class="fig-svg">${art.personSVG(dressed(p))}</div>`); ghost.className = 'fig-ghost'; ghost.hidden = true; document.body.append(ghost);
     // Sidleds eller håll inne = dra figuren ut · uppåt/nedåt direkt = rulla menyn
     let mode = e.pointerType === 'mouse' ? 'drag' : '', lastY = e.clientY;
     const hold = setTimeout(() => { if (!mode) mode = 'drag'; }, 220);
@@ -849,15 +881,24 @@ function makeWalker(cls, label, svg, x0, { speed, wait, first, onTap }) {
   a.setAttribute('aria-label', label);
   a.innerHTML = `<div class="rn-in">${svg}</div>`;
   street.append(a);
+  layer(a);
   const w = a._w = { x: x0, anim: null, timer: 0 };
   a._p = { x: x0, y: 0 };
   a.style.translate = `${x0}px 0px`;
   a.addEventListener('tap', onTap);
+  // Stannar bara där det är fritt: inte framför ett spel, en dörr eller en bil och inte på någon annan
+  const freeSpot = pick => {
+    const sr = street.getBoundingClientRect(), wd = a.offsetWidth, air = wd * .12, min = roadL(), max = roadR() - wd;
+    const taken = [...street.querySelectorAll('.spot, .door-leaf, .car, .critter')].filter(o => o !== a).map(o => o.getBoundingClientRect()).map(r => [r.left - sr.left, r.right - sr.left]);
+    let x = 0, far = 1;
+    for (let i = 0; i < 40; i++, far += .06) { x = clamp(pick(far), min, max); if (taken.every(([l, r]) => x + wd - air < l || x + air > r)) break; }
+    return x;
+  };
+  w.x = a._p.x = freeSpot(far => x0 + (far - 1) * vhPx(60)); setT(a, a._p);
   w.loop = () => {
     clearTimeout(w.timer);
     if (state !== 'world' || a._drag || a._swing || a.classList.contains('swim')) { w.timer = setTimeout(w.loop, 3000); return; }
-    const min = roadL(), max = roadR() - a.offsetWidth;
-    const to = clamp(w.x + (Math.random() < .5 ? -1 : 1) * vhPx(rnd(15, 40)), min, max), from = w.x;
+    const from = w.x, to = freeSpot(far => from + (Math.random() < .5 ? -1 : 1) * vhPx(rnd(15, 40)) * far);
     a.classList.toggle('left', to < from);
     a.classList.add('running');
     w.anim = a.animate([{ translate: `${from}px 0px` }, { translate: `${to}px 0px` }], { duration: Math.abs(to - from) / vhPx(speed) * 1000 + 300, easing: 'ease-in-out' });
@@ -1009,9 +1050,12 @@ async function iris(x, y, mid) {
   irisEl.getAnimations().forEach(a => a.cancel());
   irisEl.style.pointerEvents = 'auto';
   const none = `circle(0px at ${x}px ${y}px)`, full = `circle(${Math.hypot(innerWidth, innerHeight)}px at ${x}px ${y}px)`;
-  await ended(irisEl.animate({ clipPath: [none, full] }, { duration: 420, easing: 'ease-in', fill: 'forwards' }), 420);
+  const close = irisEl.animate({ clipPath: [none, full] }, { duration: 420, easing: 'ease-in', fill: 'forwards' });
+  await ended(close, 420);
   mid();
-  await ended(irisEl.animate({ clipPath: [full, none] }, { duration: 420, easing: 'ease-out', fill: 'forwards' }), 420);
+  const open = irisEl.animate({ clipPath: [full, none] }, { duration: 420, easing: 'ease-out', fill: 'forwards' });
+  await ended(open, 420);
+  close.cancel(); open.cancel(); // stod skärmen still en stund ska inget ligga kvar över spelet
   irisEl.style.pointerEvents = 'none';
 }
 
@@ -1045,6 +1089,7 @@ async function knock(h, lot, btn) {
 function setState(s) {
   state = s;
   world.hidden = s !== 'world';
+  if (s === 'world') redress();
   if (s === 'world' && streetPos != null) { const p = streetPos; scroller.scrollLeft = p * street.offsetWidth - innerWidth / 2; streetPos = p; }
   roomEl.hidden = s !== 'room';
   gameEl.hidden = s !== 'game';
@@ -1056,7 +1101,7 @@ function setState(s) {
 const MOUTH = p => p.kind === 'dog' ? [.5, .57] : p.kind === 'cat' ? [.5, .64] : p.kind === 'ghost' ? [.5, .56] : p.kid ? [.5, .5] : [.5, .375];
 // Mun i skärmkoordinater; den som sover ligger roterad -90° och skalad runt mittpunkten
 function mouthPos(f) {
-  const r = f.getBoundingClientRect(), [mx, my] = MOUTH(f._person);
+  const r = f.getBoundingClientRect(), [mx, my] = f._sit ? [.5, .5] : MOUTH(f._person);
   if (!f.classList.contains('sleep')) return [r.left + r.width * mx, r.top + r.height * my];
   const s = parseFloat(f.style.scale) || 1, dx = (mx - .5) * f.offsetWidth * s, dy = (my - .5) * f.offsetHeight * s;
   return [r.left + r.width / 2 + dy, r.top + r.height / 2 - dx];
@@ -1081,7 +1126,7 @@ function openRoom(h, up) {
   const room = el('room t-' + theme + (wide ? ' wide' : ''));
   room.style.setProperty('--wall', cellar ? '#d9d3e6' : lounge ? '#b9b3c9' : up ? '#efe2c9' : h.room.wall);
   room.style.setProperty('--floor', cellar ? '#9d97ab' : lounge ? '#8f6a4c' : up ? '#c9a27a' : h.room.floor);
-  room.innerHTML = `<div class="floor"></div><div class="rug"></div>${up || theme === 'ghost' ? '' : '<div class="sunray"></div>'}${cellar ? art2.cellarHTML() : lounge ? art2.loungeHTML() : up ? art2.atticHTML() : art.roomHTML(theme)}`;
+  room.innerHTML = `<div class="floor"></div><div class="rug"></div>${up || theme === 'ghost' ? '' : '<div class="sunray"></div>'}${cellar ? art2.cellarHTML() + nookHTML() : lounge ? art2.loungeHTML() : up ? art2.atticHTML() : art.roomHTML(theme)}`;
   const people = (cellar ? h.basement : up ? h.upstairs : h.family) || [];
 
   // Lampa i taket (tänd/släck)
@@ -1098,6 +1143,7 @@ function openRoom(h, up) {
     room._lull.check();
   };
   lamp.addEventListener('tap', toggleLight);
+  room._light = toggleLight; // golvlampan och arbetslampan på övervåningarna tänder och släcker samtidigt
   // det som husets egna leksaker (js/toys.js) behöver härifrån
   const api = { el, restart, later, flyer, setT, carry, eat, inRoom: () => state === 'room' && room.isConnected };
   room._lull = lullaby(room, api);
@@ -1146,6 +1192,7 @@ function openRoom(h, up) {
     else makeFigDrag(f, room, () => bed);
     renderFig(f);
     f.addEventListener('tap', () => {
+      if (f._sit) return f._spin(); // Jonatan snurrar runt i gamingstolen
       const r = f.getBoundingClientRect();
       if (f.classList.contains('sleep')) { sfx.snore(); floatUp('💤', r.left + r.width * .3, r.top); return; }
       if (p.kind === 'dog') { sfx.bark(); restart(f, 'bark'); }
@@ -1160,9 +1207,9 @@ function openRoom(h, up) {
 
   // Garderoben: byt kläder på familjen
   if (people.length) {
-    const wd = el('wardrobe' + (up ? ' solo' : ''), wardrobeSVG(), 'button');
+    const wd = el('wardrobe' + (up ? ' solo' : ''), wardrobeSVG(theme), 'button');
     wd.setAttribute('aria-label', 'Garderob');
-    wd.addEventListener('tap', () => openWardrobe(wd, people));
+    wd.addEventListener('tap', () => openWardrobe(wd, people, theme));
     room.append(wd);
   }
 
@@ -1187,6 +1234,8 @@ function openRoom(h, up) {
     hatch.setAttribute('aria-label', 'Gå ner i källaren');
     hatch.addEventListener('tap', () => goFloor(hatch, 'down'));
     room.append(hatch);
+    // någon spelar där nere: en handkontroll bubblar upp ur luckan då och då
+    if (h.basement.length) roomTimers.push(setInterval(() => { if (state !== 'room' || wardrobe) return; const r = hatch.getBoundingClientRect(); floatUp(PAD, r.left + r.width * .5, r.top + r.height * .2, 6, 2200); }, 7000));
   }
   if (cellar) {
     const st = el('stairs', art2.stairsSVG(), 'button');
@@ -1194,6 +1243,7 @@ function openRoom(h, up) {
     st.addEventListener('tap', () => goFloor(st, false));
     room.append(st);
     cellarFun(room);
+    gamerCorner(room, fam, { restart, setT, render: renderFig });
   }
   if (up && !cellar) {
     const dn = el('down', art2.ladderDownSVG(), 'button');
@@ -1258,18 +1308,23 @@ function layoutFamily(room, fam, people) {
   if (roomy) padR = padW;
   if (wd) wd.classList.toggle('back', !roomy && W > H);
   fam.style.paddingLeft = padL + 'px'; fam.style.paddingRight = padR + 'px';
-  const fit = fitFor(padR);
+  const fit = Math.min(fitFor(padR), room._maxFig ? room._maxFig(W) : Infinity); // källaren: skrivbordet ska få plats
   const fh = Math.min(H * (people.length > 2 ? .46 : .4), fit);
   // minst 26 % av höjden – men aldrig bredare än rummet (stående skärm)
   const big = Math.min(Math.max(H * .26, fh), fit), shelf = room.querySelector('.shelf');
-  const size = v => { room.style.setProperty('--fh', v + 'px'); placeShelf(room, fam); return !shelf || !shelf.classList.contains('behind'); };
+  const size = v => { room.style.setProperty('--fh', v + 'px'); room._seat && room._seat(); placeShelf(room, fam); return !shelf || !shelf.classList.contains('behind'); };
   // stående skärm: hellre lite mindre figurer än att maten på hyllan göms bakom någons huvud
   let v = big;
   if (!size(v) && W < H) { while ((v *= .96) > H * .27 && !size(v)); if (v <= H * .27) size(big); }
   if (wd) liftWardrobe(wd, fam);
+  // när lampan är släckt lyser månen in genom fönstret; i källaren lyser datorn och på vinden kommer ljuset upp genom luckan
+  const lit = room.querySelector('.pc1') || room.querySelector('.window') || room.querySelector('.down');
+  if (lit) {
+    const a = lit.getBoundingClientRect(), b = room.getBoundingClientRect();
+    room.style.setProperty('--mx', (a.left + a.width / 2 - b.left) / b.width * 100 + '%');
+    room.style.setProperty('--my', (a.top + a.height / 2 - b.top) / b.height * 100 + '%');
+  }
 }
-// Garderoben får aldrig skymmas: står någon framför den flyttas den upp på väggen ovanför huvudena.
-// Mäts med offset-mått (inte getBoundingClientRect) så att figurernas hopp-animationer inte stör.
 // Hyllan får inte hamna framför någons ansikte (händer i stående läge): flytta upp den ovanför huvudena,
 // eller lägg den bakom figurerna om väggen ovanför är upptagen.
 function placeShelf(room, fam) {
@@ -1290,64 +1345,56 @@ function placeShelf(room, fam) {
   else shelf.classList.add('behind');
 }
 
+// Skåpet står helst på golvet. Är det fullt där hängs klädhyllan upp på väggen i stället: så stor som möjligt,
+// ovanför allas huvuden och fri från fönster, tavlor, hyllan, lampan och knapparna.
 function liftWardrobe(wd, fam) {
-  wd.style.bottom = ''; wd.style.left = ''; wd.style.right = ''; wd.style.height = ''; wd.classList.remove('lifted');
-  const shelf = wd.parentElement.querySelector('.shelf');
-  const par = wd.offsetParent;
+  ['left', 'right', 'top', 'bottom', 'height'].forEach(k => { wd.style[k] = ''; });
+  wd.classList.remove('lifted');
+  const par = wd.offsetParent, shelf = par && par.querySelector('.shelf');
   if (!par) return;
-  const pr = par.getBoundingClientRect();
+  const pr = par.getBoundingClientRect(), H = par.clientHeight, W = par.clientWidth, gap = H * .012;
   const box = e => { const r = e.getBoundingClientRect(); return { l: r.left - pr.left, t: r.top - pr.top, r: r.right - pr.left, b: r.bottom - pr.top, h: r.height }; };
-  const w = box(wd), H = par.clientHeight, Wd = par.clientWidth, ww = w.r - w.l, wh = w.b - w.t;
+  const hit = (a, b, m = 0) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > -m && Math.min(a.b, b.b) - Math.max(a.t, b.t) > -m;
+  const seen = e => e.getClientRects().length;
   const figs = [...fam.querySelectorAll('.fig')].map(f => box(f.querySelector('.fig-svg, .fig-img') || f));
-  const sh = shelf ? box(shelf) : null;
-  // saker på väggen/golvet som garderoben inte får täcka (leksakerna och tillbaka-knappen också)
-  const others = [...par.querySelectorAll('.window, .tvset, .frame, .bookshelf, .stairs, .bed, .lamp, .plant, .rt-wall, .hatch')]
-    .concat([...document.querySelectorAll('#room .toy, #back')])
-    .filter(e => e !== wd && !(shelf && shelf.contains(e)) && e.getClientRects().length).map(box);
-  const ov = (a, b2, m = 2) => Math.min(a.r, b2.r) - Math.max(a.l, b2.l) > m && Math.min(a.b, b2.b) - Math.max(a.t, b2.t) > m;
-  // var hamnar garderoben om den står med vänsterkanten vid x? (lyft över figurer och hylla, null om det inte går)
-  const fit = (x, withShelf, ww, wh) => {
-    let t = w.b - wh;
-    for (const f of figs) if (Math.min(f.r, x + ww) - Math.max(f.l, x) > ww * .1) t = Math.min(t, f.t + f.h * .03 - H * .015 - wh);
-    if (withShelf && sh && Math.min(sh.r, x + ww) - Math.max(sh.l, x) > 0 && sh.t < t + wh && sh.b > t) t = Math.min(t, sh.t - H * .012 - wh);
-    if (t < H * .03) return null;
-    const n = { l: x, r: x + ww, t, b: t + wh };
-    if (others.some(o => ov(o, n)) || (withShelf && sh && ov(sh, n))) return null;
-    return t;
-  };
-  // prova närmaste ställen först, helst så lågt som möjligt – och krymp garderoben lite om rummet är fullt
-  let best = null;
-  for (const k of [1, .85, .72, .6, .5]) {
+  const things = [...par.querySelectorAll('.window, .tvset, .frame, .bookshelf, .stairs, .bed, .lamp, .plant, .rt-wall, .hatch, .pc, .nk-top, .gchair, .lg-window, .lg-pic, .lg-shoes, .lg-clock, .lg-floorlamp, .lg-chair, .lg-table')]
+    .concat([...document.querySelectorAll('#room .toy, #back')]).filter(seen).map(box);
+  if (shelf) things.push(box(shelf), ...[...shelf.querySelectorAll('.food, .napp')].filter(seen).map(box));
+
+  const w = box(wd), ww = w.r - w.l, wh = w.b - w.t;
+  for (const k of [1, .9, .8]) {
     const kw = ww * k, kh = wh * k;
-    const xs = [w.r - kw];
-    for (let d = Wd * .02; d < Wd; d += Wd * .02) xs.push(w.r - kw - d, w.r - kw + d);
-    for (const x of xs) {
-      if (x < Wd * .02 || x + kw > Wd * .98) continue;
-      const t = fit(x, true, kw, kh);
-      if (t == null) continue;
-      const cost = Math.abs(x + kw - w.r) + (w.b - kh - t) * .6;
-      if (!best || cost < best.cost) best = { x, t, k, kh, cost };
+    for (let d = 0; d < W * .6; d += W * .02) for (const x of d ? [w.r - kw - d, w.r - kw + d] : [w.r - kw]) {
+      const n = { l: x, r: x + kw, t: w.b - kh, b: w.b };
+      if (x < W * .02 || n.r > W * .985 || things.some(o => hit(o, n, -2)) || figs.some(f => hit({ l: f.l + (f.r - f.l) * .12, r: f.r - (f.r - f.l) * .12, t: f.t, b: f.b }, n))) continue;
+      if (k < 1) wd.style.height = kh + 'px';
+      if (d || k < 1) { wd.style.left = x + 'px'; wd.style.right = 'auto'; }
+      return;
+    }
+  }
+  // klädhyllan (190 x 140)
+  const rh = Math.min(H * .25, W * .26), heads = figs.map(f => ({ l: f.l, r: f.r, t: f.t + f.h * .02, b: f.b }));
+  let best = null;
+  for (const k of [1, .92, .85, .78, .7, .62, .55, .48]) {
+    const kh = rh * k, kw = kh * 190 / 140;
+    for (let x = W * .02; x + kw < W * .985; x += W * .0125) for (let t = H * .03; t + kh < H * .66; t += H * .0125) {
+      const n = { l: x, r: x + kw, t, b: t + kh };
+      if (things.some(o => hit(o, n, gap)) || heads.some(o => hit(o, n, gap))) continue;
+      // helst nära sin gamla plats och lågt ner, men med luft runt om
+      const air = things.concat(heads).some(o => hit(o, n, gap * 2.5)) ? H * .05 : 0;
+      const cost = Math.abs(x + kw / 2 - (w.l + w.r) / 2) * .5 + (H * .66 - t - kh) * .6 + air;
+      if (!best || cost < best.cost) best = { x, t, kh, cost };
     }
     if (best) break;
   }
-  if (best) {
-    if (best.k < 1) wd.style.height = best.kh + 'px';
-    if (Math.abs(best.x - (w.r - ww * best.k)) > .5) { wd.style.left = best.x + 'px'; wd.style.right = 'auto'; }
-    else if (best.k < 1) { wd.style.right = Wd - w.r + 'px'; }
-    if (best.t < w.b - best.kh - .5) { wd.style.bottom = H - best.t - best.kh + 'px'; wd.classList.add('lifted'); }
-    return;
+  if (!best) { // helt fullt: ovanför huvudena på den vanliga platsen
+    const kh = rh * .7, kw = kh * 190 / 140, x = clamp(w.r - kw, W * .02, W * .98 - kw);
+    const top = Math.min(H * .6, ...heads.filter(f => f.r > x && f.l < x + kw).map(f => f.t));
+    best = { x, t: Math.max(H * .03, top - kh - gap), kh };
   }
-  // ingen ledig plats: lyft över figurerna och flytta hyllan uppåt om den är i vägen
-  let top = Infinity;
-  for (const f of figs) if (Math.min(f.r, w.r) - Math.max(f.l, w.l) > ww * .25) top = Math.min(top, f.t + f.h * .03);
-  if (top >= w.b) return;
-  const bottom = Math.min(H - top + H * .015, H - wh - H * .06);
-  wd.style.bottom = bottom + 'px';
   wd.classList.add('lifted');
-  if (sh) {
-    const wt = H - bottom - wh;
-    if (Math.min(sh.r, w.r) - Math.max(sh.l, w.l) > 0 && sh.b > wt) shelf.style.top = Math.max(H * .04, wt - (sh.b - sh.t) - H * .02) + 'px';
-  }
+  wd.style.left = best.x + 'px'; wd.style.right = 'auto';
+  wd.style.top = best.t + 'px'; wd.style.bottom = 'auto'; wd.style.height = best.kh + 'px';
 }
 
 // ---------- Garderoben ----------
@@ -1359,7 +1406,7 @@ const dressed = p => { const d = wear(p, outfits.get(p)), x = fatness.get(p); re
 setDress(dressed); // familjen i spelen har samma kläder på sig
 function renderFig(f) {
   const p = dressed(f._person);
-  f.innerHTML = art.personSVG(p);
+  f.innerHTML = f._sit ? gamerSVG(p, f._face) : art.personSVG(p);
   if (f.classList.contains('hammering')) f.querySelector('svg').insertAdjacentHTML('beforeend', art2.hammerArm(p.shirt || '#f7f4ed', p.skin));
 }
 let wardrobe = null;
@@ -1372,14 +1419,17 @@ function fitGarment(holder) {
   const s = Math.max(b.width, b.height) * 1.12, cx = b.x + b.width / 2, cy = b.y + b.height / 2;
   svg.setAttribute('viewBox', `${(cx - s / 2).toFixed(1)} ${(cy - s / 2).toFixed(1)} ${s.toFixed(1)} ${s.toFixed(1)}`);
 }
-function openWardrobe(wd, people) {
+// lamporna runt spegeln (två slingor som blinkar om vartannat) och ett hjärta högst upp
+const BULBS = `<svg class="wr-bulbs" viewBox="0 0 62 100">${[0, 1].map(i => `<rect class="b${i}" width="62" height="100" rx="31" ry="40" pathLength="288" stroke-dasharray="0 16" stroke-dashoffset="${i * 8}"/>`).join('')}<path d="M31 4.6 Q23.5 -1 24.6 -4.6 Q26.8 -7.8 31 -4 Q35.2 -7.8 37.4 -4.6 Q38.5 -1 31 4.6Z"/></svg>`;
+function openWardrobe(wd, people, theme) {
   if (wardrobe || busy) return;
   wd.classList.add('open');
   sfx.open();
   let who = people[0];
   const box = el('wr', `<div class="wr-box">
-      <div class="wr-stage"><div class="wr-who"></div><div class="wr-glass"><div class="wr-fig"></div></div><div class="wr-slots"></div></div>
-    </div><button class="wr-done" aria-label="Klar">✔</button>`);
+      <div class="wr-stage"><div class="wr-who"></div><div class="wr-glass"><div class="wr-fig"></div>${BULBS}</div><div class="wr-slots"></div></div>
+    </div><button class="wr-done" aria-label="Klar"><svg viewBox="0 0 40 40"><path d="M10 21 L17.5 28.5 L31 12.5" stroke="#fff" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`);
+  box.style.cssText = wardrobeVars(theme); // samma färger som skåpet i rummet
   const $w = s => box.querySelector(s);
   const whoEl = $w('.wr-who'), slots = $w('.wr-slots'), fig = $w('.wr-fig'), glass = $w('.wr-glass');
   const sel = () => outfits.get(who) || {};
@@ -1496,7 +1546,7 @@ function closeWardrobe() {
   setTimeout(() => box.remove(), 250);
   wd.classList.remove('open');
   sfx.click();
-  roomEl.querySelectorAll('.room .fig').forEach((f, i) => { if (outfits.has(f._person)) setTimeout(() => { restart(f, 'jump'); sfx.boing(i * 2); }, 300 + i * 150); });
+  roomEl.querySelectorAll('.room .fig').forEach((f, i) => { if (outfits.has(f._person)) setTimeout(() => { f._sit && f._look(); restart(f, 'jump'); sfx.boing(i * 2); }, 300 + i * 150); });
   return true;
 }
 
@@ -1521,6 +1571,7 @@ function makeFigDrag(f, room, getBed) {
       if (!moved) {
         moved = true;
         if (f.classList.contains('sleep')) wake(f);
+        if (f._sit) f._stand();
         o = { ...f._p };
         f.classList.add('lifted'); sfx.boing(2);
       }
@@ -1535,6 +1586,7 @@ function makeFigDrag(f, room, getBed) {
       f._drag = false;
       if (!moved) return;
       f.classList.remove('lifted');
+      if (f._dropSit && f._dropSit()) return;
       const bed = getBed();
       if (bed) {
         const br = bed.getBoundingClientRect(), r = f.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -1590,6 +1642,7 @@ function carry(e, html, cls, onHit, onMiss) {
   e.preventDefault(); e.stopPropagation();
   const c = el('carry ' + cls, html);
   roomEl.append(c);
+  roomEl.querySelectorAll('.fig.sit').forEach(f => f._look()); // mat! då vänder sig Jonatan om från skärmen
   const place = ev => { c.style.left = ev.clientX + 'px'; c.style.top = ev.clientY + 'px'; };
   place(e);
   sfx.boing(4);
@@ -1730,7 +1783,7 @@ function loungeFun(room, fam) {
   });
   room.querySelector('.lg-shoes').addEventListener('tap', e => { restart(e.currentTarget, 'swing'); sfx.boing(3); setTimeout(() => sfx.bonk(), 250); });
   room.querySelector('.lg-clock').addEventListener('tap', () => { [0, 500, 1000, 1500].forEach((d, i) => setTimeout(() => sfx.click(), d)); });
-  room.querySelector('.lg-floorlamp').addEventListener('tap', () => { room.classList.toggle('dark'); sfx.click(); });
+  room.querySelector('.lg-floorlamp').addEventListener('tap', () => room._light());
   // ibland suckar han lite för sig själv
   roomTimers.push(setInterval(() => {
     if (state !== 'room' || !hoho || hoho._drag) return;
@@ -1780,25 +1833,11 @@ function atticFun(room, fam) {
     [0, 90, 180].forEach(d => setTimeout(sfx.click, d));
     flyer(['🔨', '🔧', '🪛', '📏'][(Math.random() * 4) | 0], e.detail.x, e.detail.y, { dy: -40, size: 6, dur: 1800 });
   });
-  room.querySelector('.worklamp').addEventListener('tap', () => { room.classList.toggle('dark'); sfx.click(); });
+  room.querySelector('.worklamp').addEventListener('tap', () => room._light());
 }
 
-// ---------- Källaren: datorer, spelbräde, tärning, spellådor ----------
-const PC_SCREENS = [['#14213d', '👾', '🕹️'], ['#0b3b2e', '🏎️', '🏁'], ['#2a1450', '🧙', '✨'], ['#10324f', '🚀', '🪐']];
+// ---------- Källaren: spelbräde, tärning, spellådor (datorerna finns i js/gamer.js) ----------
 function cellarFun(room) {
-  room.querySelectorAll('.pc').forEach((pc, k) => {
-    const scr = pc.querySelector('.pc-screen');
-    let ch = -1;
-    pc.addEventListener('tap', e => {
-      ch = (ch + 1) % (PC_SCREENS.length + 1);
-      if (ch === PC_SCREENS.length) { ch = -1; pc.classList.remove('on'); scr.style.background = ''; scr.innerHTML = ''; sfx.click(); return; }
-      const [bg, a, b] = PC_SCREENS[(ch + k * 2) % PC_SCREENS.length];
-      pc.classList.add('on'); scr.style.background = bg;
-      scr.innerHTML = `<span class="e1">${a}</span><span class="e2">${b}</span>`;
-      sfx.pling(ch * 2 + k); setTimeout(() => sfx.pling(ch * 2 + 4 + k), 130);
-      hearts(e.detail.x, e.detail.y);
-    });
-  });
   const board = room.querySelector('.board');
   board.addEventListener('tap', () => {
     sfx.boing(2);

@@ -8,7 +8,7 @@ import { stand, cheer } from '../crew.js';
 
 const NUM = ['', 'En', 'Två', 'Tre', 'Fyra', 'Fem', 'Sex', 'Sju'];
 const KINDS = { rod: { c: '#e8483c', hl: '#ff8a7a', name: 'rött', plural: 'röda' }, gron: { c: '#b5e03a', hl: '#e4f7a0', name: 'grönt', plural: 'gröna' }, gul: { c: '#ffc93c', hl: '#ffe58f', name: 'gult', plural: 'gula' } };
-const SPOTS = [[.30, .30], [.50, .22], [.70, .32], [.22, .48], [.42, .44], [.62, .50], [.80, .46], [.36, .62], [.56, .66]];
+const SPOTS = [[.30, .30], [.50, .20], [.70, .30], [.20, .47], [.41, .42], [.62, .45], [.83, .48], [.33, .60], [.55, .60]]; // mitt i lövverket, en bit isär
 
 const appleSVG = k => `<svg viewBox="0 0 60 64" xmlns="http://www.w3.org/2000/svg" overflow="visible">
   <path d="M30 16 Q28 6 34 2" stroke="#6b4a33" stroke-width="4" fill="none" stroke-linecap="round"/>

@@ -41,7 +41,7 @@ const HELP = {
       return tap(up ? left.find(c => face(c) === face(up)) : left[0]);
     }
   },
-  paint: { say: 'Tryck på bilden och måla!', show: $ => tap($('.pt-next') || $('.pt-part[fill="#fff"]')) },
+  paint: { say: 'Tryck på bilden och måla!', show: $ => tap($('.pt-part[fill="#fff"]')) },
   shadows: { say: 'Dra till rätt skugga!', show($, $$) { const a = $('.sh-animal:not([data-locked])'); return a && drag(a, $$('.sh-shadow:not(.full)').find(s => s.dataset.k === a.dataset.k)); } }
 };
 

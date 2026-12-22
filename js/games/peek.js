@@ -31,11 +31,11 @@ function forest(W, H) {
   const u = H / 100, land = W > H, hz = H * .56, far = hill(W, H, hz - 5 * u, 2.4 * u, 1.4, .8, ['#bfe5c0', '#a2d6a4']), near = hill(W, H, hz, 1.2 * u, 1.8, 2.6, ['#93d58a', '#6fbf6a']);
   const back = Array.from({ length: Math.round(W / (9 * u)) + 1 }, (_, i) => { const x = i * 9 * u + (i % 3) * 2 * u; return `<g opacity=".5">${tree(x, far.at(x) + 1.5 * u, (24 + i * 7 % 9) * u, 3)}</g>`; }).join('');
   const T = land ? [[.02, 46, 1], [.13, 34, 3], [.25, 40, 0], [.4, 31, 3], [.53, 37, 1], [.645, 33, 3], [.76, 38, 0], [.88, 34, 3], [.985, 47, 1]] : [[.02, 40, 1], [.23, 30, 3], [.45, 34, 0], [.66, 30, 3], [.84, 34, 1], [1, 42, 0]];
-  const shroom = (x, y, k) => at(pic('mushroom'), W * x - k * u / 2, y - k * u, k * u, k * u);
+  const shroom = (x, y, k) => at(pic('mushroom'), Math.max(u, Math.min(W - (k + 1) * u, W * x - k * u / 2)), y - k * u, k * u, k * u);
   return toned(0, 0, W, hz + 4 * u, ['#a9dcff', '#f0fae6']) + sun(W * (land ? .6 : .36), H * (land ? .13 : .13), 5.6 * u) + cloud(W * (land ? .31 : .72), H * .16, 20 * u, .9) + cloud(W * .84, H * .22, 16 * u, .8)
     + far.svg + back + near.svg + T.map(([x, h, v]) => tree(W * x, near.at(W * x) + 2 * u, h * u, v)).join('')
     + `<path d="M${W * .46} ${hz + 1.5 * u} Q${W * .56} ${H * .68} ${W * .4} ${H * .8} Q${W * .28} ${H * .9} ${W * .34} ${H} H${W * .74} Q${W * .58} ${H * .88} ${W * .62} ${H * .78} Q${W * .66} ${H * .66} ${W * .5} ${hz + 1.5 * u}Z" fill="#eed9a8" opacity=".85"/>`
-    + meadow(W * .01, W * .99, H * .63, H * .995, land ? 46 : 64, u) + shroom(.045, H * .97, 9) + shroom(.085, H * .985, 6) + shroom(.955, H * .72, 6.5);
+    + meadow(W * .01, W * .99, H * .63, H * .995, land ? 46 : 64, u) + shroom(.045, H * .97, 9) + shroom(land ? .085 : .15, H * .985, 6) + (land ? shroom(.955, H * .72, 6.5) : '');
 }
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 

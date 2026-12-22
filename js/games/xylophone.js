@@ -2,7 +2,7 @@ import { sfx } from '../audio.js';
 import { burst } from '../fx.js';
 import { say } from '../extras.js';
 import { scene, box, oval, tone, toned, planks } from '../scenes.js';
-import { behind, fits, bop, cheer } from '../crew.js';
+import { behind, stand, who, fits, bop, cheer } from '../crew.js';
 
 const COLORS = ['#ff6b6b', '#ff9f1c', '#ffd93d', '#6bcb77', '#4dc9c9', '#4d96ff', '#9b6bff', '#ff7ab8'];
 
@@ -52,13 +52,19 @@ export default function start(root, ctx) {
     return b;
   });
   root.append(wrap);
-  // Familjen bakom xylofonen: den minsta till vänster där stavarna är som högst
+  // Familjen bakom xylofonen, var och en mitt bakom en stav. Katten sitter uppe på den högsta.
   {
     const b = inner.getBoundingClientRect(), top = wrap.querySelector('.xy-song').getBoundingClientRect().bottom + innerHeight * .02;
-    const F = [['Elsie', .11], ['Max', .37], ['Oscar', .63], ['Hannah', .88]].map(([name, f]) => [name, b.left + b.width * f, b.bottom - b.height * topOf(Math.min(n - 1, Math.floor(f * n))) / 100]);
+    const R = bars.map(el => ({ l: el.offsetLeft, r: el.offsetLeft + el.offsetWidth, t: el.offsetTop })), glow = b.height * .022; // staven som lyser växer lite
+    // den högsta staven framför någon som är w bred
+    const edgeAt = (x, w) => b.top - glow + Math.min(...R.filter(q => q.r > x - w / 2 && q.l < x + w / 2).map(q => q.t));
+    const F = [['Max', .37], ['Oscar', .63], ['Hannah', .88]].map(([name, f]) => { const q = R[Math.floor(f * n)]; return [name, (q.l + q.r) / 2]; });
     // samma skala på alla: så stora de kan bli utan att nå upp till noterna
-    const h = Math.min(innerHeight * .66, b.width * .56, ...F.map(([name, , edge]) => fits(name, edge - top, b.bottom - b.height * .05 - edge)));
-    F.forEach(([name, x, edge]) => behind(root, name, { x, edge, h }));
+    let h = Math.min(innerHeight * .66, b.width * .56);
+    for (let k = 0; k < 3; k++) h = Math.min(h, ...F.map(([name, x]) => { const e = edgeAt(x, h * .36); return fits(name, e - top, b.bottom - b.height * .05 - e); }));
+    F.forEach(([name, x]) => { x = Math.min(x, innerWidth - b.left - h * .18); behind(root, name, { x: b.left + x, edge: edgeAt(x, h * .36), h }); }); // (hela huvudet på skärmen)
+    const cat = who('Elsie').size, foot = b.top + R[0].t + innerHeight * .012; // (kattens bild är tom i översta tredjedelen)
+    stand(root, 'Elsie', { x: b.left + (R[0].l + R[0].r) / 2, foot, z: 3, h: Math.min(h, (foot - top) / cat / .66, (R[0].r - R[0].l) * 2 / cat) });
   }
 
   let at = 0; // hur långt i melodin man har kommit

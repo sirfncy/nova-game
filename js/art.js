@@ -6,7 +6,7 @@ import { CHARACTERS } from './data.js';
 //  Figurer i stilen "mjuk & rund" (mallen är Emil/Pappa).
 //  Alla personer och hundar ritas här, viewBox 0 0 100 168.
 // ============================================================
-function darken(hex, f = 0.86) {
+export function darken(hex, f = 0.86) {
   const n = parseInt(hex.slice(1), 16);
   const c = s => Math.min(255, Math.round(((n >> s) & 255) * f)).toString(16).padStart(2, '0');
   return `#${c(16)}${c(8)}${c(0)}`;
@@ -210,17 +210,25 @@ function softPersonSVG(p, head, attrs, only) {
       : `${W.behind || ''}${sleeve('M29 82 Q19 98 21 115')}${glove(21.5)}${sleeve('M71 82 Q81 98 79 115')}${glove(78.6)}${hood}${topSVG}${jacket}${collar}${necklace}${scarf}${W.body || ''}`;
     return `<svg class="fig-svg" ${attrs} viewBox="0 0 100 168" xmlns="http://www.w3.org/2000/svg"><g class="garment">${g}</g></svg>`;
   }
+  // pose 'game': sitter och spelar med handkontroll och hörlurar (js/gamer.js)
+  const game = p.pose === 'game', gl = 'M23.5 91 Q13 104 35 101', gr = 'M76.5 91 Q87 104 65 101';
+  const thumb = x => `<circle cx="${x}" cy="101.5" r="${p.gloves ? 6.4 : 5.6}" fill="${HAND}"/><ellipse cx="${x < 50 ? x + 3.4 : x - 3.4}" cy="97.4" rx="3.6" ry="2.2" fill="${HAND}" stroke="${darken(HAND, 0.88)}" stroke-width=".8"/>`;
+  const pad = `<path d="M43 91 H57 Q63 91 64.5 97 L67.5 106 Q67.5 110.5 63 109.5 L57.5 104 H42.5 L37 109.5 Q32.5 110.5 32.5 106 L35.5 97 Q37 91 43 91Z" fill="#3b3f55" stroke="#23263a" stroke-width="1.2" stroke-linejoin="round"/><path d="M43 94.4 v5 M40.5 96.9 h5" stroke="#e8ebf5" stroke-width="1.8" stroke-linecap="round"/><circle cx="57" cy="94.6" r="1.4" fill="#7ddf74"/><circle cx="59.6" cy="97" r="1.4" fill="#ff5d73"/><circle cx="54.4" cy="97" r="1.4" fill="#4da3ff"/><circle cx="57" cy="99.4" r="1.4" fill="#ffd23f"/>`;
+  const playing = !game ? '' : `<path d="${gl}" stroke="${armC}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>${sleeveStripe(gl)}${sleeveSpots(gl)}${watchL ? `<rect x="26.5" y="96.5" width="3.4" height="9.6" rx="1.6" fill="${watchC}" transform="rotate(-8 28 101)"/>` : ''}
+    <g class="arm-r"><path d="${gr}" stroke="${armC}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>${sleeveStripe(gr)}${sleeveSpots(gr)}</g>${pad}${thumb(35.5)}<g class="arm-r">${thumb(64.5)}</g>`;
+  const headset = !game ? '' : `<path d="M23.5 42 Q21 5.5 50 5.5 Q79 5.5 76.5 42" stroke="#2f3242" stroke-width="4.6" fill="none" stroke-linecap="round"/><path d="M29 20 Q35 8.5 50 8 Q65 8.5 71 20" stroke="#ff5168" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    ${[17, 73.5].map(x => `<rect x="${x}" y="37" width="9.5" height="18" rx="4.7" fill="#ff5168"/><rect x="${x < 50 ? x + 6 : x - 1.5}" y="38.5" width="5" height="15" rx="2.5" fill="#2f3242"/>`).join('')}<path d="M21.5 54 Q24 67 39 66.5" stroke="#2f3242" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="37" y="64.3" width="6.6" height="4.4" rx="2.2" fill="#2f3242"/>`;
   const body = head ? '' : `<g ${bodyT || bodyB}>
     ${bottoms}${shoes}
-    <path d="M29 82 Q19 98 21 115" stroke="${armC}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>
+    ${game ? '' : `<path d="M29 82 Q19 98 21 115" stroke="${armC}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>
     ${sleeveStripe('M29 82 Q19 98 21 115')}${sleeveSpots('M29 82 Q19 98 21 115')}${p.tattoo === 'left' ? tatL : ''}${watchL}
     <circle cx="21.5" cy="117" r="${p.gloves ? 6.4 : 5.6}" fill="${HAND}"/>
     <g class="arm-r"><path d="M71 82 Q81 98 79 115" stroke="${armC}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>${sleeveStripe('M71 82 Q81 98 79 115')}${sleeveSpots('M71 82 Q81 98 79 115')}
-      ${p.tattoo === 'right' || p.tattoo === true ? (p.tattooDesign === 'compass' ? tatCompassR : tatR) : ''}${watchR}<circle cx="78.6" cy="117" r="${p.gloves ? 6.4 : 5.6}" fill="${HAND}"/></g>
+      ${p.tattoo === 'right' || p.tattoo === true ? (p.tattooDesign === 'compass' ? tatCompassR : tatR) : ''}${watchR}<circle cx="78.6" cy="117" r="${p.gloves ? 6.4 : 5.6}" fill="${HAND}"/></g>`}
     <g class="arm-wave"><path d="M71 83 Q83 86 88 77" stroke="${armC}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>${sleeveSpots('M71 83 Q83 86 88 77')}
       <g class="fore"><path d="M88 77 L90 53" stroke="${armC}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>${sleeveSpots('M88 77 L90 53')}<circle cx="90" cy="48.5" r="${p.gloves ? 6.4 : 5.8}" fill="${HAND}"/></g></g>
     ${hood}${topSVG}
-    <path d="M44 63 H56 V74 Q50 78 44 74Z" fill="${SKS}"/>${neckline}${jacket}${collar}${necklace}${scarf}${(p.wear && p.wear.body) || ''}
+    <path d="M44 63 H56 V74 Q50 78 44 74Z" fill="${SKS}"/>${neckline}${jacket}${collar}${necklace}${scarf}${(p.wear && p.wear.body) || ''}${playing}
   </g>`;
 
   // ---- hår bakom ----
@@ -322,7 +330,7 @@ function softPersonSVG(p, head, attrs, only) {
     <path d="${face}" fill="${SK}"/>${stubble}${beard}${sideburns}
     ${front}${shades}
     ${brows}<g class="eyes">${eyes}${lashes}</g>${crinkles}${nose}${cheeks}${freck}
-    ${moustache}${mouth}${goatee}${glasses}${W.head || ''}
+    ${moustache}${mouth}${goatee}${glasses}${headset}${W.head || ''}
   </g>
 </svg>`;
 }
@@ -360,6 +368,18 @@ const petHat = (p, svg) => {
   return svg.replace(/<\/svg>\s*$/, g + '</svg>');
 };
 // Ett plagg för sig (garderoben): part = 'top' | 'legs' för människor
+// En vuxen bakifrån: huvudet, axlarna och armarna (resten döljs av gamingstolen, se js/gamer.js)
+export function rearPerson(p) {
+  const SK = p.skin || '#f1c7a3', HR = p.hair || '#6b4a2f', HRD = darken(HR, 0.84), top = p.shirt || '#f7f4ed', armC = p.sleeves === 'long' ? top : SK, aw = p.puffy ? 13 : 10;
+  const bald = p.hairStyle === 'bald';
+  return `<g ${p.broad ? `transform="translate(50 0) scale(${p.broad} 1) translate(-50 0)"` : ''}><path d="M24 90 Q4 98 9 108 M76 90 Q96 98 91 108" stroke="${armC}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>
+    <path d="M31 75 Q50 70 69 75 Q77 78 80 90 L72 93 L71 111 Q50 114 29 111 L28 93 L20 90 Q23 78 31 75Z" fill="${top}"/><path d="M44 60 H56 V75 Q50 78 44 75Z" fill="${darken(SK, 0.9)}"/></g>
+    <ellipse cx="27" cy="46" rx="4.4" ry="6" fill="${SK}"/><ellipse cx="73" cy="46" rx="4.4" ry="6" fill="${SK}"/><path d="M27 38 Q27 14 50 14 Q73 14 73 38 V48 Q72 69 50 69.5 Q28 69 27 48Z" fill="${SK}"/>
+    <path d="${bald ? 'M27 40 Q26 50 28.5 58 Q36 63 50 62 Q64 63 71.5 58 Q74 50 73 40 Q70 49 50 50 Q30 49 27 40Z' : 'M25 44 Q20.5 11 50 10.5 Q79.5 11 75 44 Q75 58 68 63 Q62 60 57 64 Q50 60.5 43 64 Q38 60 32 63 Q25 58 25 44Z'}" fill="${HR}"/>
+    ${bald ? '' : `<path d="M50 24 Q43 25 42 32 M50 24 Q58 25 59 33 M50 24 Q48 34 49.5 44 M36 30 Q33 42 37 53 M64 30 Q67 42 63 53" stroke="${HRD}" stroke-width="1.7" fill="none" stroke-linecap="round"/>`}
+    <path d="M23.5 42 Q21 5.5 50 5.5 Q79 5.5 76.5 42" stroke="#2f3242" stroke-width="4.6" fill="none" stroke-linecap="round"/><path d="M29 20 Q35 8.5 50 8 Q65 8.5 71 20" stroke="#ff5168" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <rect x="17" y="37" width="9.5" height="18" rx="4.7" fill="#ff5168"/><rect x="73.5" y="37" width="9.5" height="18" rx="4.7" fill="#ff5168"/>${(p.wear && p.wear.rear) || ''}`;
+}
 export const garmentSVG = (p, part, attrs = '') => softPersonSVG(p, false, attrs, part);
 export function personSVG(p, { head = false, attrs = '' } = {}) {
   if (p.image) return `<img class="fig-img" src="${p.image}" alt="" draggable="false">`;

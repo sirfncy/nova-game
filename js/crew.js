@@ -51,7 +51,9 @@ export const fits = (name, v, below = 1e4) => { const p = ALL.get(name), [a, b] 
 // Någon som står bakom något: huvudet och axlarna syns ovanför kanten. x = mitten, edge = kantens höjd, h = vuxenhöjd
 export function behind(root, name, { x, edge, h, ...more }) {
   const p = ALL.get(name), H = h * (p.size || 1);
-  return stand(root, name, { x, foot: edge + H * (.97 - BUST(p)[1]), h, ...more });
+  const el = stand(root, name, { x, foot: edge + H * (.97 - BUST(p)[1]), h, ...more });
+  if (p.kind === 'dog') el.classList.add('no-tail'); // bara svanstippen skulle sticka upp, lös bredvid hunden
+  return el;
 }
 
 // Någon som kikar upp bakom en kant: ögon och näsa syns, och händerna (eller tassarna) håller i kanten.

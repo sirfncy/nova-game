@@ -25,19 +25,22 @@ Tips: **Guidad åtkomst** (Inställningar → Hjälpmedel) låser iPaden i appen
 | `game` | `puzzle`, `bubbles`, `xylophone`, `shapes`, `digger` (grävmaskin), `feed` (mata djuren), `count` (räkna), `trucks` (lasta lastbilen) | |
 | `place` | ortsnamn på en skylt före huset | `'Tyringe'` |
 | `upstairs` | personer på övervåningen (trappa i rummet) | farmors hus |
-| `basement` | personer i källaren (lucka i golvet; datorer, spel, godis) | Josefin och Jonatans hus |
+| `basement` | personer i källaren (lucka i golvet; datorer, spel, godis). Den första i listan sitter i spelstolen | Josefin och Jonatans hus |
 | `puzzle: {cols, rows}` | pusslets storlek, standard 2×2 | |
 
 Lägg även nya filer i `FILES` i `sw.js` och höj `CACHE`-versionen, så de funkar offline.
 
 ## Struktur
 - `js/main.js` gata, knackning, rum, spelstart · `js/art.js` + `js/art2.js` all SVG-grafik (husen efter foton, fordon, möbler) · `js/audio.js` syntade ljud
+- På gatan ska alla figurer alltid gå att ta upp: de ligger framför allt som står stilla (hus, spel, pooler, parkerade bilar), de små framför de stora. Bara det som kör åker framför dem. Lagren står beskrivna ovanför `#street` i `css/style.css`.
+- Mörka rum: när lampan är släckt kommer ljuset från månen i fönstret (i källaren från datorn, på vinden från luckan), se `layoutFamily` i `js/main.js`.
 - `js/edges.js` + `css/edges.css` gatans ändar: havet längst till vänster (båt, fiskar, krabba; figurer kan bada) och skogen längst till höger (rådjur, igelkott, fåglar)
 - `js/toys.js` + `css/toys.css` sakerna i rummen som svarar på tryck: en egen leksak i varje hus (tåget hos Victor, stjärnlampan hos Nova, klossarna i Göteborg, gökuret hos mormor, akvariet hos farmor, garnnystanet och tuggummiautomaten i Tyringe, spindeln och tavlan hos spökena) och tavlor, blommor, böcker, fönster, sängar och hyllor. Regel: *saker* svarar på tryck, aldrig ytor som väggar, golv och mattor.
+- `js/gamer.js` spelhörnan i källaren: Jonatan sitter vid datorn med ryggen mot oss och spelar. Trycker man på honom snurrar stolen så att man ser honom, och drar man i honom reser han sig. Spelen på skärmen ligger i `GAMES`.
 - `js/street.js` husen på gatan svarar utanför dörren: i fönstren tittar någon i familjen ut och hejar, och skorstenen puffar.
 - `css/responsive.css` anpassningar för olika skärmar. Stående läge fungerar på surfplatta; mobil i stående visar vrid-skylten.
 - Appikonen ritas i `design/icon.html` och renderas till `icons/nova-*.png`. Byter du ikon: nytt filnamn eller ny `?v=`, och ta bort + lägg till appen på hemskärmen igen (iPad uppdaterar inte ikonen själv).
-- `js/wardrobe.js` garderoben: utklädnader i tre delar (huvud, tröja, byxor+skor). Lägg till fler i `COSTUMES`. I garderoben visas ett plagg per del (huvud, tröja, ben); plaggen är slumpade, och man drar plagget till personen i spegeln för att ta på det, och då dyker nästa plagg upp. Kläderna sitter kvar tills spelet startar om
+- `js/wardrobe.js` garderoben: utklädnader i tre delar (huvud, tröja, byxor+skor). Lägg till fler i `COSTUMES`. I garderoben visas ett plagg per del (huvud, tröja, ben); plaggen är slumpade, och man drar plagget till personen i spegeln för att ta på det, och då dyker nästa plagg upp. Kläderna sitter kvar tills spelet startar om. Möbeln har varje rums färger (`LOOKS`): ett målat skåp på golvet där det finns plats, annars en klädhylla på väggen (`liftWardrobe` i `js/main.js` letar upp en ledig plats)
 - Ibland snöar det och snön lägger sig på gräset. Då kommer jultomten i sin släde med renar och landar på Novas hus; trycker man på honom flyger han iväg.
 - `js/extras.js` extra liv i byn:
   - Dag och natt: ibland blir det natt med måne, stjärnor och tända fönster, och figurerna gäspar. Trycker man på solen eller månen byter man direkt.
@@ -51,7 +54,7 @@ Lägg även nya filer i `FILES` i `sw.js` och höj `CACHE`-versionen, så de fun
 - Spelmenyn: knappen nere till höger ute på gatan visar alla spel som bilder (ingen text). Spel som hör till ett hus startas med husets saker (pusslet får Novas bilder).
 - Lägga ved (`js/games/wood.js`): vedboden i skogen – dra vedträna till boden så travas de, rösten räknar.
 - Xylofonen (`js/games/xylophone.js`) spelar riktiga barnvisor: staven som lyser är nästa ton, och prickarna överst visar melodin. Visorna står i `SONGS`.
-- Bara i spelmenyn: memory (`js/games/memory.js`, hitta par – varannan nivå familjens ansikten, varannan djur), måla (`js/games/paint.js`, välj färg och tryck på bildens delar; två bilder per nivå, och man går själv vidare med pilen) och skuggspel (`js/games/shadows.js`, dra djuret till sin skugga).
+- Bara i spelmenyn: memory (`js/games/memory.js`, hitta par – varannan nivå familjens ansikten, varannan djur), måla (`js/games/paint.js`, välj färg och tryck på bildens delar; två bilder per nivå; när allt är målat kommer nästa bild av sig själv) och skuggspel (`js/games/shadows.js`, dra djuret till sin skugga).
 - Biltvätten: den rena bilen kör iväg åt höger och nästa smutsiga bil rullar in från vänster.
 - Kortare paus mellan nivåerna (cirka 1 sekund). När det snöar lägger sig snö på hustak, kullar, träd, buskar och i skogen (`roofSnow`/`edgeSnow` i `js/art.js`).
 - Rösten (`say` i `js/extras.js`) väljer den bästa svenska rösten (förbättrad/premium först) och väcks av första trycket på iPad.

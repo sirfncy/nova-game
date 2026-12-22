@@ -52,7 +52,7 @@ const THINGS = [
 const monsterSVG = () => `<svg viewBox="0 0 200 200"><path d="M50 52 L40 14 L76 40z M150 52 L160 14 L124 40z" fill="#9b6bff"/><ellipse cx="100" cy="112" rx="88" ry="82" fill="#b48cff"/><ellipse cx="100" cy="150" rx="56" ry="36" fill="#d4bfff"/><g class="cnt-eyes"><circle cx="70" cy="78" r="20" fill="#fff"/><circle cx="130" cy="78" r="20" fill="#fff"/><circle cx="74" cy="82" r="10" fill="#2b2b3a"/><circle cx="126" cy="82" r="10" fill="#2b2b3a"/><circle cx="70" cy="77" r="4" fill="#fff"/><circle cx="122" cy="77" r="4" fill="#fff"/></g><g class="cnt-mouth"><ellipse cx="100" cy="128" rx="34" ry="24" fill="#5a2a5a"/><ellipse cx="100" cy="140" rx="18" ry="9" fill="#ff7a9c"/><path d="M80 108 l6 10 l6 -10z M108 108 l6 10 l6 -10z" fill="#fff"/></g><circle cx="40" cy="112" r="10" fill="#ff8fa8" opacity=".5"/><circle cx="160" cy="112" r="10" fill="#ff8fa8" opacity=".5"/></svg>`;
 
 // Hyllans och bordets höjd, och vad som ryms emellan
-const SHELF = .425, TABLE = .645;
+const SHELF = .4, TABLE = .645;
 function kitchen(W, H) {
   const u = H / 100, y = H * SHELF;
   const strip = Array.from({ length: Math.ceil(W / (7 * u)) }, (_, i) => box(i * 7 * u, 0, 3.5 * u, H * TABLE, '#fff', 0, 'opacity=".34"')).join('');
@@ -78,7 +78,7 @@ export default function start(root, ctx) {
   const vw = innerWidth, vh = innerHeight;
   scene(root, kitchen);
   // de som räknar med står bakom bordet, under hyllan
-  const seen = vh * (TABLE - SHELF) * .93, sit = (name, x) => behind(root, name, { x: vw * x, edge: vh * TABLE, h: Math.min(fits(name, seen), vw * (name === 'Mamma' ? .5 : .7)) });
+  const seen = vh * (TABLE - SHELF - .044), sit = (name, x) => behind(root, name, { x: vw * x, edge: vh * TABLE, h: Math.min(fits(name, seen), vw * (name === 'Mamma' ? .5 : .7)) });
   const land = vw > vh, crew = [['Mamma', .19, land ? .13 : .1], ['Nova', .5, land ? .37 : .32], ['Echo', .81, .935]].map(([name, x, aside]) => { const el = sit(name, x); el.style.transition = 'translate .7s cubic-bezier(.35,1.25,.5,1)'; return [el, (aside - x) * vw]; });
   // när monstret kommer flyttar de på sig (på stående skärm duckar Echo bakom bordet)
   const makeRoom = on => crew.forEach(([el, dx], i) => { el.style.translate = !on ? '0 0' : i === 2 && !land ? `0 ${seen}px` : `${dx}px 0`; });

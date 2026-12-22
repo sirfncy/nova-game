@@ -3,6 +3,7 @@
 import { sfx } from './audio.js';
 import { burst, confetti, hearts } from './fx.js';
 import { pic } from './pics.js';
+import { SEA_EDGE, SHORE_LAND, WOODS_VH, WOODS_ROAD } from './edges.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -146,8 +147,9 @@ function thunder() {
   setTimeout(() => sfx.thunder(), 350);
 }
 function makePuddles() {
-  const W = C.street.scrollWidth, out = [];
-  for (let x = rnd(200, 500); x < W - 150; x += rnd(innerWidth * .35, innerWidth * .6)) {
+  // bara på vägen: inte på havet eller inne bland träden
+  const end = C.street.scrollWidth - vhPx(WOODS_VH - WOODS_ROAD + 17), out = [];
+  for (let x = vhPx(SHORE_LAND) + rnd(0, 300); x < end; x += rnd(innerWidth * .35, innerWidth * .6)) {
     const p = document.createElement('button');
     p.className = 'puddle';
     p.setAttribute('aria-label', 'Vattenpöl');
@@ -205,12 +207,19 @@ function walkBy() {
   a.style.height = A.h + 'vh';
   a.innerHTML = `<div class="w-in">${A.svg}</div>`;
   C.street.append(a);
-  const w = a.offsetWidth, sl = C.scroller.scrollLeft, ltr = Math.random() < .5;
-  if (!ltr) a.classList.add('flip');
-  const from = ltr ? sl - w - 20 : sl + innerWidth + 20, to = ltr ? sl + innerWidth + 20 : sl - w - 20;
-  const dur = Math.abs(to - from) / vhPx(A.speed) * 1000;
-  const walk = a.animate([{ translate: `${from}px 0` }, { translate: `${to}px 0` }], { duration: dur, easing: 'linear', fill: 'forwards' });
-  walk.onfinish = () => a.remove();
+  // Går från den ena skärmkanten till den andra. Syns havet till vänster kommer djuret från land, vänder vid strandkanten och går tillbaka.
+  const w = a.offsetWidth, sl = C.scroller.scrollLeft, L = sl - w - 20, R = sl + innerWidth + 20, sand = vhPx(SEA_EDGE + 14);
+  const beach = L < sand;
+  if (beach && R - sand < vhPx(50)) { a.remove(); return; } // nästan bara hav på skärmen
+  const stops = beach ? [R, sand, R] : Math.random() < .5 ? [L, R] : [R, L];
+  let walk;
+  const go = k => {
+    const from = stops[k], to = stops[k + 1];
+    a.classList.toggle('flip', to < from);
+    walk = a.animate([{ translate: `${from}px 0` }, { translate: `${to}px 0` }], { duration: Math.abs(to - from) / vhPx(A.speed) * 1000, easing: 'linear', fill: 'forwards' });
+    walk.onfinish = () => { if (stops[k + 2] == null) a.remove(); else go(k + 1); };
+  };
+  go(0);
   a.addEventListener('tap', e => {
     const r = a.getBoundingClientRect();
     hearts(r.left + r.width / 2, r.top);
