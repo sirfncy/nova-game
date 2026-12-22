@@ -63,4 +63,7 @@ Lägg även nya filer i `FILES` i `sw.js` och höj `CACHE`-versionen, så de fun
 - Huset-knappen uppe till vänster går alltid direkt ut på gatan, även från ovanvåningen och källaren.
 - Offline: `sw.js` cachar alla filer (en fil i taget, så en strulig fil inte stoppar resten) och visar cachen direkt.
 - `js/help.js` hjälp när man fastnar: efter 6 sekunder utan tryck visar en hand nästa steg och rösten säger vad man ska göra. Varje spel har en rad i `HELP`; nya spel behöver en egen, och byter man klassnamn i ett spel ska raden följa med.
+- `js/crew.js` familjen i spelen: de som bor i huset är med i husets spel och hejar när det går bra (Farfar kör grävmaskinen, Pappa hugger ved, Mamma och Nova räknar i köket …). `stand` ställer någon i scenen, `behind` ställer någon bakom ett bord eller staket, `seat` + `ride` sätter någon i ett fordon och `cheer` får alla att hoppa. Kläderna från garderoben följer med (`who`).
+- `js/scenes.js` + `css/scenes.css` bakgrunderna i spelen: `scene(root, (W, H) => svg)` ritas om efter skärmens storlek, med färdiga delar (kullar, träd, moln, hus, staket, hyllor, vimplar). Bakgrunden svarar aldrig på tryck.
+- `js/pics.js` ritade djur och saker i stället för emojier: `face('dog')` är ett ansikte, `pic('apple')` en hel sak eller ett helt djur.
 - `js/games/*.js` ett minispel per fil: `export default function start(root, ctx)`; `ctx.win({exit})` ger konfetti/stjärna

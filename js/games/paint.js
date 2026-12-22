@@ -1,8 +1,10 @@
-// Måla: välj en färg och tryck på en del av bilden så fylls den. När allt är målat kommer en pil:
+// Måla i ateljén tillsammans med Nova: välj en färg på paletten och tryck på en del av bilden så fylls den. När allt är målat kommer en pil:
 // man får titta och måla om så länge man vill och går själv vidare till nästa bild.
 import { sfx } from '../audio.js';
 import { burst, hearts } from '../fx.js';
 import { say } from '../extras.js';
+import { scene, box, oval, toned, planks } from '../scenes.js';
+import { stand, cheer } from '../crew.js';
 
 const COLORS = [['#ff5a5a', 'Röd'], ['#ffa63d', 'Orange'], ['#ffd93d', 'Gul'], ['#5ccf6a', 'Grön'], ['#4d96ff', 'Blå'], ['#b57bff', 'Lila'], ['#ff8fc8', 'Rosa']];
 // bilder: [vad rösten säger när bilden är klar, delar (svg-former), detaljer som ritas ovanpå]
@@ -41,16 +43,56 @@ const PICS = [
 
 const lastPick = [];
 
+// Penseln i Novas hand: färgen på spetsen är den man har valt
+const BRUSH = '<g transform="translate(90 49) rotate(16)"><rect x="-2" y="-32" width="4" height="40" rx="2" fill="#c98f52"/><rect x="-2.8" y="-38" width="5.6" height="8" rx="1" fill="#c9ccd6"/><path class="pt-tip" d="M-3.4 -37 Q-5 -48 0 -56 Q5 -48 3.4 -37Z"/></g>';
+
+// Ateljén: staffli med bilden, palett på ett bord (liggande) eller på staffliets hylla (stående), fönster och trägolv.
+// c = bildens ruta, p = palettens ruta
+const studio = (c, p) => (W, H) => {
+  const u = H / 100, land = W > H, floor = H * .86, cx = c.x + c.s / 2, wood = '#d39b62', dark = '#a8723f', foot = H * (land ? .975 : .945);
+  const leg = (x0, y0, x1, y1, w, f) => `<path d="M${x0} ${y0} L${x1} ${y1}" stroke="${f}" stroke-width="${w}" stroke-linecap="round"/>`;
+  let svg = toned(0, 0, W, floor, ['#fff4e4', '#ffe3cb']);
+  for (let x = 4 * u; x < W; x += 9 * u) svg += box(x, 0, 1 * u, floor, '#fff', 0, 'opacity=".4"');
+  if (land && c.x > 34 * u) { // fönstret på väggen till vänster
+    const w = Math.min(30 * u, c.x - 9 * u), x = (c.x - 2.5 * u - w) / 2, y = 17 * u, h = 25 * u;
+    svg += box(x - 1.4 * u, y - 1.4 * u, w + 2.8 * u, h + 2.8 * u, '#fff', 2 * u) + toned(x, y, w, h, ['#a4daff', '#eaf7ff'], u) + `<path d="M${x} ${y + h} V${y + h * .74} Q${x + w * .3} ${y + h * .5} ${x + w * .58} ${y + h * .76} Q${x + w * .8} ${y + h * .6} ${x + w} ${y + h * .72} V${y + h}Z" fill="#8bd181"/>`
+      + oval(x + w * .74, y + h * .26, 3 * u, 3 * u, '#ffe066') + box(x + w / 2 - .5 * u, y, u, h, '#fff') + box(x, y + h * .48, w, u, '#fff') + box(x - 2.6 * u, y + h + 1.2 * u, w + 5.2 * u, 2 * u, '#f1e0cc', u);
+  }
+  svg += planks(W, floor, H, 3, '#e3b57f', '#c8935a', u) + box(0, floor - 2.4 * u, W, 2.8 * u, '#fff') + box(0, floor + .2 * u, W, .5 * u, '#8a5a30', 0, 'opacity=".25"');
+  // staffliet
+  svg += oval(cx, foot, c.s * .5, 1.4 * u, '#5a3a20', .18) + leg(cx, c.y, cx, floor + 3 * u, 2.2 * u, dark) + leg(cx - c.s * .035, c.y - 5.2 * u, cx - c.s * .4, foot, 2.4 * u, wood) + leg(cx + c.s * .035, c.y - 5.2 * u, cx + c.s * .4, foot, 2.4 * u, wood)
+    + box(cx - c.s * .1, c.y - 2.8 * u, c.s * .2, 3 * u, dark, u) + box(cx - c.s * .52, c.y + c.s - .4 * u, c.s * 1.04, 3 * u, wood, .8 * u) + box(cx - c.s * .52, c.y + c.s - .4 * u, c.s * 1.04, .8 * u, '#fff', .4 * u, 'opacity=".32"') + box(cx - c.s * .52, c.y + c.s + 1.9 * u, c.s * 1.04, .7 * u, dark, .35 * u);
+  if (land) { // litet bord som paletten står på
+    const y = p.y + p.h - .6 * u, x0 = p.x - 1.5 * u, x1 = p.x + p.w + 1.5 * u;
+    svg += oval((x0 + x1) / 2, H * .955, (x1 - x0) * .52, 1.3 * u, '#5a3a20', .18) + box(x0 + 3 * u, y + 2 * u, 2.6 * u, H * .95 - y - 2 * u, dark, u) + box(x1 - 5.6 * u, y + 2 * u, 2.6 * u, H * .95 - y - 2 * u, dark, u) + box(x0 + 3 * u, y + 2 * u, x1 - x0 - 6 * u, 4 * u, '#bd8450') + box(x0, y, x1 - x0, 2.8 * u, wood, u) + box(x0, y, x1 - x0, .8 * u, '#fff', .4 * u, 'opacity=".32"');
+  } else svg += box(p.x - 1.5 * u, p.y + p.h - .6 * u, p.w + 3 * u, 2.4 * u, wood, .8 * u) + box(p.x - 1.5 * u, p.y + p.h - .6 * u, p.w + 3 * u, .7 * u, '#fff', .35 * u, 'opacity=".32"') + box(p.x - 1.5 * u, p.y + p.h + 1.2 * u, p.w + 3 * u, .6 * u, dark, .3 * u);
+  // paletten med tumhål
+  const X = f => p.x + p.w * f, Y = f => p.y + p.h * f;
+  const blob = land ? `M${X(.5)} ${Y(0)} C${X(.84)} ${Y(0)} ${X(1)} ${Y(.09)} ${X(1)} ${Y(.26)} V${Y(.6)} C${X(1)} ${Y(.67)} ${X(.9)} ${Y(.68)} ${X(.9)} ${Y(.735)} C${X(.9)} ${Y(.79)} ${X(1)} ${Y(.8)} ${X(1)} ${Y(.86)} C${X(1)} ${Y(.96)} ${X(.8)} ${Y(1)} ${X(.5)} ${Y(1)} C${X(.16)} ${Y(1)} ${X(0)} ${Y(.92)} ${X(0)} ${Y(.76)} V${Y(.24)} C${X(0)} ${Y(.09)} ${X(.16)} ${Y(0)} ${X(.5)} ${Y(0)}Z`
+    : `M${X(.06)} ${Y(0)} H${X(.8)} C${X(.84)} ${Y(0)} ${X(.845)} ${Y(.12)} ${X(.875)} ${Y(.12)} C${X(.905)} ${Y(.12)} ${X(.91)} ${Y(0)} ${X(.945)} ${Y(0)} C${X(.985)} ${Y(0)} ${X(1)} ${Y(.25)} ${X(1)} ${Y(.5)} C${X(1)} ${Y(.8)} ${X(.98)} ${Y(1)} ${X(.94)} ${Y(1)} H${X(.06)} C${X(.02)} ${Y(1)} ${X(0)} ${Y(.8)} ${X(0)} ${Y(.5)} C${X(0)} ${Y(.2)} ${X(.02)} ${Y(0)} ${X(.06)} ${Y(0)}Z`;
+  const hole = land ? [X(.72), Y(.875), p.w * .1, p.h * .05] : [X(.932), Y(.56), p.w * .021, p.h * .24];
+  return svg + `<path d="${blob}" fill="#a8723f" transform="translate(0 ${.9 * u})"/><path d="${blob}" fill="#f0c890"/><path d="${blob}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="${.7 * u}" transform="translate(${p.x + p.w / 2} ${p.y + p.h / 2}) scale(.97) translate(${-p.x - p.w / 2} ${-p.y - p.h / 2})"/>` + oval(hole[0], hole[1], hole[2], hole[3], '#a8723f') + oval(hole[0], hole[1] + .3 * u, hole[2] * .84, hole[3] * .84, '#f7dcc2');
+};
+
 export default function start(root, ctx) {
   const lv = Math.max(0, Math.min(5, ctx.level || 0));
   const pick = lastPick[lv] == null ? (Math.random() * 2) | 0 : 1 - lastPick[lv]; // aldrig samma bild två gånger i rad
   lastPick[lv] = pick;
   const [name, parts, extra] = PICS[lv * 2 + pick];
-  const land = innerWidth > innerHeight;
+  const vw = innerWidth, vh = innerHeight, land = vw > vh, u = vh / 100;
+  // var bilden och paletten är (paletten: 2 x 4 rutor bredvid, eller 8 i rad under; den sista är tumhålet)
+  const S = land ? Math.min(vh * .755, vw * .5) : Math.min(vw * .84, vh * .525), c = { s: S, x: vw * (land ? .49 : .5) - S / 2, y: vh * (land ? .115 : .13) };
+  const d = land ? Math.min(vh * .112, vw * .085) : Math.min(vw * .096, vh * .08), cell = d * 1.2, w = land ? cell * 2 + d * .55 : cell * 8 + d * .2, h = land ? cell * 4 + d * .6 : d * 1.42;
+  const pal = { w, h, x: land ? (c.x + S + vw) / 2 - w / 2 : (vw - w) / 2, y: land ? vh * .125 : c.y + S + 4 * u };
   root.classList.add('paint-game');
-  root.innerHTML = `<div class="pt-canvas"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">${parts.map((p, i) => p.replace(/^<(\w+)/, `<$1 class="pt-part" data-i="${i}" fill="#fff" stroke="#333" stroke-width="3" stroke-linejoin="round"`)).join('')}<g pointer-events="none">${extra}</g></svg></div>
-    <div class="pt-pal">${COLORS.map((c, i) => `<button class="pt-col${i === 0 ? ' on' : ''}" data-i="${i}" style="--c:${c[0]}" aria-label="${c[1]}"></button>`).join('')}</div>`;
-  root.classList.toggle('pt-port', !land);
+  root.style.setProperty('--paint', COLORS[0][0]);
+  root.innerHTML = `<div class="pt-canvas" style="left:${c.x}px;top:${c.y}px;width:${S}px;height:${S}px"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">${parts.map((p, i) => p.replace(/^<(\w+)/, `<$1 class="pt-part" data-i="${i}" fill="#fff" stroke="#333" stroke-width="3" stroke-linejoin="round"`)).join('')}<g pointer-events="none">${extra}</g></svg></div>
+    <div class="pt-pal" style="left:${pal.x + (w - cell * (land ? 2 : 8)) / 2}px;top:${pal.y + (h - cell * (land ? 4 : 1)) / 2}px;grid-template-columns:repeat(${land ? 2 : 7},${cell}px);--d:${d}px">${COLORS.map((c, i) => `<button class="pt-col${i === 0 ? ' on' : ''}" data-i="${i}" style="--c:${c[0]}" aria-label="${c[1]}"></button>`).join('')}</div>`;
+  scene(root, studio(c, pal));
+  // Nova målar (och hunden Kåda tittar på när det finns plats under bilden)
+  const room = land ? Math.min(vh * .5, c.x * 1.5) : vh * .985 - (pal.y + h + 3 * u);
+  stand(root, 'Nova', { x: land ? Math.max(room * .3, c.x * .46) : vw * .17, foot: vh * (land ? .955 : .985), h: room / .74, z: 1, prop: BRUSH });
+  if (!land) stand(root, 'Kåda', { x: vw * .47, foot: vh * .985, h: room / .86, z: 1 });
   let cur = 0, done = false, left = false;
   const filled = new Set();
   const timers = new Set();
@@ -59,6 +101,7 @@ export default function start(root, ctx) {
     e.preventDefault();
     cur = +b.dataset.i;
     root.querySelectorAll('.pt-col').forEach(o => o.classList.toggle('on', o === b));
+    root.style.setProperty('--paint', COLORS[cur][0]);
     sfx.pop(cur);
     say(COLORS[cur][1], null, true);
   }));
@@ -73,7 +116,7 @@ export default function start(root, ctx) {
     if (!done && filled.size === parts.length) {
       done = true;
       const r = root.querySelector('.pt-canvas').getBoundingClientRect();
-      later(() => { hearts(r.left + r.width / 2, r.top + r.height * .3); say(name, null, true); }, 400);
+      later(() => { hearts(r.left + r.width / 2, r.top + r.height * .3); say(name, null, true); cheer(root, true); }, 400);
       later(nextButton, 900);
     }
   }));

@@ -42,7 +42,7 @@ const HELP = {
     }
   },
   paint: { say: 'Tryck på bilden och måla!', show: $ => tap($('.pt-next') || $('.pt-part[fill="#fff"]')) },
-  shadows: { say: 'Dra djuret till sin skugga!', show($, $$) { const a = $('.sh-animal:not([data-locked])'); return a && drag(a, $$('.sh-shadow:not(.full)').find(s => s.textContent === a.textContent)); } }
+  shadows: { say: 'Dra till rätt skugga!', show($, $$) { const a = $('.sh-animal:not([data-locked])'); return a && drag(a, $$('.sh-shadow:not(.full)').find(s => s.dataset.k === a.dataset.k)); } }
 };
 
 export function startHelp(game, root, level) {

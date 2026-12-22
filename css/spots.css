@@ -18,18 +18,17 @@
 body.night .spot::after { filter: drop-shadow(0 0 1vh #ffd93d); }
 
 /* ---- Fiska ---- */
-.fish-game { background: #bfe6ff; }
-.fish-game .fg-sky { position: absolute; left: 0; right: 0; top: 0; height: 34%; background: linear-gradient(#8fd3ff, #d7f0ff); }
-.fish-game .fg-sun { position: absolute; left: 14%; top: 18%; width: 14vh; height: 14vh; border-radius: 50%; background: radial-gradient(circle, #fff6c8, #ffd93d 60%); box-shadow: 0 0 6vh #ffe58f; }
-.fish-game .fg-sea { position: absolute; left: 0; right: 0; top: 34%; bottom: 0; background: linear-gradient(#4aa8e8, #2f7fcf 55%, #23609f); overflow: hidden; }
-.fish-game .fg-sea i { position: absolute; left: -10%; right: -10%; height: 3vh; background: radial-gradient(ellipse at 50% 100%, transparent 60%, rgba(255,255,255,.35) 62%, transparent 70%) 0 0 / 12vh 3vh repeat-x; animation: fgwave 6s linear infinite; }
-.fish-game .fg-sea .w1 { top: 0; } .fish-game .fg-sea .w2 { top: 40%; opacity: .5; animation-duration: 9s; animation-direction: reverse; }
-@keyframes fgwave { to { transform: translateX(12vh); } }
-.fish-game .fg-pier { position: absolute; right: 0; bottom: 0; width: 34%; height: 14%; background: repeating-linear-gradient(90deg, #b98552 0 6vh, #a8743f 6vh 6.4vh); box-shadow: 0 -1vh 0 #8a5a3b inset; border-top-left-radius: 1vh; z-index: 2; }
-.fish-game .fg-bucket { position: absolute; right: 8%; bottom: 8%; width: min(24vh, 22vw); z-index: 4; transform-origin: 50% 100%; }
+.fish-game .fg-wave { position: absolute; left: -14vh; right: -14vh; top: calc(var(--sy) - 1.7vh); height: 3vh; z-index: 2; pointer-events: none; animation: fgwave 5s linear infinite;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 30' preserveAspectRatio='none'%3E%3Cpath d='M0 18 Q17 2 35 18 T70 18 T105 18 T140 18 V30 H0Z' fill='%236cc4f2'/%3E%3Cpath d='M0 18 Q17 2 35 18 T70 18 T105 18 T140 18' stroke='white' stroke-opacity='.75' stroke-width='3' fill='none'/%3E%3C/svg%3E") 0 0 / 14vh 100% repeat-x; }
+@keyframes fgwave { to { transform: translateX(14vh); } }
+.fish-game .fg-bucket { position: absolute; z-index: 4; transform-origin: 50% 100%; }
+/* spöt gungar bara lite, så att flötet håller sig i vattnet */
+.fish-game .crew.hold .fore { animation: fg-rod 2.4s ease-in-out infinite alternate; }
+.fish-game .crew.hold.wave .fore { animation: fg-rod .22s ease-in-out infinite alternate; }
+@keyframes fg-rod { from { transform: rotate(-1.3deg); } to { transform: rotate(1.7deg); } }
 .fish-game .fg-bucket svg { width: 100%; display: block; }
 .fish-game .fg-bucket.bump { animation: fgbump .45s cubic-bezier(.3,1.6,.5,1); }
-.fish-game .fg-n { position: absolute; left: 0; right: 0; top: 48%; text-align: center; font: 900 7vh/1 system-ui, sans-serif; color: #fff; text-shadow: 0 .4vh 0 rgba(0,0,0,.2); }
+.fish-game .fg-n { position: absolute; left: 0; right: 0; top: 50%; text-align: center; font: 900 6.4vh/1 system-ui, sans-serif; color: #fff; text-shadow: 0 .4vh 0 rgba(0,0,0,.2); }
 @keyframes fgbump { 40% { transform: scale(1.12, .9); } }
 .fish-game .fg-fish { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; touch-action: manipulation; cursor: pointer; z-index: 3; }
 .fish-game .fg-fish svg { width: 100%; height: auto; display: block; }
@@ -38,8 +37,6 @@ body.night .spot::after { filter: drop-shadow(0 0 1vh #ffd93d); }
 @keyframes fgtail { to { transform: scaleY(.6) rotate(8deg); } }
 
 /* ---- Plocka äpplen ---- */
-.apple-game { background: linear-gradient(#8fd3ff, #d7f0ff 60%); }
-.apple-game .ag-hill { position: absolute; left: -10%; right: -10%; bottom: 0; height: 24%; border-radius: 50% 50% 0 0 / 30% 30% 0 0; background: linear-gradient(#7cc95f, #5aa844); }
 .apple-game .ag-tree { position: absolute; left: 8%; bottom: 10%; height: 84%; aspect-ratio: 400 / 420; max-width: 62vw; }
 .apple-game .ag-tree > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .apple-game .ag-apple { position: absolute; width: 13%; translate: -50% -50%; padding: 0; border: 0; background: none; touch-action: manipulation; cursor: pointer; z-index: 2; transform-origin: 50% 0; animation: agsway 3s ease-in-out infinite; }
@@ -52,17 +49,9 @@ body.night .spot::after { filter: drop-shadow(0 0 1vh #ffd93d); }
 .apple-game .ag-basket { position: absolute; right: 8%; bottom: 6%; width: min(30vh, 28vw); z-index: 4; transform-origin: 50% 100%; }
 .apple-game .ag-basket svg { width: 100%; display: block; filter: drop-shadow(0 1vh .8vh rgba(0,0,0,.2)); }
 .apple-game .ag-basket.bump { animation: fgbump .45s cubic-bezier(.3,1.6,.5,1); }
-.apple-game .ag-n { position: absolute; left: 0; right: 0; top: 52%; text-align: center; font: 900 6.5vh/1 system-ui, sans-serif; color: #fff; text-shadow: 0 .4vh 0 rgba(0,0,0,.25); }
+.apple-game .ag-n { position: absolute; left: 0; right: 0; top: 53%; text-align: center; font: 900 6.5vh/1 system-ui, sans-serif; color: #fff; text-shadow: 0 .4vh 0 rgba(0,0,0,.25); }
 
 /* ---- Tittut i skogen ---- */
-.peek-game { background: linear-gradient(#bfe6ff, #e6f6e0 55%, #7cc95f 56%, #5aa844); }
-.peek-game .pk-back { position: absolute; left: 0; right: 0; top: 0; height: 59%; pointer-events: none; isolation: isolate; }
-.peek-game .pk-back i { position: absolute; bottom: 0; translate: -50% 0; aspect-ratio: 120 / 200; z-index: 1; }
-.peek-game .pk-back i:nth-child(even) { bottom: 1.5vh; z-index: 0; filter: saturate(.7) brightness(1.22); } /* granarna står längre bort */
-.peek-game .pk-back svg { display: block; width: 100%; height: 100%; }
-.peek-game .pk-flowers { position: absolute; left: 3%; bottom: 2%; height: 8vh; aspect-ratio: 2; pointer-events: none; }
-.peek-game .pk-flowers.r { left: auto; right: 6%; bottom: 3%; }
-.peek-game .pk-flowers svg { display: block; height: 100%; }
 .peek-game .pk-row { position: absolute; left: 0; right: 0; bottom: 12%; height: 52%; display: flex; align-items: flex-end; justify-content: center; gap: 2vw; padding: 0 3vw; }
 .peek-game .pk-row.two { flex-wrap: wrap; align-content: flex-end; row-gap: 6vh; }
 .peek-game .pk-row.two .pk-bush { max-width: 24vh; }
@@ -71,8 +60,12 @@ body.night .spot::after { filter: drop-shadow(0 0 1vh #ffd93d); }
 .peek-game .pk-bush .pk-leaves { transform-box: fill-box; transform-origin: 50% 100%; }
 .peek-game .pk-bush:not(.open) .pk-leaves { animation: pkwiggle 3.5s ease-in-out infinite; }
 .peek-game .pk-bush:nth-child(2n) .pk-leaves { animation-delay: -1.4s; }
-.peek-game .pk-who { position: absolute; left: 50%; top: 18%; translate: -50% 0; font-size: min(14vh, calc(min(40vh, (100vw - 6vw) / var(--n)) * .4)); line-height: 1; z-index: 1; transition: top .45s cubic-bezier(.3,1.6,.5,1); filter: drop-shadow(0 .6vh .4vh rgba(0,0,0,.2)); }
-.peek-game .pk-bush.open .pk-who { top: -45%; z-index: 3; animation: pkpop .9s cubic-bezier(.3,1.6,.5,1); }
+.peek-game .pk-who { position: absolute; left: 50%; top: 14%; translate: -50% 0; width: 56%; aspect-ratio: 1; z-index: 1; transition: top .45s cubic-bezier(.3,1.6,.5,1); filter: drop-shadow(0 .6vh .4vh rgba(0,0,0,.2)); clip-path: inset(-60% -60% 0 -60%); } /* klippt nertill så att inga tassar sticker ut under busken */
+.peek-game .pk-who svg { position: static; display: block; width: 100%; height: 100%; overflow: visible; }
+.peek-game .pk-who.fly { width: 36%; }
+.peek-game .pk-bush.open .pk-who.fly { animation: pkfly 2.6s ease-in-out infinite alternate; }
+@keyframes pkfly { from { transform: translate(-22%, 8%) rotate(-12deg); } to { transform: translate(26%, -14%) rotate(14deg); } }
+.peek-game .pk-bush.open .pk-who { top: -54%; clip-path: inset(-60% -60% -50% -60%); animation: pkpop .9s cubic-bezier(.3,1.6,.5,1); }
 .peek-game .pk-bush.open .pk-leaves { animation: pkrustle .5s ease-in-out; }
 @keyframes pkwiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-3deg); } 90% { transform: rotate(3deg); } }
 @keyframes pkrustle { 20%, 60% { transform: rotate(-6deg) scale(1.04); } 40%, 80% { transform: rotate(6deg) scale(1.04); } }
@@ -80,30 +73,34 @@ body.night .spot::after { filter: drop-shadow(0 0 1vh #ffd93d); }
 
 /* ---- Tvätta bilen ---- */
 .wash-game { background: #e6f2fb; }
-.wash-game .wg-wall { position: absolute; left: 0; right: 0; top: 0; height: 70%; background: linear-gradient(#d4ebfa, #eef7fd); display: flex; justify-content: space-around; align-items: flex-start; }
-.wash-game .wg-wall i { width: 7vh; height: 38vh; margin-top: -2vh; border-radius: 0 0 3.5vh 3.5vh; background: repeating-linear-gradient(#4d96ff 0 2vh, #ff6b9a 2vh 4vh, #ffd93d 4vh 6vh); opacity: .55; animation: wgbrush 3s ease-in-out infinite alternate; transform-origin: 50% 0; }
-.wash-game .wg-wall i:nth-child(2) { animation-delay: -1s; } .wash-game .wg-wall i:nth-child(3) { animation-delay: -2s; }
-@keyframes wgbrush { from { rotate: -4deg; } to { rotate: 4deg; } }
-.wash-game .wg-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: repeating-linear-gradient(90deg, #b8c4cf 0 10vh, #aab6c2 10vh 10.4vh); }
+/* borstarna snurrar bakom bilen */
+.wash-game .wg-brush { position: absolute; top: 4.6vh; height: 71vh; width: min(15vh, 13vw); animation: wgbrush 4s ease-in-out infinite alternate; }
+.wash-game .wg-brush.l { left: .5vw; } .wash-game .wg-brush.r { right: .5vw; animation-delay: -2s; }
+.wash-game .wg-brush svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 .8vh .6vh rgba(20,60,90,.2)); }
+.wash-game .wg-spin { animation: wgspin 1.6s linear infinite; }
+@keyframes wgspin { to { transform: translateY(-180px); } }
+@keyframes wgbrush { from { transform: translateX(-1vh); } to { transform: translateX(1vh); } }
 .wash-game .wg-car { position: absolute; left: 50%; bottom: 16%; width: min(86vw, 120vh); translate: -50% 0; }
 .wash-game .wg-car > svg { width: 100%; height: auto; display: block; }
 .wash-game .wg-mud { position: absolute; inset: 0; pointer-events: none; }
 .wash-game .wg-spot { position: absolute; width: 14%; translate: -50% -50%; transition: opacity .15s, scale .15s; }
 .wash-game .wg-spot svg { width: 100%; height: auto; display: block; }
-.wash-game .wg-sponge { position: absolute; left: 0; top: 0; font-size: 12vh; line-height: 1; pointer-events: none; opacity: 0; transition: opacity .2s; z-index: 5; filter: drop-shadow(0 .8vh .6vh rgba(0,0,0,.2)); }
+.wash-game .wg-sponge { position: absolute; left: 0; top: 0; width: 16vh; height: 16vh; pointer-events: none; opacity: 0; transition: opacity .2s; z-index: 5; filter: drop-shadow(0 .8vh .6vh rgba(0,0,0,.2)); }
+.wash-game .wg-sponge svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .wash-game .wg-sponge.on { opacity: 1; animation: wgsponge .25s ease-in-out infinite alternate; }
 @keyframes wgsponge { to { transform: rotate(14deg) scale(1.08); } }
 .wash-game.rinse .wg-car { animation: wgrinse .9s ease-in-out; }
 @keyframes wgrinse { 30% { filter: brightness(1.15) saturate(1.2); } 60% { transform: translateY(-1vh); } }
-.wash-game .wg-car.shine::after { content: "✨"; position: absolute; left: 20%; top: -6%; font-size: 9vh; animation: wgshine 1.2s ease-in-out infinite alternate; }
-.wash-game .wg-car.shine::before { content: "✨"; position: absolute; right: 18%; top: 22%; font-size: 7vh; animation: wgshine 1.2s ease-in-out -.6s infinite alternate; }
+.wash-game .wg-car.shine::after, .wash-game .wg-car.shine::before { content: ""; position: absolute; width: 11vh; height: 11vh; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M42 6 Q46 40 80 46 Q46 52 42 90 Q38 52 4 46 Q38 40 42 6Z' fill='%23ffe066' stroke='white' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M82 58 Q84 74 98 78 Q84 82 82 98 Q80 82 66 78 Q80 74 82 58Z' fill='%23fff3b0' stroke='white' stroke-width='3'/%3E%3C/svg%3E") center / contain no-repeat; }
+.wash-game .wg-car.shine::after { left: 18%; top: -6%; animation: wgshine 1.2s ease-in-out infinite alternate; }
+.wash-game .wg-car.shine::before { right: 14%; top: 18%; scale: .8; animation: wgshine 1.2s ease-in-out -.6s infinite alternate; }
 @keyframes wgshine { from { scale: .6; opacity: .4; } to { scale: 1.2; opacity: 1; } }
 /* djuren kikar fram en liten stund ibland */
 .peek-game .pk-bush:not(.open) .pk-who { animation: pkpeek 5s ease-in-out infinite; }
 .peek-game .pk-bush:nth-child(2) .pk-who { animation-delay: -1.7s; }
 .peek-game .pk-bush:nth-child(3) .pk-who { animation-delay: -3.3s; }
 .peek-game .pk-bush:nth-child(4) .pk-who { animation-delay: -.9s; }
-@keyframes pkpeek { 0%, 70%, 100% { top: 18%; } 78%, 86% { top: -6%; } }
+@keyframes pkpeek { 0%, 70%, 100% { top: 16%; } 78%, 86% { top: -12%; } }
 @media (orientation: portrait) {
   .apple-game .ag-apple { width: 18%; }
   .apple-game .ag-tree { left: 4%; max-width: 72vw; }
@@ -137,19 +134,11 @@ body.night .spot::after { filter: drop-shadow(0 0 1vh #ffd93d); }
 }
 
 /* Lägga ved */
-.wood-game { background: linear-gradient(#9fd8ff, #dff2ff 55%); touch-action: none; }
-.wood-game .wd-trees { position: absolute; left: 0; right: 0; }
-.wood-game .wd-trees i { position: absolute; bottom: 0; translate: -50% 0; aspect-ratio: 120 / 200; opacity: .9; }
-.wood-game .wd-trees svg { width: 100%; height: 100%; display: block; }
-.wood-game .wd-ground { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(#7cc95f, #5aa844 30%, #4f9a3a); }
-.wood-game .wd-ground::before { content: ""; position: absolute; left: 0; right: 0; top: -1.5vh; height: 3vh; border-radius: 50%; background: #7cc95f; }
+.wood-game { touch-action: none; }
 .wood-game .wd-shed { position: absolute; z-index: 1; transition: filter .2s; }
-.wood-game .wd-roof { position: absolute; left: -8%; right: -8%; top: -6vh; height: 7vh; background: linear-gradient(#c0392b, #a93226); clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); border-radius: .8vh; box-shadow: 0 1vh 0 rgba(0,0,0,.15); }
-.wood-game .wd-post { position: absolute; top: 0; bottom: 0; width: 2.4vh; background: linear-gradient(90deg, #8a5a3b, #a5704a); border-radius: .6vh; }
-.wood-game .wd-post.l { left: 0; } .wood-game .wd-post.r { right: 0; }
-.wood-game .wd-shed::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.6vh; height: 2vh; border-radius: 1vh; background: #7a4e2d; }
+.wood-game .wd-shed svg { display: block; overflow: visible; }
 .wood-game .wd-shed.want { filter: drop-shadow(0 0 2.5vh #fff6a8); }
-.wood-game .wd-slot { position: absolute; border-radius: 50%; border: .5vh dashed rgba(90, 58, 32, .35); box-sizing: border-box; z-index: 1; transition: border-color .3s; }
+.wood-game .wd-slot { position: absolute; border-radius: 50%; border: .5vh dashed rgba(255, 226, 180, .38); box-sizing: border-box; z-index: 1; transition: border-color .3s; }
 .wood-game .wd-slot.next { border-color: rgba(255, 255, 255, .95); animation: wdnext 1s ease-in-out infinite alternate; }
 .wood-game .wd-slot.full { border-color: transparent; animation: none; }
 @keyframes wdnext { to { scale: 1.08; } }
@@ -162,8 +151,7 @@ body.night .spot::after { filter: drop-shadow(0 0 1vh #ffd93d); }
 .woods .spot.in-woods { position: absolute; left: 34vh; bottom: 18vh; height: 17vh !important; z-index: 3; }
 
 /* Memory */
-.memory-game { background: linear-gradient(#fff3dc, #ffe3c2); }
-.memory-game .mm-card { position: absolute; padding: 0; border: 0; background: none; perspective: 80vh; touch-action: manipulation; cursor: pointer; animation: wdin .4s cubic-bezier(.3,1.5,.5,1) both; }
+.memory-game .mm-card { position: absolute; z-index: 2; padding: 0; border: 0; background: none; perspective: 80vh; touch-action: manipulation; cursor: pointer; animation: wdin .4s cubic-bezier(.3,1.5,.5,1) both; }
 .memory-game .mm-in { position: absolute; inset: 0; transition: transform .35s ease; transform-style: preserve-3d; }
 .memory-game .mm-card.up .mm-in, .memory-game .mm-card.got .mm-in { transform: rotateY(180deg); }
 .memory-game .mm-face { position: absolute; inset: 0; border-radius: 2.4vh; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 .8vh 0 rgba(0,0,0,.14); }
@@ -176,31 +164,27 @@ body.night .spot::after { filter: drop-shadow(0 0 1vh #ffd93d); }
 @keyframes mmgot { 50% { scale: 1.12; } }
 
 /* Måla */
-.paint-game { background: linear-gradient(#fff9ef, #fdeedd); display: flex; align-items: center; justify-content: center; gap: 4vw; padding: 12vh 4vw 4vh; box-sizing: border-box; }
-.paint-game.pt-port { flex-direction: column; justify-content: flex-start; gap: 3vh; }
-.paint-game .pt-canvas { height: min(80vh, 60vw); aspect-ratio: 1; background: #fff; border-radius: 4vh; box-shadow: 0 1vh 0 rgba(0,0,0,.1); padding: 2vh; box-sizing: border-box; }
-.paint-game.pt-port .pt-canvas { height: auto; width: min(84vw, 56vh); }
+.paint-game .pt-canvas { position: absolute; z-index: 2; background: #fff; border-radius: 1.6vh; box-shadow: 0 0 0 .6vh #f3e4cc, 0 1.4vh 1.6vh rgba(90, 58, 30, .3); padding: 2vh; box-sizing: border-box; }
 .paint-game .pt-canvas svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .paint-game .pt-part { cursor: pointer; transition: fill .25s; transform-box: fill-box; transform-origin: 50% 50%; }
 .paint-game .pt-part.pop { animation: ptpop .35s ease-out; }
 @keyframes ptpop { 50% { scale: 1.06; } }
-.paint-game .pt-pal { display: grid; grid-template-columns: repeat(2, min(11vh, 9vw)); gap: 2vh; }
-.paint-game.pt-port .pt-pal { grid-template-columns: repeat(7, min(10vw, 8vh)); gap: 1.5vw; }
-.paint-game .pt-col { aspect-ratio: 1; border-radius: 50%; border: .7vh solid #fff; background: var(--c); box-shadow: 0 .6vh 0 rgba(0,0,0,.15); padding: 0; touch-action: manipulation; cursor: pointer; transition: transform .15s; }
-.paint-game .pt-col.on { transform: scale(1.22); box-shadow: 0 0 0 .6vh #333, 0 .6vh 0 rgba(0,0,0,.15); }
+.paint-game .pt-pal { position: absolute; z-index: 2; display: grid; }
+.paint-game .pt-tip { fill: var(--paint); transition: fill .25s; }
+.paint-game .pt-col { width: var(--d); height: var(--d); margin: calc(var(--d) * .1); border-radius: 50%; border: .7vh solid #fff; background: var(--c); box-shadow: 0 .6vh 0 rgba(0,0,0,.15); padding: 0; touch-action: manipulation; cursor: pointer; transition: transform .15s; }
+.paint-game .pt-col.on { transform: scale(1.16); box-shadow: 0 0 0 .6vh #333, 0 .6vh 0 rgba(0,0,0,.15); }
 
 /* Skuggspel */
-.shadow-game { background: linear-gradient(#e9f5ff, #fff4e0); }
-.shadow-game .sh-shadow, .shadow-game .sh-animal { position: absolute; display: flex; align-items: center; justify-content: center; line-height: 1; }
-.shadow-game .sh-shadow { border-radius: 3vh; background: rgba(255,255,255,.6); box-shadow: inset 0 0 0 .5vh rgba(0,0,0,.06); }
-.shadow-game .sh-shadow span { filter: brightness(0); opacity: .28; }
-.shadow-game .sh-shadow.full span { opacity: 0; transition: opacity .3s; }
+.shadow-game .sh-shadow, .shadow-game .sh-animal { position: absolute; }
+.shadow-game .sh-shadow svg, .shadow-game .sh-animal svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.shadow-game .sh-shadow { z-index: 2; filter: brightness(0); opacity: .74; }
+.shadow-game .sh-shadow.full { opacity: 0; transition: opacity .3s; }
 .shadow-game .sh-animal { z-index: 3; touch-action: none; cursor: grab; filter: drop-shadow(0 1vh .6vh rgba(0,0,0,.2)); animation: wdin .4s cubic-bezier(.3,1.5,.5,1) both; }
 .shadow-game .sh-animal.drag { scale: 1.15; z-index: 20 !important; }
 .shadow-game .sh-animal.snap { transition: left .2s ease-out, top .2s ease-out; }
 .shadow-game .sh-animal.home { filter: drop-shadow(0 .4vh .3vh rgba(0,0,0,.2)); }
 /* Målat klart: pil vidare till nästa bild */
-.paint-game .pt-next { position: absolute; right: max(2.5vh, env(safe-area-inset-right)); bottom: max(2.5vh, env(safe-area-inset-bottom)); width: 15vh; height: 15vh; min-width: 76px; min-height: 76px; padding: 2.6vh; border: .8vh solid #fff; border-radius: 50%; background: #5fd068; box-shadow: 0 .8vh 0 rgba(0,0,0,.18); touch-action: manipulation; cursor: pointer; animation: wdin .4s cubic-bezier(.3,1.5,.5,1) both, ptnext 1.1s ease-in-out .4s infinite alternate; }
+.paint-game .pt-next { position: absolute; z-index: 5; right: max(2.5vh, env(safe-area-inset-right)); bottom: max(2.5vh, env(safe-area-inset-bottom)); width: 15vh; height: 15vh; min-width: 76px; min-height: 76px; padding: 2.6vh; border: .8vh solid #fff; border-radius: 50%; background: #5fd068; box-shadow: 0 .8vh 0 rgba(0,0,0,.18); touch-action: manipulation; cursor: pointer; animation: wdin .4s cubic-bezier(.3,1.5,.5,1) both, ptnext 1.1s ease-in-out .4s infinite alternate; }
 .paint-game .pt-next svg { width: 100%; height: 100%; display: block; }
 @keyframes ptnext { to { scale: 1.1; } }
 

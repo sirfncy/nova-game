@@ -53,7 +53,12 @@
 @keyframes hogroll { 50% { transform: translateY(-2vh) rotate(180deg); } 100% { transform: rotate(360deg); } }
 
 .par .edge-firs { position: absolute; right: 0; bottom: 0; width: auto; height: 100%; max-width: none; }
-#hills-far svg:not(.edge-firs), #hills-near svg:not(.edge-firs) { position: relative; }
+#hills-far > svg:not(.edge-firs), #hills-near > svg:not(.edge-firs) { position: relative; }
+.hill-bits { position: absolute; inset: 0; }
+.hill-bits i { position: absolute; transform: translateX(-50%); }
+.par .hill-bits svg { width: auto; height: 100%; overflow: visible; }
+.far-win { transition: fill 2s; }
+.night .far-win { fill: #ffe27a; }
 .gull { position: absolute; width: 5vh; animation: gull 1.1s ease-in-out infinite alternate; }
 .gull svg { width: 100%; height: auto; display: block; }
 @keyframes gull { to { transform: translateY(1vh) scaleY(.6); } }

@@ -1,9 +1,11 @@
 /* Räkna – spelets egna stilar (prefix cnt-) */
 .cnt-stage { position: absolute; inset: 0; transition: opacity .35s; }
-.cnt-stage.cnt-out { opacity: 0; pointer-events: none; }
+.cnt-stage.cnt-out { opacity: 0; pointer-events: none; z-index: 5; }
+.cnt-table { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.cnt-table svg { display: block; }
 
 /* Sakerna man räknar */
-.cnt-thing { position: absolute; touch-action: none; animation: cnt-in .45s cubic-bezier(.3,1.5,.5,1) backwards; }
+.cnt-thing { position: absolute; z-index: 4; touch-action: none; animation: cnt-in .45s cubic-bezier(.3,1.5,.5,1) backwards; }
 .cnt-thing::before { content: ''; position: absolute; inset: -12%; border-radius: 50%; } /* större träffyta */
 .cnt-body { width: 100%; height: 100%; transform-origin: 50% 90%; }
 .cnt-body svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 .8vh 0 rgba(0,0,0,.12)); }
@@ -14,7 +16,7 @@
 .cnt-thing.cnt-on .cnt-num { opacity: 1; transform: scale(1); }
 
 /* Svarskort: tärningsprickar + liten siffra */
-.cnt-card { position: absolute; touch-action: none; background: #fff; border-radius: 4vh; box-shadow: 0 1.2vh 0 rgba(0,0,0,.12), inset 0 0 0 .7vh #ffe9a8; display: flex; flex-direction: column; align-items: center; justify-content: center; animation: cnt-in .45s cubic-bezier(.3,1.5,.5,1) backwards; }
+.cnt-card { position: absolute; z-index: 4; touch-action: none; background: #fff; border-radius: 4vh; box-shadow: 0 1.2vh 0 rgba(0,0,0,.12), inset 0 0 0 .7vh #ffe9a8; display: flex; flex-direction: column; align-items: center; justify-content: center; animation: cnt-in .45s cubic-bezier(.3,1.5,.5,1) backwards; }
 .cnt-card:active { transform: scale(.96); }
 .cnt-dice { width: 78%; aspect-ratio: 1; }
 .cnt-dice svg { width: 100%; height: 100%; display: block; }
@@ -24,11 +26,11 @@
 .cnt-card.cnt-right, .cnt-board.cnt-right { animation: cnt-yay .7s ease-out; box-shadow: 0 0 0 1.2vh #fff, 0 0 5vh 2vh #ffe680; }
 
 /* Mata-omgången */
-.cnt-board { position: absolute; transform: translateX(-50%); display: flex; align-items: center; gap: calc(var(--ds) * .3); padding: 1.4vh 2.4vh; background: #fff; border-radius: 5vh; box-shadow: 0 1vh 0 rgba(0,0,0,.12); pointer-events: none; animation: cnt-in .45s cubic-bezier(.3,1.5,.5,1) backwards; }
+.cnt-board { position: absolute; z-index: 2; transform: translateX(-50%); display: flex; align-items: center; gap: calc(var(--ds) * .3); padding: 1.4vh 2.4vh; background: #fff; border-radius: 5vh; box-shadow: 0 1vh 0 rgba(0,0,0,.12); pointer-events: none; animation: cnt-in .45s cubic-bezier(.3,1.5,.5,1) backwards; }
 .cnt-board i { width: var(--ds); height: var(--ds); border-radius: 50%; border: .7vh dashed #c9b3ff; box-sizing: border-box; transition: background .2s, border-color .2s, transform .3s cubic-bezier(.3,1.8,.5,1); }
 .cnt-board i.cnt-full { background: #ff5e5e; border: .7vh solid #ff5e5e; transform: scale(1.12); }
 .cnt-board b { font: 900 4vh/1 system-ui, sans-serif; color: #9a9ab0; margin-left: 1vh; }
-.cnt-monster { position: absolute; touch-action: none; transform-origin: 50% 100%; animation: cnt-in .5s cubic-bezier(.3,1.5,.5,1) backwards, cnt-breathe 2.4s ease-in-out .5s infinite; }
+.cnt-monster { position: absolute; z-index: 2; touch-action: none; transform-origin: 50% 100%; animation: cnt-in .5s cubic-bezier(.3,1.5,.5,1) backwards, cnt-breathe 2.4s ease-in-out .5s infinite; }
 .cnt-monster svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 1.2vh 0 rgba(0,0,0,.12)); }
 .cnt-monster .cnt-mouth { transform-origin: 100px 128px; }
 .cnt-monster.cnt-chomp .cnt-mouth { animation: cnt-chomp .35s ease-in-out; }
@@ -36,7 +38,7 @@
 .cnt-monster.cnt-happy { animation: cnt-jump .7s ease-out 2; }
 .cnt-say { position: absolute; right: -4%; top: -6%; padding: 1vh 2.4vh; background: #fff; border-radius: 3vh; font: 900 4.4vh/1 system-ui, sans-serif; color: #9b6bff; box-shadow: 0 .6vh 0 rgba(0,0,0,.12); opacity: 0; transform: scale(.3); transition: opacity .25s, transform .35s cubic-bezier(.3,1.8,.5,1); pointer-events: none; }
 .cnt-monster.cnt-happy .cnt-say { opacity: 1; transform: scale(1); }
-.cnt-apple { position: absolute; z-index: 3; touch-action: none; animation: cnt-in .4s cubic-bezier(.3,1.5,.5,1) backwards; }
+.cnt-apple { position: absolute; z-index: 5; touch-action: none; animation: cnt-in .4s cubic-bezier(.3,1.5,.5,1) backwards; }
 .cnt-apple::before { content: ''; position: absolute; inset: -15%; } /* större träffyta */
 .cnt-apple svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 .6vh 0 rgba(0,0,0,.15)); }
 .cnt-apple.drag { transform: scale(1.2); z-index: 20; }

@@ -603,18 +603,21 @@ export function pictureURI(kind = 'meadow') {
 }
 
 // ---------- Bilar (sedda från sidan, vänd åt höger) ----------
-export function carSVG(kind, color) {
+// riders: huvuden (svg) som syns i rutorna, t.ex. seat() i crew.js. Rutorna: suv x 58–106 och 114–170, y 16–34; tesla x 70–112 och 116–158, y 17–34
+let carN = 0;
+export function carSVG(kind, color, riders = '') {
+  const glass = (d, c) => { const id = 'carg' + carN++; return `<path d="${d}" fill="${c}"/>` + (riders ? `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${riders}<path d="M84 10 L70 40 H78 L92 10Z M142 10 L128 40 H133 L147 10Z" fill="#fff" opacity=".3" pointer-events="none"/></g>` : ''); };
   const wheel = (cx, cy, r) => `<g class="wh" style="transform-origin:${cx}px ${cy}px"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#23252b"/><circle cx="${cx}" cy="${cy}" r="${r * 0.55}" fill="#d4d8df"/><path d="M${cx - r * 0.5} ${cy} H${cx + r * 0.5} M${cx} ${cy - r * 0.5} V${cy + r * 0.5}" stroke="#a9aeb6" stroke-width="${r * 0.14}"/><circle cx="${cx}" cy="${cy}" r="${r * 0.18}" fill="#8b909a"/></g>`;
   if (kind === 'suv') return `<svg viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg"><ellipse cx="110" cy="85" rx="102" ry="4.5" fill="rgba(0,0,0,.15)"/>
     <path d="M12 66 Q4 66 4 56 Q4 44 18 42 L46 38 Q52 36 56 28 Q62 10 80 10 H146 Q160 10 168 22 L182 40 Q214 44 216 60 Q216 72 204 72 H16 Q12 72 12 66Z" fill="${color}" stroke="#c9ced6" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="M70 18 Q62 20 58 34 H106 V16 H78Q73 16 70 18Z M114 16 H146 Q154 16 158 22 L170 34 H114Z" fill="#b9dcf0"/><path d="M110 14 V36" stroke="${color}" stroke-width="4"/>
+    ${glass('M70 18 Q62 20 58 34 H106 V16 H78Q73 16 70 18Z M114 16 H146 Q154 16 158 22 L170 34 H114Z', '#b9dcf0')}<path d="M110 14 V36" stroke="${color}" stroke-width="4"/>
     <path d="M66 7 Q108 3 150 8" stroke="#9aa0aa" stroke-width="3.5" fill="none" stroke-linecap="round"/>
     <rect x="5" y="46" width="7" height="14" rx="3.5" fill="#e8483f"/><path d="M200 46 Q212 46 213 52 Q213 56 200 55Z" fill="#fff6c0" stroke="#c9ced6" stroke-width="1.5"/>
     <path d="M110 48 H124" stroke="#b8bcc4" stroke-width="3" stroke-linecap="round"/>
     <path d="M30 72 Q30 42 54 42 Q78 42 78 72Z M142 72 Q142 42 166 42 Q190 42 190 72Z" fill="#2b2d33" opacity=".92"/>${wheel(54, 70, 20)}${wheel(166, 70, 20)}</svg>`;
   return `<svg viewBox="0 0 220 84" xmlns="http://www.w3.org/2000/svg" overflow="visible"><ellipse cx="110" cy="82" rx="102" ry="4.5" fill="rgba(0,0,0,.15)"/>
     <path d="M12 68 Q4 68 5 58 Q6 46 24 43 L58 36 Q78 10 114 10 Q150 10 168 34 L196 40 Q216 44 215 60 Q214 70 204 70 H16 Q12 70 12 68Z" fill="${color}" stroke="rgba(0,0,0,.15)" stroke-width="1.5" stroke-linejoin="round"/>
-    <path d="M70 34 Q86 17 114 17 Q144 17 158 34Z" fill="#cfe9f7"/><path d="M114 17 V34" stroke="${color}" stroke-width="3.5"/>
+    ${glass('M70 34 Q86 17 114 17 Q144 17 158 34Z', '#cfe9f7')}<path d="M114 17 V34" stroke="${color}" stroke-width="3.5"/>
     <path d="M26 50 Q110 44 196 50" stroke="rgba(255,255,255,.3)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
     <path d="M204 46 Q213 47 214 53 L200 52Z" fill="#fff6c0"/><rect x="5" y="49" width="8" height="9" rx="4" fill="#ff8a8a"/>
     <path d="M30 70 Q30 42 54 42 Q78 42 78 70Z M142 70 Q142 42 166 42 Q190 42 190 70Z" fill="#2b2d33" opacity=".92"/>${wheel(54, 67, 19)}${wheel(166, 67, 19)}</svg>`;
@@ -639,22 +642,26 @@ export function cowSVG() {
 }
 
 // ---------- Rum: olika inredning per hus ----------
-const curtain = (c, w, h) => `<path d="M0 0 H${w} Q${w * 0.7} ${h * 0.5} ${w * 0.9} ${h} H0Z" fill="${c}"/>`;
+// en gardin med veck och vågig nederkant, och båda gardinerna på en stång (x = hur långt utanför fönstret de börjar)
+const curtain = (c, w, h) => `<path d="M0 0 H${w} Q${w * .7} ${h * .5} ${w * .9} ${h} q${-w * .15} 4 ${-w * .3} 0 q${-w * .15} 4 ${-w * .3} 0 q${-w * .15} 4 ${-w * .3} 0Z" fill="${c}"/>
+  <path d="M${w * .3} 0 Q${w * .24} ${h * .5} ${w * .3} ${h} M${w * .64} 0 Q${w * .46} ${h * .5} ${w * .6} ${h}" stroke="#000" stroke-opacity=".12" stroke-width="${w * .07}" fill="none"/><path d="M${w * .14} 0 Q${w * .11} ${h * .5} ${w * .15} ${h} M${w * .47} 0 Q${w * .35} ${h * .5} ${w * .45} ${h}" stroke="#fff" stroke-opacity=".22" stroke-width="${w * .09}" fill="none"/>`;
+const drapes = (c, w, h, x = 4, rod = '#b98a5e') => `<path d="M${-x - 7} -5 H${107 + x}" stroke="${rod}" stroke-width="4" stroke-linecap="round"/><g transform="translate(${-x} -6)">${curtain(c, w, h + 4)}</g><g transform="translate(${100 + x} -6) scale(-1 1)">${curtain(c, w, h + 4)}</g><g fill="${rod}"><circle cx="${-x - 8}" cy="-5" r="4.4"/><circle cx="${108 + x}" cy="-5" r="4.4"/></g>`;
 // syns när det är släckt i rummet eller natt ute (toys.css): månen får sin skugga och stjärnorna tänds
 const NIGHT_PANE = '<g class="w-night"><circle cx="74" cy="29" r="10.5" fill="#2b3876"/><g fill="#fff"><circle cx="24" cy="24" r="1.7"/><circle cx="40" cy="36" r="1.4"/><circle cx="20" cy="42" r="1.3"/><circle cx="38" cy="18" r="1.3"/><circle cx="60" cy="58" r="1.5"/><circle cx="82" cy="60" r="1.4"/><circle cx="30" cy="60" r="1.5"/></g></g>';
+const GERANIUM = '<g><path d="M50 80 Q46 70 40 68 M50 80 V64 M50 80 Q54 70 60 68" stroke="#4f9a5f" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M50 78 Q38 80 37 73 Q46 70 50 78Z M50 78 Q62 80 63 73 Q54 70 50 78Z" fill="#5fae6c"/><g fill="#ff5d73"><circle cx="39" cy="66" r="5"/><circle cx="50" cy="61" r="5.6"/><circle cx="61" cy="66" r="5"/></g><g fill="#ffb3c0"><circle cx="38" cy="65" r="1.6"/><circle cx="49" cy="60" r="1.8"/><circle cx="60" cy="65" r="1.6"/></g><path d="M41 79 H59 L56.5 91.5 H43.5Z" fill="#d07a4c"/><path d="M40 77 H60 V81.5 H40Z" fill="#b9633a"/></g>';
 export function roomHTML(theme) {
-  const winSVG = (cls, curtains) => `<svg class="${cls}" viewBox="0 0 100 100" overflow="visible"><rect x="4" y="4" width="92" height="92" rx="10" fill="#fff"/><rect class="w-sky" x="11" y="11" width="78" height="78" rx="6" fill="#bfe6ff"/><circle class="w-sun" cx="68" cy="34" r="12" fill="#ffe066"/>${NIGHT_PANE}<path class="w-hill" d="M11 89 Q35 62 55 80 T89 74 V89Z" fill="#7ccf8a"/><path d="M50 11V89M11 50H89" stroke="#fff" stroke-width="5"/>${curtains || ''}</svg>`;
+  const winSVG = (cls, curtains, pot) => `<svg class="${cls}" viewBox="0 0 100 100" overflow="visible"><rect x="4" y="4" width="92" height="92" rx="10" fill="#fff"/><rect class="w-sky" x="11" y="11" width="78" height="78" rx="6" fill="#bfe6ff"/><circle class="w-sun" cx="68" cy="34" r="12" fill="#ffe066"/>${NIGHT_PANE}<path class="w-hill" d="M11 89 Q35 62 55 80 T89 74 V89Z" fill="#7ccf8a"/><path d="M50 11V89M11 50H89" stroke="#fff" stroke-width="5"/><rect x="-3" y="96" width="106" height="4.5" rx="2" fill="#000" opacity=".1"/><rect x="-3" y="91" width="106" height="7" rx="3" fill="#fff"/><path d="M0 96.6 H100" stroke="#000" stroke-opacity=".07" stroke-width="2"/>${pot || ''}${curtains || ''}</svg>`;
   if (theme === 'mormor') {
     const books = [['#c0392b', 9], ['#2f6f8f', 7], ['#e8b84a', 8], ['#4a7c59', 7], ['#8e5a9b', 9], ['#d96c4a', 7]];
     const shelfRow = y => { let x = 12; return books.map(([c, w], i) => { const h = 22 + (i * 5) % 9, r = `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" rx="1.5" fill="${c}"/>`; x += w + 1; return r; }).join(''); };
     return `<svg class="bookshelf" viewBox="0 0 100 130"><rect x="4" y="4" width="92" height="122" rx="6" fill="#a9754a"/><rect x="10" y="10" width="80" height="110" rx="3" fill="#c99467"/>
         <rect x="10" y="40" width="80" height="4" fill="#a9754a"/><rect x="10" y="78" width="80" height="4" fill="#a9754a"/>${shelfRow(40)}${shelfRow(78)}${shelfRow(118)}
         <circle cx="78" cy="62" r="6" fill="#f2c94c"/><rect x="14" y="100" width="10" height="18" rx="3" fill="#e8dcc8"/><circle cx="19" cy="97" r="6" fill="#6fae7a"/></svg>
-      ${winSVG('window w-mormor', `<g transform="translate(-6 -2)">${curtain('#c9473d', 36, 96)}</g><g transform="translate(106 -2) scale(-1 1)">${curtain('#c9473d', 36, 96)}</g>`)}
+      ${winSVG('window w-mormor', drapes('#c9473d', 36, 94, 6), GERANIUM)}
       <svg class="plant" viewBox="0 0 60 90"><path d="M30 60 Q8 40 14 12 Q28 30 30 60Z M30 60 Q52 38 46 8 Q32 28 30 60Z M30 60 Q30 30 30 4 Q40 30 30 60Z" fill="#5fae6c"/><path d="M12 62 H48 L43 88 H17Z" fill="#c9784f"/></svg>`;
   }
   if (theme === 'farmor') {
-    return `${winSVG('window w-farmor', `<g transform="translate(-4 -2)">${curtain('#6fa4d6', 30, 98)}</g><g transform="translate(104 -2) scale(-1 1)">${curtain('#6fa4d6', 30, 98)}</g>`)}
+    return `${winSVG('window w-farmor', drapes('#6fa4d6', 30, 96), GERANIUM)}
       <svg class="frame f1" viewBox="0 0 100 80"><rect x="3" y="3" width="94" height="74" rx="6" fill="#fff"/><rect x="10" y="10" width="80" height="60" rx="3" fill="#cfe9ff"/><path d="M10 70 L30 40 L48 60 L66 36 L90 70Z" fill="#8fb4d9"/><circle cx="72" cy="24" r="7" fill="#fff"/></svg>
       <svg class="frame f2" viewBox="0 0 70 90"><rect x="3" y="3" width="64" height="84" rx="6" fill="#fff"/><rect x="10" y="10" width="50" height="70" rx="3" fill="#ffe3e0"/><circle cx="35" cy="38" r="12" fill="#f3cdb3"/><path d="M14 80 Q35 50 56 80Z" fill="#6d7558"/></svg>
       <svg class="vase" viewBox="0 0 60 90"><path d="M20 50 Q10 70 20 86 H40 Q50 70 40 50Z" fill="#7fb8e0"/><path d="M30 50 V20 M30 50 Q18 30 12 22 M30 50 Q42 30 50 24" stroke="#4f9a5f" stroke-width="3" fill="none"/><circle cx="30" cy="16" r="8" fill="#ff7aa2"/><circle cx="12" cy="20" r="7" fill="#ffd23f"/><circle cx="50" cy="22" r="7" fill="#fff"/></svg>`;
@@ -664,18 +671,18 @@ export function roomHTML(theme) {
     return `<svg class="window w-ghost" viewBox="0 0 100 100" overflow="visible"><path d="M4 96 V50 Q4 4 50 4 Q96 4 96 50 V96Z" fill="#5d4a94"/><path d="M11 89 V50 Q11 11 50 11 Q89 11 89 50 V89Z" fill="#1f2657"/>
         <circle cx="66" cy="36" r="13" fill="#fff2b0"/><circle cx="72" cy="31" r="11" fill="#1f2657"/><g fill="#fff"><circle cx="26" cy="36" r="1.6"/><circle cx="38" cy="22" r="1.4"/><circle cx="32" cy="58" r="1.3"/><circle cx="80" cy="60" r="1.6"/><circle cx="60" cy="62" r="1.2"/></g>
         <path d="M11 89 V80 Q28 66 46 78 Q66 68 89 80 V89Z" fill="#3a4488"/><path class="g-bat" d="M20 60 Q24 54 30 58 Q32 54 34 58 Q40 54 44 60 Q39 59 37 63 Q34 61 32 65 Q30 61 27 63 Q25 59 20 60Z" fill="#0d1130"/>
-        <path d="M50 11 V89 M11 52 H89" stroke="#5d4a94" stroke-width="5"/><g transform="translate(-4 -2)">${curtain('#7a4fb0', 26, 98)}</g><g transform="translate(104 -2) scale(-1 1)">${curtain('#7a4fb0', 26, 98)}</g></svg>
+        <path d="M50 11 V89 M11 52 H89" stroke="#5d4a94" stroke-width="5"/>${drapes('#7a4fb0', 26, 96, 4, '#3d2f66')}</svg>
       <svg class="cobweb" viewBox="0 0 100 100"><g fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M100 0 L2 6 M100 0 L20 42 M100 0 L52 74 M100 0 L92 98"/><path d="M70 2 Q74 12 77 13 Q80 22 86 24 Q90 30 97 30 M46 3 Q52 20 58 22 Q64 38 73 41 Q82 52 95 52 M22 5 Q30 28 38 32 Q46 54 61 59 Q74 74 94 76"/></g></svg>
       <svg class="plant p-r" viewBox="0 0 60 90"><path d="M30 60 Q24 42 14 44 M30 60 Q30 34 34 22 M30 60 Q40 48 48 50" stroke="#5a7a5c" stroke-width="3.4" fill="none" stroke-linecap="round"/><g fill="#b06fd8"><circle cx="13" cy="42" r="7"/><circle cx="35" cy="18" r="8.5"/><circle cx="50" cy="49" r="6.5"/></g><g fill="#ffe066"><circle cx="13" cy="42" r="2.6"/><circle cx="35" cy="18" r="3.2"/><circle cx="50" cy="49" r="2.4"/></g><path d="M12 62 H48 L43 88 H17Z" fill="#4d3f78"/><path d="M12 62 H48 L47 68 H13Z" fill="#5d4a94"/></svg>`;
   }
   if (theme !== 'nova') {
     const pic = { tyringe: ['#fff1c9', '#e8b84a'], gbg: ['#e3f0ff', '#b4483a'], tyringe2: ['#e8ffe6', '#6bcb77'] }[theme] || ['#ffe0f0', '#8fd7a0'];
-    return `${winSVG('window', `<g transform="translate(-4 -2)">${curtain(pic[1], 26, 98)}</g><g transform="translate(104 -2) scale(-1 1)">${curtain(pic[1], 26, 98)}</g>`)}
+    return `${winSVG('window', drapes(pic[1], 26, 96))}
       <svg class="frame" viewBox="0 0 100 80"><rect x="3" y="3" width="94" height="74" rx="6" fill="#fff"/><rect x="10" y="10" width="80" height="60" rx="3" fill="${pic[0]}"/><path d="M10 70 L38 38 L58 58 L72 44 L90 70Z" fill="${pic[1]}" opacity=".7"/><circle cx="70" cy="26" r="7" fill="#ffd93d"/></svg>
       <svg class="plant p-r" viewBox="0 0 60 90"><path d="M30 60 Q8 40 14 12 Q28 30 30 60Z M30 60 Q52 38 46 8 Q32 28 30 60Z M30 60 Q30 30 30 4 Q40 30 30 60Z" fill="#5fae6c"/><path d="M12 62 H48 L43 88 H17Z" fill="#c9784f"/></svg>`;
   }
   // nova: vimplar (hela linan syns, inga klippta flaggor), fönster, tavla
   return `<svg class="bunting" viewBox="0 0 400 64" preserveAspectRatio="none" overflow="visible"><path d="M0 4 Q200 60 400 4" stroke="#fff" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>${Array.from({ length: 13 }, (_, i) => { const x = 14 + i * 31, t = x / 400, y = (1 - t) * (1 - t) * 4 + 2 * (1 - t) * t * 60 + t * t * 4; return `<path class="vp" data-i="${i}" d="M${x - 10} ${y - 1} L${x + 10} ${y - 1} L${x} ${y + 22}Z" fill="${['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#c77dff'][i % 5]}"/>`; }).join('')}</svg>
-    ${winSVG('window')}
+    ${winSVG('window', drapes('#cdb9ee', 22, 96))}
     <svg class="frame" viewBox="0 0 100 80"><rect x="3" y="3" width="94" height="74" rx="6" fill="#fff"/><rect x="10" y="10" width="80" height="60" rx="3" fill="#ffe0f0"/><path d="M10 70 L38 38 L58 58 L72 44 L90 70Z" fill="#8fd7a0"/><circle cx="70" cy="26" r="7" fill="#ffd93d"/></svg>`;
 }

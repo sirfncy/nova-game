@@ -7,15 +7,17 @@ import { sfx } from './audio.js';
 import { burst, hearts } from './fx.js';
 import { say, colorName } from './extras.js';
 import { personSVG, birdSVG } from './art.js';
+import { face } from './pics.js';
 
 const NS = 'xmlns="http://www.w3.org/2000/svg"';
 const pick = a => a[(Math.random() * a.length) | 0];
 const mid = (el, fy = .3) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * fy]; };
 
 // ---------- Tåget (Victor, Susanne och Evelin) ----------
-const PASSENGERS = [['🐻', 'björnen'], ['🐰', 'kaninen'], ['🐶', 'hunden'], ['🐱', 'katten'], ['🐷', 'grisen'], ['🐸', 'grodan'], ['🐵', 'apan'], ['🦁', 'lejonet'], ['🐼', 'pandan'], ['🐮', 'kon']];
+const PASSENGERS = [['bear', 'björnen'], ['rabbit', 'kaninen'], ['dog', 'hunden'], ['cat', 'katten'], ['pig', 'grisen'], ['frog', 'grodan'], ['fox', 'räven'], ['owl', 'ugglan'], ['sheep', 'fåret'], ['cow', 'kon']];
+const passenger = (k, x) => face(k).replace('<svg ', `<svg x="${x + 4}" y="-10" width="74" height="74" `);
 const wheel = (x, y, r) => `<g class="tr-w" style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="${r}" fill="#3a3d45"/><circle cx="${x}" cy="${y}" r="${r * .62}" fill="#ffd97a"/><path d="M${x - r * .6} ${y} H${x + r * .6} M${x} ${y - r * .6} V${y + r * .6}" stroke="#c98f2a" stroke-width="2.6"/></g>`;
-const wagon = (x, c, d, i) => `<text class="tr-p" x="${x + 41}" y="47" text-anchor="middle" font-size="46">${PASSENGERS[i][0]}</text>
+const wagon = (x, c, d, i) => `<g class="tr-p" data-x="${x}">${passenger(PASSENGERS[i][0], x)}</g>
   <path d="M${x} 48 H${x + 82} L${x + 77} 80 H${x + 5}Z" fill="${c}"/><rect x="${x - 3}" y="44" width="88" height="10" rx="5" fill="${d}"/>
   <path d="M${x + 16} 66 H${x + 66}" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".4"/>${wheel(x + 20, 85, 11)}${wheel(x + 62, 85, 11)}`;
 const trainSVG = driver => `<svg viewBox="0 0 322 100" ${NS} overflow="visible"><ellipse cx="162" cy="96" rx="154" ry="3.5" fill="rgba(0,0,0,.18)"/>
@@ -46,7 +48,7 @@ function train(room, fam, api) {
     t.animate([{ translate: '0px' }, { translate: `${-W * .015}px`, offset: .15 }, { translate: `${W - x + w * .1}px` }], { duration: 1500, easing: 'cubic-bezier(.5,0,.8,.5)', fill: 'forwards' });
     api.later(() => {
       const a = pick(PASSENGERS), b = pick(PASSENGERS.filter(p => p !== a));
-      t.querySelectorAll('.tr-p').forEach((el, i) => { el.textContent = [a, b][i][0]; });
+      t.querySelectorAll('.tr-p').forEach((el, i) => { el.innerHTML = passenger([a, b][i][0], +el.dataset.x); });
       const back = t.animate([{ translate: `${-x - w * 1.1}px` }, { translate: '0px' }], { duration: 1900, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'forwards' });
       say(`Nu åker ${b[1]} och ${a[1]} tåg!`, null, true);
       sfx.putt();

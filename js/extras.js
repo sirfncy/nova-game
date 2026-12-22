@@ -2,6 +2,7 @@
 // en röst som säger namnen och tomtens paket.
 import { sfx } from './audio.js';
 import { burst, confetti, hearts } from './fx.js';
+import { pic } from './pics.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -322,7 +323,7 @@ function voice() {
 }
 
 // ---------- Tomtens paket ----------
-const TOYS = ['🧸', '🚂', '🎈', '🦄', '⚽', '🍭', '🪀', '🚗', '🐻', '🎨', '🦖', '🪁'];
+const TOYS = ['teddy', 'ball', 'car', 'dino', 'balloon', 'boat', 'crown', 'duck', 'elephant', 'turtle'];
 export function dropGift(lot, from) {
   if (!lot || lot.querySelector('.gift')) return;
   const door = lot.querySelector('.door-leaf'), lr = lot.getBoundingClientRect();
@@ -349,7 +350,7 @@ export function dropGift(lot, from) {
     const r = g.getBoundingClientRect();
     sfx.win();
     confetti();
-    C.floatUp(pick(TOYS), r.left + r.width / 2, r.top, 12, 2600);
+    C.floatUp(pic(pick(TOYS)), r.left + r.width / 2, r.top, 12, 2600);
     setTimeout(() => g.animate([{ opacity: 1 }, { opacity: 0, scale: '.6' }], { duration: 600, fill: 'forwards' }).onfinish = () => g.remove(), 1400);
   });
   void gw;

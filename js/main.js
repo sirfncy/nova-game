@@ -28,6 +28,8 @@ import { startHelp } from './help.js';
 import { initExtras, isRaining, dropGift, colorName, say } from './extras.js';
 import { addToy, lullaby, react } from './toys.js';
 import { tapHouse } from './street.js';
+import { setDress } from './crew.js';
+import { face, pic } from './pics.js';
 
 const GAMES = { puzzle, bubbles, xylophone, shapes, digger, feed, count, trucks, ghosts, sizes, fish, apples, peek, wash, wood, memory, paint, shadows };
 const LEVELS = { puzzle: 4, bubbles: 6, xylophone: 6, shapes: 6, digger: 6, feed: 6, count: 6, trucks: 6, ghosts: 6, sizes: 6, fish: 6, apples: 6, peek: 6, wash: 6, wood: 6, memory: 6, paint: 6, shadows: 6 };
@@ -902,7 +904,7 @@ function flyer(emoji, x, y, { dx = 0, dy = -60, dur = 2600, size = 5 } = {}) {
 function floatUp(txt, x, y, size = 5, dur = 1800) {
   const d = document.createElement('div');
   d.className = 'flyer';
-  d.textContent = txt;
+  if (txt[0] === '<') d.innerHTML = txt; else d.textContent = txt;
   d.style.cssText = `left:${x}px;top:${y}px;font-size:${size}vh`;
   fxLayer.append(d);
   d.animate([{ transform: 'translate(-50%,-50%) scale(.5)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: `translate(calc(-50% + ${vhPx(4)}px), calc(-50% - ${vhPx(12)}px)) scale(1.1)`, opacity: 0 }],
@@ -1079,7 +1081,7 @@ function openRoom(h, up) {
   const room = el('room t-' + theme + (wide ? ' wide' : ''));
   room.style.setProperty('--wall', cellar ? '#d9d3e6' : lounge ? '#b9b3c9' : up ? '#efe2c9' : h.room.wall);
   room.style.setProperty('--floor', cellar ? '#9d97ab' : lounge ? '#8f6a4c' : up ? '#c9a27a' : h.room.floor);
-  room.innerHTML = `<div class="floor"></div><div class="rug"></div>${cellar ? art2.cellarHTML() : lounge ? art2.loungeHTML() : up ? art2.atticHTML() : art.roomHTML(theme)}`;
+  room.innerHTML = `<div class="floor"></div><div class="rug"></div>${up || theme === 'ghost' ? '' : '<div class="sunray"></div>'}${cellar ? art2.cellarHTML() : lounge ? art2.loungeHTML() : up ? art2.atticHTML() : art.roomHTML(theme)}`;
   const people = (cellar ? h.basement : up ? h.upstairs : h.family) || [];
 
   // Lampa i taket (tänd/släck)
@@ -1215,7 +1217,7 @@ function openRoom(h, up) {
 }
 
 // TV-hörnan på Novas andra skärm: TV med kanaler, soffa och en studsboll
-const CHANNELS = [['#bfe9ff', '🌈', '☀️'], ['#0b4a86', '🐠', '🐟'], ['#1b1440', '🚀', '⭐'], ['#c9f0c0', '🐑', '🌼'], ['#ffe0f0', '🦄', '💖']];
+const CHANNELS = [['#bfe9ff', pic('boat'), pic('crab')], ['#0b4a86', pic('fish'), pic('shell')], ['#1b1440', pic('dino'), pic('star')], ['#c9f0c0', face('sheep'), pic('flower')], ['#ffe0f0', pic('teddy'), pic('balloon')], ['#ffe9b8', pic('car'), pic('butterfly')]];
 function addLivingCorner(room) {
   room.insertAdjacentHTML('beforeend', `<div class="sofa"><svg viewBox="0 0 240 110"><rect x="10" y="30" width="220" height="64" rx="22" fill="#8fb4d9"/><rect x="0" y="48" width="46" height="56" rx="18" fill="#7aa3cc"/><rect x="194" y="48" width="46" height="56" rx="18" fill="#7aa3cc"/><rect x="40" y="50" width="160" height="44" rx="14" fill="#a9c8e6"/><rect x="26" y="102" width="14" height="8" rx="3" fill="#5a4a3a"/><rect x="200" y="102" width="14" height="8" rx="3" fill="#5a4a3a"/><circle cx="64" cy="48" r="16" fill="#ffd93d"/><circle cx="176" cy="48" r="16" fill="#ff8fab"/></svg></div>`);
   const tv = el('tvset', '<div class="tv-body"><div class="tv-screen"></div><i class="tv-led"></i></div><div class="tv-stand"></div><div class="tv-table"></div>', 'button');
@@ -1231,7 +1233,7 @@ function addLivingCorner(room) {
     sfx.pling(ch * 2); setTimeout(() => sfx.pling(ch * 2 + 3), 140);
     hearts(e.detail.x, e.detail.y);
   });
-  const ball = el('ballx', '🏀', 'button');
+  const ball = el('ballx', pic('ball'), 'button');
   ball.setAttribute('aria-label', 'Boll');
   ball.addEventListener('tap', () => { restart(ball, 'bounce'); sfx.boing(3); setTimeout(() => sfx.bonk(), 230); setTimeout(() => sfx.bonk(), 520); });
   room.append(tv, ball);
@@ -1354,6 +1356,7 @@ const outfits = new Map();
 // Hoho blir lite rundare för varje onyttighet han äter (tills man går ut ur huset)
 const fatness = new Map();
 const dressed = p => { const d = wear(p, outfits.get(p)), x = fatness.get(p); return x ? { ...d, broad: (d.broad || 1) + x, belly: true } : d; };
+setDress(dressed); // familjen i spelen har samma kläder på sig
 function renderFig(f) {
   const p = dressed(f._person);
   f.innerHTML = art.personSVG(p);

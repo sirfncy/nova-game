@@ -1,6 +1,8 @@
 import { sfx } from '../audio.js';
 import { burst } from '../fx.js';
 import { say } from '../extras.js';
+import { scene, box, oval, tone, toned, planks } from '../scenes.js';
+import { behind, fits, bop, cheer } from '../crew.js';
 
 const COLORS = ['#ff6b6b', '#ff9f1c', '#ffd93d', '#6bcb77', '#4dc9c9', '#4d96ff', '#9b6bff', '#ff7ab8'];
 
@@ -16,11 +18,22 @@ const SONGS = [
 ];
 
 const topOf = i => 78 - i * 6; // stavens höjd i % av xylofonen
-const rails = n => `<svg class="xy-rails" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M-2.5 ${105 - topOf(0) - 1} L102.5 ${105 - topOf(n - 1) + 1} M-2.5 93.5 H102.5" vector-effect="non-scaling-stroke"/></svg>`;
+// xylofonens trälåda bakom stavarna (de som dansar står bakom den) och de två listerna som håller stavarna
+const rails = n => `<svg class="xy-rails" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="xy-box" d="M-3.5 ${104 - topOf(0)} L103.5 ${104 - topOf(n - 1)} V97 H-3.5Z"/><path d="M-2.5 ${105 - topOf(0) - 1} L102.5 ${105 - topOf(n - 1) + 1} M-2.5 93.5 H102.5" vector-effect="non-scaling-stroke"/></svg>`;
 const MALLET = '<svg viewBox="0 0 60 90" xmlns="http://www.w3.org/2000/svg"><path d="M18 20 L50 84" stroke="#a9754a" stroke-width="6.5" stroke-linecap="round"/><circle cx="15" cy="15" r="13" fill="#ff5d5d" stroke="#fff" stroke-width="3"/><circle cx="11" cy="10" r="3.6" fill="#fff" opacity=".7"/></svg>';
 
+// Scenen: ridå, varmt ljus och ett golv av plankor
+function stage(W, H) {
+  const u = H / 100, floor = H * .84, side = Math.max(W * .075, 7 * u), [glow, gd] = tone(['#fff6df', '#ffe2cf']);
+  const folds = (x, w, n) => Array.from({ length: n }, (_, i) => { const a = x + w * i / n, b = w / n; return toned(a, 0, b + 1, floor + 2 * u, ['#ff9c8f', '#e9685f']) + box(a, 0, b * .35, floor + 2 * u, '#fff', 0, 'opacity=".16"') + box(a + b * .78, 0, b * .22, floor + 2 * u, '#7a1f2a', 0, 'opacity=".16"'); }).join('');
+  const n = Math.round(W / (13 * u)), s = W / n;
+  return gd + box(0, 0, W, floor, glow) + oval(W / 2, floor * .62, W * .42, H * .42, '#fffdf2', .75) + folds(0, side, 3) + folds(W - side, side, 3)
+    + Array.from({ length: n }, (_, i) => `<path d="M${i * s} 0 H${(i + 1) * s} V${5 * u} A${s / 2} ${4 * u} 0 0 1 ${i * s} ${5 * u}Z" fill="${i % 2 ? '#e9685f' : '#f27d72'}"/><path d="M${i * s + s * .08} ${5.4 * u} A${s * .42} ${3 * u} 0 0 0 ${i * s + s * .92} ${5.4 * u}" stroke="#ffd98a" stroke-width="${.7 * u}" fill="none"/>`).join('')
+    + planks(W, floor, H, 3, '#d99a62', '#bd7c47', u) + box(0, floor, W, .8 * u, '#f0bd87');
+}
+
 export default function start(root, ctx) {
-  root.style.background = 'linear-gradient(#fff0d9, #ffe3f0)';
+  scene(root, stage);
   const song = SONGS[(ctx.level || 0) % SONGS.length], n = song.bars, tune = song.notes.flat();
   const wrap = document.createElement('div');
   wrap.className = 'xylo';
@@ -28,24 +41,32 @@ export default function start(root, ctx) {
   wrap.style.setProperty('--d', tune.length > 16 ? 'min(3.6vh, 3.5vw)' : 'min(5vh, 5vw)'); // notprickarnas storlek
   let k = 0;
   wrap.innerHTML = `<div class="xy-song">${song.notes.map(p => `<span>${p.map(t => `<i data-n="${k++}" style="--c:${COLORS[t]}"></i>`).join('')}</span>`).join('')}</div><div class="xy-in">${rails(n)}</div><div class="xy-mallet">${MALLET}</div>`;
-  const box = wrap.querySelector('.xy-in'), dots = [...wrap.querySelectorAll('.xy-song i')], mallet = wrap.querySelector('.xy-mallet');
+  const inner = wrap.querySelector('.xy-in'), dots = [...wrap.querySelectorAll('.xy-song i')], mallet = wrap.querySelector('.xy-mallet');
   const bars = Array.from({ length: n }, (_, i) => {
     const b = document.createElement('div');
     b.className = 'bar';
     b.style.background = COLORS[i];
     b.style.height = topOf(i) + '%';
     b.dataset.i = i;
-    box.append(b);
+    inner.append(b);
     return b;
   });
   root.append(wrap);
+  // Familjen bakom xylofonen: den minsta till vänster där stavarna är som högst
+  {
+    const b = inner.getBoundingClientRect(), top = wrap.querySelector('.xy-song').getBoundingClientRect().bottom + innerHeight * .02;
+    const F = [['Elsie', .11], ['Max', .37], ['Oscar', .63], ['Hannah', .88]].map(([name, f]) => [name, b.left + b.width * f, b.bottom - b.height * topOf(Math.min(n - 1, Math.floor(f * n))) / 100]);
+    // samma skala på alla: så stora de kan bli utan att nå upp till noterna
+    const h = Math.min(innerHeight * .66, b.width * .56, ...F.map(([name, , edge]) => fits(name, edge - top, b.bottom - b.height * .05 - edge)));
+    F.forEach(([name, x, edge]) => behind(root, name, { x, edge, h }));
+  }
 
   let at = 0; // hur långt i melodin man har kommit
   function light() {
     bars.forEach(b => b.classList.remove('target'));
     dots.forEach((d, i) => d.className = i < at ? 'on' : i === at ? 'now' : '');
     if (at >= tune.length) return;
-    void box.offsetWidth; // samma stav igen: skenet börjar om så att man ser att den ska slås en gång till
+    void inner.offsetWidth; // samma stav igen: skenet börjar om så att man ser att den ska slås en gång till
     bars[tune[at]].classList.add('target');
   }
   light();
@@ -64,33 +85,35 @@ export default function start(root, ctx) {
     setTimeout(() => b.classList.remove('hit'), 140);
     burst(x, y, { n: 6, r: 50, colors: [COLORS[i], '#fff'] });
     swing(x, y);
+    bop(root);
     if (i !== tune[at]) return;
     at++;
     light();
     if (at < tune.length) return;
     dots.forEach((d, j) => d.animate([{ translate: '0 0' }, { translate: '0 -1.6vh' }, { translate: '0 0' }], { duration: 380, delay: j * 900 / dots.length }));
     say(`Bravo! ${song.name}!`, null, true);
+    cheer(root, true);
     ctx.win({ exit: true });
   }
   function under(e) {
     const el = document.elementFromPoint(e.clientX, e.clientY);
     return el && el.classList.contains('bar') ? +el.dataset.i : -1;
   }
-  wrap.addEventListener('pointerdown', e => {
+  root.addEventListener('pointerdown', e => {
     e.preventDefault();
     const i = under(e);
     last.set(e.pointerId, i);
     if (i >= 0) hit(i, e.clientX, e.clientY);
   });
-  wrap.addEventListener('pointermove', e => {
+  root.addEventListener('pointermove', e => {
     if (!last.has(e.pointerId)) return;
     const i = under(e);
     if (i >= 0 && i !== last.get(e.pointerId)) hit(i, e.clientX, e.clientY);
     last.set(e.pointerId, i);
   });
   const end = e => last.delete(e.pointerId);
-  wrap.addEventListener('pointerup', end);
-  wrap.addEventListener('pointercancel', end);
+  root.addEventListener('pointerup', end);
+  root.addEventListener('pointercancel', end);
   // Pekare fångas implicit på touch – släpp så glidande svep funkar.
-  wrap.addEventListener('gotpointercapture', e => e.target.releasePointerCapture && e.target.releasePointerCapture(e.pointerId));
+  root.addEventListener('gotpointercapture', e => e.target.releasePointerCapture && e.target.releasePointerCapture(e.pointerId));
 }

@@ -2,11 +2,15 @@
 // Två sorters omgångar:
 //  * "Hur många?" – en grupp söta saker överst. Peka på dem så räknas de (studs + siffra + stigande pling).
 //    Tryck sedan på kortet med rätt antal prickar.
+//    Sakerna står på hyllan, korten ligger på bordet och bakom bordet står mamma, Nova och hunden Echo.
 //  * "Mata" – monstret visar N prickar. Dra äpplen till munnen tills prickarna är fyllda. "Mums!"
 import { makeDrag } from '../drag.js';
 import { sfx, tone } from '../audio.js';
 import { burst, hearts } from '../fx.js';
 import { say } from '../extras.js';
+import { scene, box, toned, shelf } from '../scenes.js';
+import { behind, fits, cheer } from '../crew.js';
+import { pic, face } from '../pics.js';
 // Rösten räknar högt
 const NUM = ['', 'En', 'Två', 'Tre', 'Fyra', 'Fem', 'Sex', 'Sju', 'Åtta', 'Nio', 'Tio'];
 
@@ -34,40 +38,33 @@ function diceSVG(n, color) {
   return `<svg viewBox="0 0 100 100">${DICE[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11.5" fill="${color}"/><circle cx="${x - 3.5}" cy="${y - 4}" r="3.5" fill="#fff" opacity=".55"/>`).join('')}</svg>`;
 }
 
-// Söta saker att räkna – mjuka runda former, ögon med glans
-const eye = (x, y, r = 5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#2b2b3a"/><circle cx="${x - r * 0.35}" cy="${y - r * 0.4}" r="${r * 0.38}" fill="#fff"/>`;
-const cheek = (x, y) => `<circle cx="${x}" cy="${y}" r="5" fill="#ff8fa8" opacity=".55"/>`;
+// Söta saker att räkna: [teckning, ljud, var den står (andel av höjden)]
+const BALLOON_COLORS = ['#ff6b8b', '#4d96ff', '#6bcb77', '#ffc21f', '#c77dff'];
+const blub = () => { tone(500, { dur: 0.12, vol: 0.15, to: 900 }); tone(700, { at: 0.1, dur: 0.12, vol: 0.12, to: 1200 }); };
 const THINGS = [
-  { // anka
-    sound: () => sfx.honk(),
-    svg: () => `<svg viewBox="0 0 100 100"><ellipse cx="52" cy="68" rx="36" ry="24" fill="#ffd93d"/><path d="M20 62 q-10 -14 2 -18 q6 8 6 18z" fill="#ffd93d"/><circle cx="66" cy="38" r="20" fill="#ffd93d"/><path d="M82 38 q14 2 14 7 q-6 5 -15 3z" fill="#ff9f1c"/>${eye(70, 33)}${cheek(62, 44)}<path d="M38 66 q12 10 26 0" stroke="#f2b705" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`
-  },
-  { // fisk
-    sound: () => { tone(500, { dur: 0.12, vol: 0.15, to: 900 }); tone(700, { at: 0.1, dur: 0.12, vol: 0.12, to: 1200 }); },
-    svg: () => `<svg viewBox="0 0 100 100"><path d="M18 50 l-14 -18 v36z" fill="#ff7a59"/><ellipse cx="54" cy="50" rx="38" ry="28" fill="#ff9f6b"/><path d="M44 24 q10 -10 22 0z" fill="#ff7a59"/><path d="M40 34 q-6 16 0 32" stroke="#ffc6a8" stroke-width="4" fill="none" stroke-linecap="round"/>${eye(72, 44, 6)}<path d="M84 58 q-4 4 -9 2" stroke="#2b2b3a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="96" cy="30" r="4" fill="#bfe6ff"/><circle cx="92" cy="18" r="2.5" fill="#bfe6ff"/></svg>`
-  },
-  { // nyckelpiga
-    sound: () => sfx.tweet(),
-    svg: () => `<svg viewBox="0 0 100 100"><circle cx="50" cy="26" r="16" fill="#3a3a4a"/><path d="M42 12 q-6 -10 -12 -8 M58 12 q6 -10 12 -8" stroke="#3a3a4a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="50" cy="58" r="34" fill="#ff5e5e"/><path d="M50 26 v66" stroke="#3a3a4a" stroke-width="3"/><circle cx="34" cy="50" r="6" fill="#3a3a4a"/><circle cx="66" cy="50" r="6" fill="#3a3a4a"/><circle cx="36" cy="72" r="5" fill="#3a3a4a"/><circle cx="64" cy="72" r="5" fill="#3a3a4a"/><circle cx="42" cy="22" r="4.5" fill="#fff"/><circle cx="58" cy="22" r="4.5" fill="#fff"/><circle cx="43" cy="23" r="2.2" fill="#2b2b3a"/><circle cx="57" cy="23" r="2.2" fill="#2b2b3a"/><ellipse cx="38" cy="38" rx="8" ry="4" fill="#fff" opacity=".35" transform="rotate(-30 38 38)"/></svg>`
-  },
-  { // stjärna med ansikte
-    sound: () => sfx.pling(7),
-    svg: () => `<svg viewBox="0 0 100 100"><path d="M50 6 L61 36 L94 37 L68 57 L78 90 L50 71 L22 90 L32 57 L6 37 L39 36 Z" fill="#ffd23f" stroke="#ffb000" stroke-width="5" stroke-linejoin="round"/>${eye(41, 50, 4.5)}${eye(59, 50, 4.5)}<path d="M43 60 q7 7 14 0" stroke="#2b2b3a" stroke-width="3" fill="none" stroke-linecap="round"/>${cheek(34, 60)}${cheek(66, 60)}</svg>`
-  },
-  { // kattunge
-    sound: () => sfx.meow(),
-    svg: () => `<svg viewBox="0 0 100 100"><path d="M18 40 L22 8 L42 26z M82 40 L78 8 L58 26z" fill="#ffb36b"/><path d="M24 30 L25 16 L35 26z M76 30 L75 16 L65 26z" fill="#ffd1dc"/><ellipse cx="50" cy="54" rx="38" ry="34" fill="#ffb36b"/>${eye(36, 50, 6)}${eye(64, 50, 6)}<path d="M46 62 h8 l-4 4z" fill="#ff7a9c"/><path d="M50 66 q-6 6 -10 2 M50 66 q6 6 10 2" stroke="#2b2b3a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M14 60 h14 M14 68 l14 -3 M86 60 h-14 M86 68 l-14 -3" stroke="#c97a3a" stroke-width="2" stroke-linecap="round"/>${cheek(28, 64)}${cheek(72, 64)}</svg>`
-  },
-  { // ballong
-    sound: () => sfx.boing(2),
-    svg: (c = '#4d96ff') => `<svg viewBox="0 0 100 100"><path d="M50 78 q-6 8 2 12 q-8 4 -2 10" stroke="#8a8aa0" stroke-width="2.5" fill="none"/><ellipse cx="50" cy="40" rx="30" ry="36" fill="${c}"/><path d="M45 75 h10 l-5 6z" fill="${c}"/><ellipse cx="38" cy="26" rx="7" ry="11" fill="#fff" opacity=".45" transform="rotate(-20 38 26)"/></svg>`
-  }
+  { svg: () => pic('duck'), sound: () => sfx.quack(), b: .93 }, { svg: () => pic('ladybird'), sound: () => sfx.tweet(), b: .94 },
+  { svg: () => pic('star'), sound: () => sfx.pling(7), b: .93 }, { svg: () => face('cat'), sound: () => sfx.meow(), b: .98 },
+  { svg: i => pic('balloon').replaceAll('#4d96ff', BALLOON_COLORS[i % 5]).replaceAll('#2f6fd6', '#00000055'), sound: () => sfx.boing(2), b: .96 }, { svg: () => pic('fish'), sound: blub, b: .84 },
+  { svg: () => face('rabbit'), sound: () => sfx.boing(4), b: .98 }, { svg: () => pic('teddy'), sound: () => sfx.giggle(), b: .96 },
+  { svg: () => pic('car'), sound: () => sfx.honk(), b: .9 }, { svg: () => face('frog'), sound: () => sfx.boing(1), b: .98 }
 ];
-const BALLOON_COLORS = ['#ff6b8b', '#4d96ff', '#6bcb77', '#ffd93d', '#c77dff'];
-
-const appleSVG = () => `<svg viewBox="0 0 100 100"><path d="M52 24 q4 -14 16 -16" stroke="#6b4a2e" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M56 22 q14 -12 26 -4 q-10 12 -26 4z" fill="#5fbf6a"/><path d="M50 30 C30 18 8 30 10 56 C12 82 32 96 50 88 C68 96 88 82 90 56 C92 30 70 18 50 30Z" fill="#ff5e5e"/><ellipse cx="30" cy="46" rx="7" ry="12" fill="#fff" opacity=".4" transform="rotate(20 30 46)"/></svg>`;
 
 const monsterSVG = () => `<svg viewBox="0 0 200 200"><path d="M50 52 L40 14 L76 40z M150 52 L160 14 L124 40z" fill="#9b6bff"/><ellipse cx="100" cy="112" rx="88" ry="82" fill="#b48cff"/><ellipse cx="100" cy="150" rx="56" ry="36" fill="#d4bfff"/><g class="cnt-eyes"><circle cx="70" cy="78" r="20" fill="#fff"/><circle cx="130" cy="78" r="20" fill="#fff"/><circle cx="74" cy="82" r="10" fill="#2b2b3a"/><circle cx="126" cy="82" r="10" fill="#2b2b3a"/><circle cx="70" cy="77" r="4" fill="#fff"/><circle cx="122" cy="77" r="4" fill="#fff"/></g><g class="cnt-mouth"><ellipse cx="100" cy="128" rx="34" ry="24" fill="#5a2a5a"/><ellipse cx="100" cy="140" rx="18" ry="9" fill="#ff7a9c"/><path d="M80 108 l6 10 l6 -10z M108 108 l6 10 l6 -10z" fill="#fff"/></g><circle cx="40" cy="112" r="10" fill="#ff8fa8" opacity=".5"/><circle cx="160" cy="112" r="10" fill="#ff8fa8" opacity=".5"/></svg>`;
+
+// Hyllans och bordets höjd, och vad som ryms emellan
+const SHELF = .425, TABLE = .645;
+function kitchen(W, H) {
+  const u = H / 100, y = H * SHELF;
+  const strip = Array.from({ length: Math.ceil(W / (7 * u)) }, (_, i) => box(i * 7 * u, 0, 3.5 * u, H * TABLE, '#fff', 0, 'opacity=".34"')).join('');
+  return toned(0, 0, W, H * TABLE + 2 * u, ['#d8f1ea', '#bfe5dc']) + strip + shelf(W * .03, W * .97, y, u);
+}
+// Bordet med rutig duk (ligger framför personerna och monstret)
+function table(W, H) {
+  const u = H / 100, y = H * TABLE, t = 7 * u; let c = '';
+  for (let i = 0; i * t < W; i += 2) c += box(i * t, y + 1.4 * u, t, H - y, '#ff8fab', 0, 'opacity=".28"');
+  for (let k = 0; y + 1.4 * u + k * t < H; k += 2) c += box(0, y + 1.4 * u + k * t, W, t, '#ff8fab', 0, 'opacity=".28"');
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">${toned(0, y - 2.4 * u, W, 2.8 * u, ['rgba(20,60,50,0)', 'rgba(20,60,50,.16)'])}${toned(0, y, W, H - y, ['#fffdf8', '#ffeef2'])}${c}${box(0, y, W, 1.7 * u, '#fff')}${box(0, y + 1.5 * u, W, .5 * u, '#e9b9c6', 0, 'opacity=".7"')}</svg>`;
+}
 
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const rnd = (a, b) => a + ((Math.random() * (b - a + 1)) | 0);
@@ -78,7 +75,17 @@ export default function start(root, ctx) {
   const CHOICES = [2, 2, 3, 3, 3, 3][lv];
   const MAX = [2, 3, 3, 4, 5, 5][lv];
   const ROUNDS = [4, 4, 5, 5, 5, 5][lv];
-  root.style.background = 'linear-gradient(#e3f4ff, #fff6dd)';
+  const vw = innerWidth, vh = innerHeight;
+  scene(root, kitchen);
+  // de som räknar med står bakom bordet, under hyllan
+  const seen = vh * (TABLE - SHELF) * .93, sit = (name, x) => behind(root, name, { x: vw * x, edge: vh * TABLE, h: Math.min(fits(name, seen), vw * (name === 'Mamma' ? .5 : .7)) });
+  const land = vw > vh, crew = [['Mamma', .19, land ? .13 : .1], ['Nova', .5, land ? .37 : .32], ['Echo', .81, .935]].map(([name, x, aside]) => { const el = sit(name, x); el.style.transition = 'translate .7s cubic-bezier(.35,1.25,.5,1)'; return [el, (aside - x) * vw]; });
+  // när monstret kommer flyttar de på sig (på stående skärm duckar Echo bakom bordet)
+  const makeRoom = on => crew.forEach(([el, dx], i) => { el.style.translate = !on ? '0 0' : i === 2 && !land ? `0 ${seen}px` : `${dx}px 0`; });
+  const desk = document.createElement('div');
+  desk.className = 'cnt-table';
+  desk.innerHTML = table(vw, vh);
+  root.append(desk);
 
   // Omgångstyper: från nivå 2 är omgång 3 en "mata"-omgång, på högsta nivåerna även den sista.
   const kinds = Array.from({ length: ROUNDS }, (_, i) => (lv >= 1 && i === 2) || (lv >= 4 && i === ROUNDS - 1) ? 'feed' : 'count');
@@ -91,8 +98,6 @@ export default function start(root, ctx) {
   count.className = 'count';
   count.textContent = `0/${ROUNDS}`;
   root.append(count);
-
-  const vw = innerWidth, vh = innerHeight;
 
   // Välj antal: 1..MAX, helst inte samma som förra gången
   function pickN() {
@@ -114,6 +119,7 @@ export default function start(root, ctx) {
     stage = document.createElement('div');
     stage.className = 'cnt-stage';
     root.append(stage);
+    makeRoom(kinds[round] === 'feed');
     (kinds[round] === 'feed' ? feedRound : countRound)(stage, pickN());
     round++;
   }
@@ -122,6 +128,7 @@ export default function start(root, ctx) {
     done++;
     count.textContent = `${done}/${ROUNDS}`;
     count.classList.remove('bump'); void count.offsetWidth; count.classList.add('bump');
+    cheer(root, done >= ROUNDS);
     later(nextRound, done >= ROUNDS ? 800 : 1500);
   }
 
@@ -131,9 +138,9 @@ export default function start(root, ctx) {
     do { ti = (Math.random() * THINGS.length) | 0; } while (ti === lastThing);
     lastThing = ti;
     const thing = THINGS[ti];
-    const s = Math.min(vh * 0.24, vw / (n * 1.35 + 0.4));
+    const s = Math.min(vh * 0.2, vw * .94 / (n * 1.3 + 0.1));
     const gap = s * 1.3;
-    const y0 = vh * 0.25;
+    const y0 = vh * SHELF - s * thing.b;
     let counted = 0, solved = false, wrong = 0;
     const items = [];
 
@@ -141,9 +148,9 @@ export default function start(root, ctx) {
       const d = document.createElement('div');
       d.className = 'cnt-thing';
       const x = vw / 2 + (i - (n - 1) / 2) * gap - s / 2;
-      const y = y0 + (i % 2 ? s * 0.12 : 0) + (Math.random() - 0.5) * s * 0.08;
+      const y = y0;
       d.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px;animation-delay:${i * 90}ms;`;
-      d.innerHTML = `<div class="cnt-body">${thing.svg(BALLOON_COLORS[i % BALLOON_COLORS.length])}</div><div class="cnt-num"></div>`;
+      d.innerHTML = `<div class="cnt-body">${thing.svg(i)}</div><div class="cnt-num"></div>`;
       st.append(d);
       items.push(d);
       d.addEventListener('pointerdown', e => {
@@ -171,9 +178,9 @@ export default function start(root, ctx) {
     const pool = shuffle(Array.from({ length: Math.max(MAX, CHOICES) }, (_, i) => i + 1).filter(v => v !== n && v <= 5));
     while (opts.size < CHOICES && pool.length) opts.add(pool.pop());
     const vals = shuffle([...opts]);
-    const cs = Math.min(vh * 0.3, vw / (vals.length * 1.45));
-    const cg = cs * 1.4;
-    const cy = vh * 0.6;
+    const cs = Math.min(vh * 0.255, vw / (vals.length * 1.3 + .1));
+    const cg = cs * 1.25;
+    const cy = vh * (TABLE + .985) / 2 - cs * .56 + vh * .008;
     let correctCard = null;
 
     vals.forEach((v, i) => {
@@ -216,15 +223,16 @@ export default function start(root, ctx) {
 
   // ---------- "Mata monstret" ----------
   function feedRound(st, n) {
-    const ms = Math.min(vh * 0.5, vw * 0.36);
-    const mx = vw * 0.68 - ms / 2, my = vh * 0.38;
+    // monstret sitter bakom bordet till höger, äpplena ligger på bordet
+    const ms = Math.min(vh * 0.46, vw * (land ? .36 : .5));
+    const mx = vw * 0.71 - ms / 2, my = vh * (TABLE + .055) - ms;
     let fed = 0, full = false;
 
-    // Prickbräda ovanför monstret: N tomma ringar som fylls
+    // Prickbräda på hyllan: N tomma ringar som fylls
     const board = document.createElement('div');
     board.className = 'cnt-board';
-    const ds = Math.min(vh * 0.09, (vw * 0.4) / (n * 1.3));
-    board.style.cssText = `left:${mx + ms / 2}px;top:${vh * 0.15}px;--ds:${ds}px;`;
+    const ds = Math.min(vh * 0.1, (mx - vw * .05 - vh * .09) / (n * 1.3));
+    board.style.cssText = `left:${(vw * .035 + mx) / 2}px;top:${vh * (SHELF - .03) - ds}px;--ds:${ds}px;`;
     board.innerHTML = Array.from({ length: n }, () => '<i></i>').join('') + `<b>${n}</b>`;
     st.append(board);
     const holes = [...board.querySelectorAll('i')];
@@ -241,19 +249,19 @@ export default function start(root, ctx) {
       tone(330, { dur: 0.18, type: 'triangle', vol: 0.15, to: 440 });
     });
 
-    // Äpplen i en lös hög till vänster – alltid några fler än det behövs
+    // Äpplen på bordet – alltid några fler än det behövs
     const total = Math.min(n + 2, 7);
-    const as = Math.min(vh * 0.15, vw * 0.1);
-    const cols = 3, area = { x: vw * 0.06, y: vh * 0.3, w: vw * 0.36, h: vh * 0.6 };
-    const spots = shuffle(Array.from({ length: 9 }, (_, i) => i)).slice(0, total);
+    const as = Math.min(vh * 0.145, vw * (land ? .1 : .16));
+    const cols = 4, area = { x: vw * 0.03, y: vh * (TABLE + .025), w: vw * (land ? .58 : .94), h: vh * (.975 - TABLE - .025) };
+    const spots = shuffle(Array.from({ length: 8 }, (_, i) => i)).slice(0, total);
     spots.forEach((sp, i) => {
       const c = sp % cols, r = (sp / cols) | 0;
-      const x0 = area.x + (c + 0.5) * (area.w / cols) - as / 2 + (Math.random() - 0.5) * as * 0.3;
-      const y0 = area.y + (r + 0.5) * (area.h / 3) - as / 2 + (Math.random() - 0.5) * as * 0.3;
+      const x0 = area.x + (c + 0.5) * (area.w / cols) - as / 2 + (Math.random() - 0.5) * as * 0.2;
+      const y0 = area.y + (r + 0.5) * (area.h / 2) - as / 2 + (Math.random() - 0.5) * as * 0.05;
       const a = document.createElement('div');
       a.className = 'cnt-apple';
       a.style.cssText = `left:${x0}px;top:${y0}px;width:${as}px;height:${as}px;animation-delay:${i * 70}ms;`;
-      a.innerHTML = appleSVG();
+      a.innerHTML = pic('apple');
       st.append(a);
       makeDrag(a, {
         start(el) { el.classList.remove('cnt-back'); if (!full) sfx.pop(2); },

@@ -3,10 +3,21 @@ import { makeDrag } from '../drag.js';
 import { sfx, tone } from '../audio.js';
 import { burst, hearts } from '../fx.js';
 import { say } from '../extras.js';
+import { ANIMALS as FARM, eyes, happy, cheeks } from '../pics.js';
+import { scene, toned, hill, tree, bush, meadow } from '../scenes.js';
+import { stand, cheer } from '../crew.js';
+
+// Hunden är Edie och katten är Bamse, så de har samma färger som i huset
+const swap = (a, map) => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, typeof v === 'string' ? v.replace(/#[0-9a-f]{6}/g, c => map[c] || c) : v]));
+const ANIMALS = {
+  ...FARM,
+  dog: (d => ({ ...d, head: `<circle cx="60" cy="52" r="30" fill="#9a4f2c"/><path d="M53 23 Q60 20 67 23 Q65 42 72 58 H48 Q55 42 53 23Z" fill="#fff"/>` }))(swap(FARM.dog, { '#d9a066': '#9a4f2c', '#8a5a3b': '#7a3a1e', '#f5dcc0': '#ffffff', '#c48a52': '#ffffff', '#3a2a22': '#5a3424' })),
+  cat: swap(FARM.cat, { '#f4a259': '#e8913a', '#d9772f': '#c0661f', '#fff1e0': '#fbe9d2' })
+};
 
 // Vad rösten säger: maten när man tar den, och djuret när det är mätt
 const FOOD_SV = { bone: 'Ett ben', fish: 'En fisk', carrot: 'En morot', apple: 'Ett äpple', grass: 'Gräs', corn: 'Majs', wheat: 'Vete', flower: 'En blomma' };
-const FULL_SV = { dog: 'Hunden är mätt!', cat: 'Katten är mätt!', cow: 'Kon är mätt!', rabbit: 'Kaninen är mätt!', horse: 'Hästen är mätt!', hen: 'Hönan är mätt!', pig: 'Grisen är mätt!', sheep: 'Fåret är mätt!' };
+const FULL_SV = { dog: 'Edie är mätt!', cat: 'Bamse är mätt!', cow: 'Kon är mätt!', rabbit: 'Kaninen är mätt!', horse: 'Hästen är mätt!', hen: 'Hönan är mätt!', pig: 'Grisen är mätt!', sheep: 'Fåret är mätt!' };
 
 // Ladda spelets egen CSS en gång (index.html länkar bara style.css)
 function ensureCSS() {
@@ -64,87 +75,6 @@ const FOOD = {
 };
 const foodSVG = k => `<svg viewBox="0 0 100 100">${FOOD[k]}</svg>`;
 
-// ---------- Djur (framifrån, viewBox 0 0 120 120) ----------
-const eyes = (y, dx = 11, white = false) => [60 - dx, 60 + dx].map(x =>
-  (white ? `<circle cx="${x}" cy="${y}" r="7" fill="#fff"/>` : '') +
-  `<circle cx="${x}" cy="${y}" r="4.6" fill="#1d1b1f"/><circle cx="${x + 1.5}" cy="${y - 1.5}" r="1.6" fill="#fff"/>`).join('');
-const happy = (y, dx = 11, c = '#1d1b1f') => [60 - dx, 60 + dx].map(x => `<path d="M${x - 5} ${y + 1} Q${x} ${y - 5} ${x + 5} ${y + 1}" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('');
-const cheeks = (y, dx = 20) => `<ellipse cx="${60 - dx}" cy="${y}" rx="5.5" ry="3.5" fill="#ff8fa8" opacity=".55"/><ellipse cx="${60 + dx}" cy="${y}" rx="5.5" ry="3.5" fill="#ff8fa8" opacity=".55"/>`;
-const feet = (c, s = '') => `<ellipse cx="45" cy="112" rx="10" ry="6" fill="${c}" ${s}/><ellipse cx="75" cy="112" rx="10" ry="6" fill="${c}" ${s}/>`;
-
-const ANIMALS = {
-  dog: {
-    food: 'bone', tailO: '84px 96px', eyeY: 48, mouth: [60, 70], cheekY: 62,
-    tail: `<path d="M84 96 Q106 88 102 66" stroke="#d9a066" stroke-width="9" fill="none" stroke-linecap="round"/>`,
-    body: `<ellipse cx="60" cy="94" rx="30" ry="21" fill="#d9a066"/><ellipse cx="60" cy="98" rx="16" ry="14" fill="#f5dcc0"/>${feet('#c48a52')}`,
-    head: `<circle cx="60" cy="52" r="30" fill="#d9a066"/><ellipse cx="72" cy="44" rx="10" ry="9" fill="#b97a45"/>`,
-    front: `<ellipse cx="32" cy="54" rx="10" ry="20" fill="#8a5a3b" transform="rotate(18 32 54)"/><ellipse cx="88" cy="54" rx="10" ry="20" fill="#8a5a3b" transform="rotate(-18 88 54)"/>
-      <ellipse cx="60" cy="65" rx="14" ry="10" fill="#f5dcc0"/><ellipse cx="60" cy="59" rx="5.5" ry="4" fill="#3a2a22"/>`
-  },
-  cat: {
-    food: 'fish', tailO: '86px 102px', eyeY: 50, mouth: [60, 67], cheekY: 62,
-    tail: `<path d="M86 102 Q112 98 106 70" stroke="#f4a259" stroke-width="8" fill="none" stroke-linecap="round"/>`,
-    body: `<ellipse cx="60" cy="94" rx="28" ry="21" fill="#f4a259"/><ellipse cx="60" cy="98" rx="14" ry="13" fill="#fff1e0"/>${feet('#fff1e0')}`,
-    back: `<path d="M33 40 L34 12 L56 28Z M87 40 L86 12 L64 28Z" fill="#f4a259"/><path d="M38 34 L38 20 L50 28Z M82 34 L82 20 L70 28Z" fill="#ffb3c2"/>`,
-    head: `<circle cx="60" cy="54" r="29" fill="#f4a259"/><path d="M52 27 L54 36 M60 25 V35 M68 27 L66 36" stroke="#d9772f" stroke-width="3.5" stroke-linecap="round"/>`,
-    front: `<ellipse cx="60" cy="64" rx="12" ry="8" fill="#fff1e0"/><path d="M56 59 H64 L60 63Z" fill="#ff7a95"/>
-      <path d="M44 62 H28 M44 66 L29 70 M76 62 H92 M76 66 L91 70" stroke="#a5632a" stroke-width="1.6" stroke-linecap="round"/>`
-  },
-  rabbit: {
-    food: 'carrot', tailO: '60px 100px', eyeY: 54, mouth: [60, 70], cheekY: 66,
-    tail: '',
-    body: `<ellipse cx="60" cy="95" rx="28" ry="20" fill="#ece8f2"/><circle cx="60" cy="99" r="11" fill="#fff"/>${feet('#fff', 'stroke="#ddd8e4" stroke-width="1.5"')}`,
-    back: `<g class="feed-ear"><ellipse cx="47" cy="22" rx="9" ry="24" fill="#ece8f2"/><ellipse cx="47" cy="24" rx="4.5" ry="17" fill="#ffb3c2"/></g>
-      <g class="feed-ear" style="animation-delay:.4s"><ellipse cx="73" cy="22" rx="9" ry="24" fill="#ece8f2"/><ellipse cx="73" cy="24" rx="4.5" ry="17" fill="#ffb3c2"/></g>`,
-    head: `<circle cx="60" cy="58" r="27" fill="#ece8f2"/>`,
-    front: `<ellipse cx="60" cy="67" rx="11" ry="8" fill="#fff"/><ellipse cx="60" cy="63" rx="4" ry="3" fill="#ff7a95"/><rect x="56.5" y="70" width="7" height="6" rx="1.5" fill="#fff" stroke="#ddd8e4" stroke-width="1"/>`
-  },
-  horse: {
-    food: 'apple', tailO: '86px 92px', eyeY: 44, mouth: [60, 80], cheekY: 58,
-    tail: `<path d="M86 92 Q112 86 108 112 Q100 96 92 104Z" fill="#5a3620"/>`,
-    body: `<ellipse cx="60" cy="96" rx="30" ry="19" fill="#a86b3c"/>${feet('#5a3620')}`,
-    back: `<path d="M38 26 L36 6 L50 18Z M82 26 L84 6 L70 18Z" fill="#a86b3c"/><path d="M40 22 L39 11 L47 18Z M80 22 L81 11 L73 18Z" fill="#7d4b27"/>`,
-    head: `<ellipse cx="60" cy="50" rx="25" ry="32" fill="#a86b3c"/><path d="M60 40 L56 48 L60 56 L64 48Z" fill="#fff" opacity=".9"/>`,
-    front: `<path d="M44 22 Q50 8 60 16 Q70 6 76 22 Q66 18 60 26 Q52 18 44 22Z" fill="#5a3620"/>
-      <ellipse cx="60" cy="74" rx="18" ry="13" fill="#d9a77a"/><ellipse cx="53" cy="72" rx="2.6" ry="3.4" fill="#5a3620"/><ellipse cx="67" cy="72" rx="2.6" ry="3.4" fill="#5a3620"/>`
-  },
-  cow: {
-    food: 'grass', tailO: '86px 90px', eyeY: 48, mouth: [60, 76], cheekY: 60,
-    tail: `<path d="M86 90 Q104 92 104 70" stroke="#2b2b30" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="104" cy="68" r="5" fill="#2b2b30"/>`,
-    body: `<ellipse cx="60" cy="95" rx="31" ry="20" fill="#fff" stroke="#e1e3e8" stroke-width="2"/><path d="M36 86 Q46 80 52 90 Q46 100 38 96Z M72 92 Q82 84 88 94 Q82 104 74 102Z" fill="#3a3a40"/>${feet('#3a3a40')}`,
-    back: `<path d="M38 30 Q28 22 30 10 Q38 22 46 26Z M82 30 Q92 22 90 10 Q82 22 74 26Z" fill="#e8d3a8"/>
-      <ellipse cx="28" cy="44" rx="11" ry="6" fill="#fff" stroke="#e1e3e8" stroke-width="2" transform="rotate(20 28 44)"/><ellipse cx="92" cy="44" rx="11" ry="6" fill="#fff" stroke="#e1e3e8" stroke-width="2" transform="rotate(-20 92 44)"/>`,
-    head: `<ellipse cx="60" cy="52" rx="28" ry="29" fill="#fff" stroke="#e1e3e8" stroke-width="2"/><path d="M64 26 Q80 24 84 38 Q78 50 68 44 Q60 36 64 26Z" fill="#3a3a40"/>`,
-    front: `<ellipse cx="60" cy="70" rx="20" ry="13" fill="#ffb3c2"/><ellipse cx="52" cy="68" rx="2.8" ry="3.6" fill="#c76a82"/><ellipse cx="68" cy="68" rx="2.8" ry="3.6" fill="#c76a82"/>`
-  },
-  hen: {
-    food: 'wheat', tailO: '84px 86px', eyeY: 50, mouth: [60, 64], cheekY: 58, smile: false,
-    tail: `<g fill="#fff8ee" stroke="#eadfcc" stroke-width="2"><ellipse cx="94" cy="76" rx="8" ry="16" transform="rotate(30 94 76)"/><ellipse cx="100" cy="86" rx="7" ry="14" transform="rotate(55 100 86)"/></g>`,
-    body: `<ellipse cx="60" cy="92" rx="32" ry="24" fill="#fff8ee" stroke="#eadfcc" stroke-width="2"/><path d="M30 86 Q24 100 40 104 Q36 94 38 86Z M90 86 Q96 100 80 104 Q84 94 82 86Z" fill="#f1e4cf"/>
-      <path d="M48 114 V106 M44 116 H52 M72 114 V106 M68 116 H76" stroke="#ffa733" stroke-width="3.5" stroke-linecap="round"/>`,
-    head: `<circle cx="60" cy="54" r="25" fill="#fff8ee" stroke="#eadfcc" stroke-width="2"/>`,
-    back: `<circle cx="52" cy="30" r="7" fill="#ef3e4a"/><circle cx="60" cy="26" r="8" fill="#ef3e4a"/><circle cx="68" cy="30" r="7" fill="#ef3e4a"/>`,
-    front: `<path d="M57 68 Q60 78 63 68Z" fill="#ef3e4a"/><path d="M52 60 L68 60 L60 68Z" fill="#ffb627" stroke="#e89400" stroke-width="1.5" stroke-linejoin="round"/>`
-  },
-  pig: {
-    food: 'corn', tailO: '86px 96px', eyeY: 48, mouth: [60, 76], cheekY: 62,
-    tail: `<path d="M86 96 Q98 96 98 88 Q98 80 92 82 Q88 86 94 90 Q102 92 106 84" stroke="#f58ea8" stroke-width="4" fill="none" stroke-linecap="round"/>`,
-    body: `<ellipse cx="60" cy="94" rx="32" ry="21" fill="#ffb6c8"/>${feet('#f58ea8')}`,
-    back: `<path d="M34 36 L30 14 L52 28Z M86 36 L90 14 L68 28Z" fill="#f58ea8"/>`,
-    head: `<circle cx="60" cy="54" r="29" fill="#ffb6c8"/>`,
-    front: `<ellipse cx="60" cy="64" rx="13" ry="9.5" fill="#f58ea8"/><ellipse cx="55" cy="64" rx="2.6" ry="3.6" fill="#b8506c"/><ellipse cx="65" cy="64" rx="2.6" ry="3.6" fill="#b8506c"/>`
-  },
-  sheep: {
-    food: 'flower', tailO: '86px 92px', eyeY: 54, mouth: [60, 72], cheekY: 66, white: true, mouthC: '#fff', happyC: '#fff',
-    tail: `<circle cx="92" cy="90" r="9" fill="#fafafa" stroke="#e4e4e4" stroke-width="2"/>`,
-    body: `<g fill="#fafafa" stroke="#e4e4e4" stroke-width="2">${[[38, 90], [52, 84], [68, 84], [82, 90], [44, 102], [60, 104], [76, 102], [60, 92]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13"/>`).join('')}</g>${feet('#4a4148')}`,
-    back: `<ellipse cx="30" cy="54" rx="12" ry="6" fill="#4a4148" transform="rotate(15 30 54)"/><ellipse cx="90" cy="54" rx="12" ry="6" fill="#4a4148" transform="rotate(-15 90 54)"/>`,
-    head: `<ellipse cx="60" cy="58" rx="23" ry="26" fill="#4a4148"/>`,
-    front: `<g fill="#fafafa" stroke="#e4e4e4" stroke-width="2"><circle cx="46" cy="36" r="10"/><circle cx="60" cy="31" r="11"/><circle cx="74" cy="36" r="10"/></g>
-      <ellipse cx="55" cy="66" rx="2" ry="2.6" fill="#2a2428"/><ellipse cx="65" cy="66" rx="2" ry="2.6" fill="#2a2428"/>`
-  }
-};
-
 function animalSVG(k) {
   const A = ANIMALS[k], [mx, my] = A.mouth;
   const closed = A.smile === false ? '' : `<path d="M${mx - 6} ${my} Q${mx} ${my + 5} ${mx + 6} ${my}" stroke="${A.mouthC || '#5a3a2a'}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
@@ -164,9 +94,10 @@ const BG = `
   <svg class="feed-sun" viewBox="0 0 100 100"><g stroke="#ffd23f" stroke-width="6" stroke-linecap="round">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M50 6 V16" transform="rotate(${i * 45} 50 50)"/>`).join('')}</g><circle cx="50" cy="50" r="26" fill="#ffe066"/></svg>
   <svg class="feed-cloud" viewBox="0 0 120 60" style="left:0"><g fill="#fff"><circle cx="35" cy="38" r="18"/><circle cx="60" cy="28" r="24"/><circle cx="86" cy="38" r="18"/><rect x="30" y="38" width="60" height="18" rx="9"/></g></svg>
   <svg class="feed-cloud" viewBox="0 0 120 60" style="left:0;top:14%;height:6vh;animation-duration:85s;animation-delay:-40s"><g fill="#fff"><circle cx="35" cy="38" r="18"/><circle cx="60" cy="28" r="24"/><circle cx="86" cy="38" r="18"/><rect x="30" y="38" width="60" height="18" rx="9"/></g></svg>
-  <svg class="feed-hills" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 20 V10 Q15 0 32 8 Q50 16 66 6 Q84 -2 100 9 V20Z" fill="#b7e39c"/></svg>
   <svg class="feed-barn" viewBox="0 0 100 100"><path d="M8 44 L50 12 L92 44 V98 H8Z" fill="#c9473d"/><path d="M2 46 L50 8 L98 46" stroke="#fff" stroke-width="5" fill="none" stroke-linejoin="round"/>
-    <rect x="32" y="58" width="36" height="40" fill="#a8362e" stroke="#fff" stroke-width="3"/><path d="M32 58 L68 98 M68 58 L32 98" stroke="#fff" stroke-width="3"/><circle cx="50" cy="36" r="7" fill="#fff6d6" stroke="#fff" stroke-width="2"/></svg>
+    <rect x="32" y="58" width="36" height="40" fill="#a8362e" stroke="#fff" stroke-width="3"/><path d="M32 58 L68 98 M68 58 L32 98" stroke="#fff" stroke-width="3"/><circle cx="50" cy="36" r="7" fill="#fff6d6" stroke="#fff" stroke-width="2"/></svg>`;
+// Staketet och matbordet ligger framför My och Dennis
+const FRONT = `
   <svg class="feed-fence" viewBox="0 0 400 30" preserveAspectRatio="none"><g fill="#fff3e0" stroke="#d9c3a0" stroke-width="1"><rect x="0" y="8" width="400" height="5"/><rect x="0" y="18" width="400" height="5"/>${Array.from({ length: 21 }, (_, i) => `<path d="M${i * 20 + 3} 30 V5 L${i * 20 + 7} 1 L${i * 20 + 11} 5 V30Z"/>`).join('')}</g></svg>
   <div class="feed-tray"></div>`;
 
@@ -184,6 +115,11 @@ export default function start(root, ctx) {
   bg.className = 'feed-bg';
   bg.innerHTML = BG;
   root.append(bg);
+  scene(root, (W, H) => {
+    const u = H / 100, near = hill(W, H, H * .4, 1.5 * u, 1.7, 1, ['#a6dd97', '#86cb7c']), far = hill(W, H, H * .35, 3.4 * u, 1.3, 2.6, ['#c3e8b0', '#a2d797']), T = (x, k, v) => tree(x, near.at(x) + 1.5 * u, k * u, v);
+    return toned(0, 0, W, H * .45, ['#a9ddff', '#e8f7ff']) + far.svg + near.svg + T(W * .3, 20, 0) + T(W * .56, 15, 3) + T(W * .62, 19, 1) + T(W * .95, 24, 0) + bush(W * .84, near.at(W * .84) + 3 * u, 13 * u)
+      + toned(0, H * .42, W, H * .58, ['#9adc8a', '#6fc065']) + meadow(W * .02, W * .98, H * .47, H * .76, W > H ? 26 : 40, u);
+  });
 
   const count = document.createElement('div');
   count.className = 'count';
@@ -195,6 +131,16 @@ export default function start(root, ctx) {
   const cellW = vw / n;
   const S = Math.min(vh * 0.36, cellW * 0.82);
   const animalTop = vh * 0.72 - S;
+  // My och Dennis bakom staketet, i luckorna mellan djurens tankebubblor
+  {
+    const h = Math.min(vh * .28, vw * .3, cellW * .95), gap = i => cellW * (i + 1) + S * .33, off = n === 2 ? (cellW - S * .5) * .22 : 0;
+    stand(root, 'My', { x: gap(0) - off, foot: vh * .45, h });
+    stand(root, 'Dennis', { x: gap(n - 2) + off, foot: vh * .45, h });
+    const front = document.createElement('div');
+    front.className = 'feed-bg feed-front';
+    front.innerHTML = FRONT;
+    root.append(front);
+  }
   const animals = kinds.map((k, i) => {
     const cx = cellW * (i + 0.5);
     const el = document.createElement('div');
@@ -286,6 +232,7 @@ export default function start(root, ctx) {
       anim(a, 'feed-jump', 600);
       const r = a.el.getBoundingClientRect();
       hearts(r.left + r.width / 2, r.top + r.height * 0.2);
+      cheer(root, fed + 1 >= goal);
       burst(mx, my, { n: 8, r: S * 0.4 });
       a.eaten++;
       fed++;

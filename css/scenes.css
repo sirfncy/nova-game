@@ -1,0 +1,52 @@
+/* ---------- Bakgrunder och familjen i spelen (js/scenes.js, js/crew.js) ---------- */
+.scene { position: absolute; inset: 0; pointer-events: none; }
+.scene > svg { display: block; width: 100%; height: 100%; }
+
+.crew { position: absolute; padding: 0; border: 0; background: none; touch-action: manipulation; transform-origin: 50% 100%; cursor: pointer; }
+.crew svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.crew.flip > svg { scale: -1 1; }
+.crew-stand { animation: idle 3s ease-in-out infinite; animation-delay: var(--d); }
+.crew .eyes { animation-delay: var(--d); }
+.crew .tail { transform-origin: 84px 132px; animation: wag .45s ease-in-out infinite alternate; }
+.crew.wave .arm-r, .crew.hold .arm-r { display: none; }
+.crew.wave .arm-wave, .crew.hold .arm-wave { display: inline; }
+.crew .fore { transform-origin: 88px 77px; }
+.crew.hold .fore { animation: crew-hold 2.6s ease-in-out infinite alternate; animation-delay: var(--d); }
+.crew.wave .fore { animation: wavefore .32s ease-in-out infinite alternate; }
+.crew-stand.jump { animation: crew-jump .6s ease-out; }
+.crew-stand.bop { animation: crew-bop .32s ease-out; }
+@keyframes crew-hold { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
+@keyframes crew-jump { 30% { transform: translateY(-14%) scaleY(1.05); } 60% { transform: translateY(0) scaleY(.94); } 80% { transform: translateY(-3%); } }
+@keyframes crew-bop { 40% { transform: translateY(-4%) rotate(var(--r, 4deg)); } }
+
+/* Kikar upp bakom en kant: huvudet klipps vid kanten, händerna ligger på den */
+.crew-peep > span { position: absolute; left: 0; bottom: 0; width: 100%; height: 190%; overflow: hidden; pointer-events: none; }
+.crew-peep > span svg { position: absolute; left: 0; top: calc(100% - 100% / 1.9); height: auto; aspect-ratio: 1; overflow: visible; animation: crew-peep 3.4s ease-in-out infinite; animation-delay: var(--d); }
+.crew-peep > i { position: absolute; bottom: -9%; width: 15%; height: 24%; border-radius: 45% 45% 50% 50%; box-shadow: inset 0 -.25vh 0 rgba(0,0,0,.08), 0 .3vh .3vh rgba(0,0,0,.15); transform-origin: 50% 100%; }
+.crew-peep > i:nth-of-type(1) { left: 5%; }
+.crew-peep > i:nth-of-type(2) { right: 5%; }
+.crew-peep.jump > span svg, .crew-peep.bop > span svg { animation: crew-up .6s ease-out; }
+.crew-peep.wave > i:nth-of-type(2) { animation: crew-hand .3s ease-in-out 6 alternate; }
+@keyframes crew-peep { 50% { transform: translateY(5%); } }
+@keyframes crew-up { 35% { transform: translateY(-26%); } 65% { transform: translateY(3%); } 85% { transform: translateY(-5%); } }
+@keyframes crew-hand { from { transform: translateY(-150%) rotate(-18deg); } to { transform: translateY(-150%) rotate(22deg); } }
+
+/* Sitter i en maskin */
+.crew-ride { pointer-events: auto; cursor: pointer; transform-box: fill-box; transform-origin: 50% 100%; }
+.crew-ride.jump { animation: crew-ride .6s ease-out; }
+@keyframes crew-ride { 25% { transform: translateY(-9%) rotate(-7deg); } 55% { transform: translateY(1%) rotate(7deg); } 80% { transform: translateY(-3%) rotate(-3deg); } }
+
+/* Badet: bubblorna stiger ur skummet och ur ringarna som Victor och Susanne håller i */
+.tub { position: absolute; z-index: 3; padding: 0; border: 0; background: none; pointer-events: none; }
+.tub svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tub .hit { pointer-events: auto; cursor: pointer; }
+.tub.bop .foam { animation: tub-foam .45s ease-out; }
+.tub .foam { transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes tub-foam { 30% { transform: scale(1.02, 1.35); } 65% { transform: scale(1, .9); } }
+
+/* Saker som svarar på tryck. bob = guppar i vatten */
+.sc-thing { position: absolute; padding: 0; border: 0; background: none; touch-action: manipulation; transform-origin: 50% 90%; cursor: pointer; }
+.sc-thing > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.sc-thing.bob { animation: sc-bob 2.4s ease-in-out infinite; }
+.sc-thing.jump { animation: crew-jump .6s ease-out; }
+@keyframes sc-bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-7%) rotate(5deg); } }

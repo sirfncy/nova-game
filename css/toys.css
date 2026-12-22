@@ -56,6 +56,34 @@
 .room.t-tyringe2 .rug { background: repeating-conic-gradient(#ff9ec4 0 30deg, #fff 30deg 60deg); opacity: .6; }
 .room.t-ghost .rug { background: radial-gradient(closest-side, #d6c4ff 0 30%, #7f63bd 31% 64%, #5b4594 65%); opacity: .8; }
 
+/* ---- Golv, lister, solljus och skuggor. Bara yta: inget här svarar på tryck ---- */
+.room { --trim: #fff; --trim2: #e8e0d6; --boards: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 300' preserveAspectRatio='none'%3E%3Cg fill='%23000' opacity='.13'%3E%3Cpath d='M0 38h1000v3H0z M0 90h1000v3.6H0z M0 155h1000v4.2H0z M0 230h1000v5H0z M210 0h2.4v38h-2.4z M640 0h2.4v38h-2.4z M420 41h2.8v49h-2.8z M860 41h2.8v49h-2.8z M130 94h3.2v61h-3.2z M585 94h3.2v61h-3.2z M330 159h3.6v71h-3.6z M790 159h3.6v71h-3.6z M90 235h4v65h-4z M560 235h4v65h-4z'/%3E%3C/g%3E%3Cg fill='%23fff' opacity='.16'%3E%3Cpath d='M0 41h1000v2.4H0z M0 93.6h1000v2.8H0z M0 159.2h1000v3.2H0z M0 235h1000v3.6H0z'/%3E%3C/g%3E%3Cg fill='none' stroke='%23000' stroke-opacity='.06' stroke-width='3'%3E%3Cpath d='M40 20q60-9 120 0 M700 20q70-9 140 0 M480 68q80-11 160 0 M200 126q80-13 170 0 M660 128q60-11 130 0 M420 196q90-16 180 0 M850 194q50-12 110 0 M180 268q90-16 200 0 M640 270q90-17 190 0'/%3E%3C/g%3E%3C/svg%3E"); box-shadow: inset 0 1.3vh 0 var(--trim), inset 0 1.8vh 0 rgba(0,0,0,.07); }
+.room.t-ghost { --trim: #6a55a6; --trim2: #4d3d80; }
+.room.t-attic { --trim: #d9b88c; --trim2: #b98a5e; } .room.t-cellar { --trim: #c3bdd2; --trim2: #9992ad; }
+.t-lounge .rug { opacity: 1; background: radial-gradient(closest-side, #a78d7a 0 42%, #8b5b52 43% 77%, #ab8c50 78%); }
+.room .floor { border-top: 0; }
+.room:not(.t-farmor):not(.t-cellar) .floor { background: linear-gradient(rgba(255,255,255,.1), rgba(0,0,0,.05)), var(--boards) 0 0 / 100% 100%, var(--floor); }
+.room .floor::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 2.7vh; background: linear-gradient(var(--trim) 0 22%, var(--trim2) 22% 30%, var(--trim) 30% 86%, var(--trim2) 86%); box-shadow: 0 -.25vh 0 rgba(0,0,0,.06); }
+.room .rug { box-shadow: 0 .7vh 0 rgba(0,0,0,.1); }
+.room .rug::after { content: ""; position: absolute; inset: 3.5% 1.6%; border-radius: 50%; border: .35vh dashed rgba(255,255,255,.6); }
+.room .frame, .room .bookshelf, .room .window { filter: drop-shadow(0 .5vh .5vh rgba(60,30,40,.14)); }
+/* solen lyser in genom fönstret och ritar rutorna på golvet (inte när det är natt eller släckt). --wx = fönstrets vänsterkant */
+.sunray { position: absolute; left: calc(var(--wx, 7%) + 2vh); top: 24%; bottom: 3%; width: min(50vh, 52vw); pointer-events: none; transition: opacity .8s; opacity: .85;
+  background: linear-gradient(rgba(255,247,205,0) 4%, rgba(255,244,190,.32) 72%, rgba(255,244,190,.26) 86%, rgba(255,244,190,0)); clip-path: polygon(0 0, 38% 0, 100% 100%, 42% 100%); }
+.room.dark .sunray, body.night .sunray, body.rainy .sunray { opacity: 0; }
+.room.t-nova { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%23ff8fab' opacity='.2'%3E%3Cpath id='h' d='M25 33 C17 27 14 22 18 18 C21 15 24 17 25 20 C26 17 29 15 32 18 C36 22 33 27 25 33Z'/%3E%3Cuse href='%23h' x='50' y='50'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 13vh 13vh, var(--wall); }
+.t-nova .rug { background: radial-gradient(closest-side, #fbe9dc 0 42%, #f2aeb6 43% 77%, #f4d28e 78%); }
+.room .window:not(.w-mormor):not(.w-farmor):not(.w-cellar) { top: 15.5%; } /* gardinstången får plats under hem-knappen */
+.room.t-gbg { --wx: 33%; } .room.t-mormor { --wx: 34%; }
+@media (max-height: 500px) { /* mobil: fönstret står bredvid hem-knappen, i Göteborg till höger om trappan */
+  .room { --wx: max(7%, 94px); } .room.t-gbg { --wx: max(19.5%, 150px); }
+  .room.t-gbg .window { left: var(--wx); }
+}
+.t-farmor .sunray { left: auto; right: calc(6% + 2vh); transform: scaleX(-1); }
+/* mjuk skugga under fötterna */
+.fig::before { content: ""; position: absolute; z-index: -1; left: 16%; right: 16%; bottom: 0; height: 5.5%; border-radius: 50%; background: rgba(40,20,30,.2); transition: opacity .2s; }
+.fig.lifted::before, .fig.sleep::before, .fig.jump::before, .fig.bark::before { opacity: 0; }
+
 /* ---- Tåget ---- */
 .rail { position: absolute; left: 0; right: 0; bottom: 4%; height: 1.1vh; background: linear-gradient(#a9b0bd 0 45%, transparent 45%), repeating-linear-gradient(90deg, #8a5a3b 0 1.6vh, transparent 1.6vh 4vh); z-index: 3; pointer-events: none; }
 .train { left: 33%; bottom: calc(4% + .5vh); width: min(46vh, 40vw); z-index: 4; }
@@ -66,7 +94,7 @@
 .train.go .tr-smoke circle:nth-child(2) { animation-delay: .33s; } .train.go .tr-smoke circle:nth-child(3) { animation-delay: .66s; }
 @keyframes tr-puff { 0% { opacity: .9; transform: translate(0, 0) scale(.6); } 100% { opacity: 0; transform: translate(-34px, -34px) scale(2.4); } }
 .train .tr-p { animation: tr-bob 1.8s ease-in-out infinite; }
-.train .tr-p:nth-of-type(2) { animation-delay: -.7s; }
+.train .tr-p[data-x="106"] { animation-delay: -.7s; }
 @keyframes tr-bob { 50% { transform: translateY(-2px); } }
 
 /* ---- Stjärnlampan ---- */

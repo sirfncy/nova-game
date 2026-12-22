@@ -2,8 +2,11 @@
 import { sfx, tone } from '../audio.js';
 import { burst } from '../fx.js';
 import { say } from '../extras.js';
+import { scene as backdrop, toned, hill, tree, bush, cloud, sun, house } from '../scenes.js';
+import { stand, seat, ride, cheer } from '../crew.js';
+import { pic } from '../pics.js';
 
-const TREASURES = { '🦴': 'Ett ben', '💎': 'En diamant', '⭐': 'En stjärna', '🐛': 'En larv', '🥕': 'En morot', '🪙': 'En peng', '🐚': 'En snäcka', '👑': 'En krona', '🍄': 'En svamp', '🐞': 'En nyckelpiga', '🧸': 'En nalle', '🦕': 'En dinosaurie' };
+const TREASURES = { bone: 'Ett ben', diamond: 'En diamant', star: 'En stjärna', worm: 'En larv', carrot: 'En morot', coin: 'En peng', shell: 'En snäcka', crown: 'En krona', mushroom: 'En svamp', ladybird: 'En nyckelpiga', teddy: 'En nalle', dino: 'En dinosaurie' };
 const NS = 'http://www.w3.org/2000/svg';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -18,7 +21,6 @@ function ensureCss() {
 
 export default function start(root, ctx) {
   ensureCss();
-  root.style.background = 'linear-gradient(#a9dcff, #e6f6ff 40%)';
   const vw = innerWidth, vh = innerHeight, u = vh / 100;
   const lv = clamp(ctx.level || 0, 0, 5);
   const goal = [3, 3, 4, 4, 5, 6][lv];
@@ -38,14 +40,13 @@ export default function start(root, ctx) {
     return el;
   };
 
-  // --- Himmel: sol och moln ---
-  const sky = layer('div', 'dig-sky', 0), sunX = vw * (vw > vh ? 0.65 : 0.36); // mellan räknaren och stjärnraden
-  sky.innerHTML = `<svg width="${vw}" height="${groundY}" viewBox="0 0 ${vw} ${groundY}">
-    <circle cx="${sunX}" cy="${groundY * 0.32}" r="${9.5 * u}" fill="#ffe066" opacity=".3"/>
-    <circle cx="${sunX}" cy="${groundY * 0.32}" r="${7 * u}" fill="#ffe066"/>
-    ${[[0.27, 0.3, 1], [0.7, 0.5, 0.8], [0.93, 0.42, 0.9]].map(([x, y, s]) => `<g fill="#fff" opacity=".95" transform="translate(${vw * x},${groundY * y}) scale(${s * u})">
-      <ellipse cx="0" cy="0" rx="7" ry="4.5"/><ellipse cx="-6" cy="2" rx="5" ry="3.5"/><ellipse cx="6" cy="2" rx="5.5" ry="3.5"/></g>`).join('')}
-  </svg>`;
+  // --- Himmel, kullar och farmor och farfars hus ---
+  backdrop(root, (W, H) => {
+    const land = W > H, far = hill(W, H, groundY - 9 * u, 3 * u, 1.3, 1.1, ['#b9e3a8', '#93cf8d']), near = hill(W, H, groundY - 3 * u, 1.4 * u, 1.8, 3, ['#9ed891', '#7cc474']);
+    const hx = W * (land ? .43 : .42), T = (x, k, v) => tree(x, near.at(x) + 1.5 * u, k * u, v);
+    return toned(0, 0, W, groundY, ['#9fd8ff', '#e4f5ff']) + sun(W * (land ? .665 : .67), groundY * (land ? .32 : .43), 6 * u) + cloud(W * .28, groundY * .3, 20 * u) + cloud(W * .93, groundY * .44, 17 * u) + (land ? cloud(W * .74, groundY * .52, 14 * u) : '')
+      + far.svg + T(W * .22, 17, 3) + T(W * .7, 18, 3) + near.svg + T(hx - 21 * u, 20, 0) + (land ? house('farmor', hx, near.at(hx) + 2.4 * u, 21 * u) + T(hx + 22 * u, 17, 1) : T(W * .44, 22, 1)) + bush(W * .97, near.at(W * .97) + 3 * u, 14 * u);
+  });
 
   // --- Hålbotten (mörk jord bakom) ---
   const hole = layer('div', 'dig-hole', 1);
@@ -65,8 +66,9 @@ export default function start(root, ctx) {
     } while (tries < 200 && items.some(t => Math.hypot(t.x - x, t.y - y) < tSize * (tries < 120 ? 1.5 : 1.1)));
     const el = document.createElement('div');
     el.className = 'dig-treasure';
-    el.textContent = pick[i];
-    Object.assign(el.style, { left: x + 'px', top: y + 'px', fontSize: tSize * 0.85 + 'px', zIndex: 2 });
+    el.innerHTML = pic(pick[i]);
+    el.dataset.k = pick[i];
+    Object.assign(el.style, { left: x + 'px', top: y + 'px', width: tSize + 'px', height: tSize + 'px', zIndex: 2 });
     root.append(el);
     items.push({ el, x, y, r: tSize * 0.42, got: false, near: true });
   }
@@ -119,7 +121,7 @@ export default function start(root, ctx) {
   root.append(scene);
 
   // Lastbil (lokala enheter: 160 bred, ursprung nere till vänster på marken)
-  const kt = u * 0.22;
+  const slim = vw < vh, kt = u * (slim ? .2 : .22);
   const truckX = vw - 165 * kt - vw * 0.02, truckY = groundY + 1.5 * u;
   const bedL = truckX + 56 * kt, bedR = truckX + 160 * kt, bedTop = truckY - 85 * kt;
   scene.insertAdjacentHTML('beforeend', `<g transform="translate(${truckX},${truckY}) scale(${kt})"><g class="dig-truck">
@@ -127,46 +129,43 @@ export default function start(root, ctx) {
     <path d="M55 -32 L160 -32 L165 -86 L52 -86 Z" fill="#ff9f1c" stroke="#ff9f1c" stroke-width="8" stroke-linejoin="round"/>
     <path d="M62 -44 L153 -44 M60 -60 L156 -60 M58 -75 L158 -75" stroke="#f08a00" stroke-width="4" stroke-linecap="round"/>
     <rect x="3" y="-36" width="157" height="16" rx="7" fill="#3a6fd8"/>
-    <rect x="4" y="-82" width="48" height="52" rx="13" fill="#4d96ff"/>
-    <rect x="11" y="-75" width="32" height="22" rx="7" fill="#cdeeff"/>
-    <path d="M15 -71 L22 -71 L15 -60 Z" fill="#fff" opacity=".6"/>
+    <path d="M-2 -32 V-96 Q-2 -114 16 -114 H40 Q52 -114 52 -102 V-32Z" fill="#4d96ff"/><path d="M-2 -46 H52 V-32 H-2Z" fill="#2f74dd" opacity=".5"/>
+    <rect x="4" y="-107" width="42" height="42" rx="9" fill="#cdeeff"/>
+    ${seat('Farmor', 5, -106, 40)}
+    <path d="M9 -103 L18 -103 L9 -88 Z" fill="#fff" opacity=".5" pointer-events="none"/>
     <circle cx="6" cy="-40" r="4" fill="#ffe066"/>
     ${[30, 118, 142].map(cx => `<circle cx="${cx}" cy="-14" r="14" fill="#3d3d46"/><circle cx="${cx}" cy="-14" r="6" fill="#c9c9d2"/>`).join('')}
   </g></g>`);
+  // Spöket sitter bredvid lastbilen och tittar på
+  stand(root, 'Spöket', { x: truckX - 5 * u, foot: groundY + .6 * u, h: 27 * u });
   const heapEl = scene.querySelector('.dig-heap');
   const truckEl = scene.querySelector('.dig-truck');
 
   // Grävmaskin (lokala enheter: ca 112 bred, 108 hög)
-  const ke = u * 0.24;
+  const ke = u * (slim ? .22 : .24);
   const exY = groundY + 2 * u;
   const exMin = vw * 0.01, exMax = truckX - 118 * ke;
-  let exX = vw * 0.02;
+  // grävmaskinen vilar till höger om hemknappen när den annars skulle skymma farfar (på telefon)
+  const btn = Math.max(vh * .11, 70) + 2 * u, exHome = clamp(exY - 115 * ke < btn ? btn + 1.5 * u : vw * .02, exMin, exMax);
+  let exX = exHome;
   scene.insertAdjacentHTML('beforeend', `<g class="dig-ex"><g transform="scale(${ke})">
     <rect x="0" y="-24" width="112" height="24" rx="12" fill="#4a4a52"/>
     ${[16, 40, 64, 88].map(cx => `<circle cx="${cx}" cy="-12" r="7" fill="#9a9aa5"/><circle cx="${cx}" cy="-12" r="3" fill="#6b6b75"/>`).join('')}
     <rect x="6" y="-58" width="106" height="36" rx="12" fill="#ffc93c"/>
     <rect x="6" y="-34" width="106" height="12" rx="6" fill="#f0b020"/>
     <rect x="84" y="-74" width="7" height="18" rx="3" fill="#666"/>
-    <rect x="8" y="-106" width="60" height="56" rx="16" fill="#ffc93c"/>
-    <rect x="16" y="-98" width="44" height="38" rx="11" fill="#cdeeff"/>
-    <circle class="dig-beacon" cx="38" cy="-110" r="4.5" fill="#ff9f1c"/>
-    <g>
-      <circle cx="38" cy="-76" r="10.5" fill="#ffd7b5"/>
-      <path d="M27.5 -76 Q27 -61 38 -60 Q49 -61 48.5 -76 Q44 -70 38 -70 Q32 -70 27.5 -76 Z" fill="#d6d6d6"/>
-      <path d="M34.5 -68 Q38 -65.5 41.5 -68" stroke="#8a6a5a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-      <path d="M27 -79 Q27 -92 38 -92 Q49 -92 49 -79 Z" fill="#33363d"/>
-      <rect x="26" y="-81" width="24" height="5" rx="2.5" fill="#24262b"/>
-      <circle cx="34" cy="-75" r="1.4" fill="#333"/><circle cx="42" cy="-75" r="1.4" fill="#333"/>
-      <circle cx="38" cy="-72" r="2" fill="#f2b896"/>
-      <circle cx="31" cy="-71.5" r="2" fill="#ff9fb0" opacity=".5"/><circle cx="45" cy="-71.5" r="2" fill="#ff9fb0" opacity=".5"/>
-    </g>
-    <path d="M20 -94 L30 -94 L20 -80 Z" fill="#fff" opacity=".55"/>
+    <circle class="dig-beacon" cx="40" cy="-117" r="4.5" fill="#ff9f1c"/>
+    <rect x="6" y="-115" width="68" height="64" rx="15" fill="#ffc93c"/>
+    <rect x="14" y="-108" width="52" height="47" rx="10" fill="#cdeeff"/>
+    ${seat('Farfar', 17, -106, 45)}
+    <path d="M19 -103 L30 -103 L19 -87 Z" fill="#fff" opacity=".5" pointer-events="none"/>
     <circle cx="100" cy="-50" r="8" fill="#e0a800"/>
   </g></g>`);
   const exG = scene.querySelector('.dig-ex');
   const P = { x: 0, y: exY - 50 * ke };   // armens fäste (x följer maskinen)
   const placeEx = () => { P.x = exX + 100 * ke; exG.setAttribute('transform', `translate(${exX},${exY})`); };
   placeEx();
+  ride(scene, el => el.dataset.who === 'Farmor' && later(() => sfx.honk(), 350));
 
   const BOFF = 5.5 * u;   // skopans mitt under handleden
   // Armlängder: kort bom, lång sticka. Maskinen kör i sidled så armen når.
@@ -174,7 +173,8 @@ export default function start(root, ctx) {
   const R = (L1 + L2) * 0.85;   // armen är som snyggast lagom utsträckt
   const offX = ty => Math.max(15 * u, Math.sqrt(Math.max(0, R * R - (ty - BOFF - P.y) ** 2)));
   const armW = 4.2 * u;
-  scene.insertAdjacentHTML('beforeend', `<g class="dig-arm">
+  // armen ritas bakom hytten så att den aldrig skymmer farfar
+  exG.insertAdjacentHTML('beforebegin', `<g class="dig-arm">
     <line class="pist" stroke="#8d8d96" stroke-width="${1.3 * u}" stroke-linecap="round"/>
     <path class="seg-o" fill="none" stroke="#d99a00" stroke-width="${armW + 0.9 * u}" stroke-linecap="round" stroke-linejoin="round"/>
     <path class="seg" fill="none" stroke="#ffc93c" stroke-width="${armW}" stroke-linecap="round" stroke-linejoin="round"/>
@@ -189,7 +189,7 @@ export default function start(root, ctx) {
   const pist = scene.querySelector('.pist'), elb = scene.querySelector('.elb'), bucket = scene.querySelector('.bucket');
 
   // viloläge: skopan vid marken framför maskinen, eller ovanför flaket om skärmen är för smal
-  const rest = () => { const x = P.x + R * 0.8; return x < truckX - 6 * u ? { x, y: groundY - 2 * u } : { x: (bedL + bedR) / 2, y: bedTop - 6 * u }; };
+  const rest = () => { const x = P.x + R * 0.8; return x < truckX - 14 * u ? { x, y: groundY - 2 * u } : { x: (bedL + bedR) / 2, y: bedTop - 6 * u }; };
   const arm = { x: rest().x, y: rest().y, tx: rest().x, ty: rest().y, rot: 0 };
   let lastDrive = 0;
   let lastMove = 0;
@@ -325,7 +325,8 @@ export default function start(root, ctx) {
     el.style.zIndex = 6;
     burst(t.x, t.y, { n: 12, r: tSize * 0.9 });
     sfx.pling(found + 2);
-    say(TREASURES[el.textContent] + '!', null, true);
+    say(TREASURES[el.dataset.k] + '!', null, true);
+    later(() => cheer(root, found === goal), 900);
     const s = 0.62;
     const ex = bedL + (bedR - bedL) * (0.18 + (found % 4) * 0.21) + (Math.random() - 0.5) * 2 * u;
     const ey = bedTop - (3 + heap * 0.5) * u - Math.floor(found / 4) * 3 * u;
@@ -365,6 +366,7 @@ export default function start(root, ctx) {
 
   // --- Pekare ---
   function down(e) {
+    if (e.target.closest && e.target.closest('.crew, .crew-ride')) return; // man hälsar på någon, då ska skopan inte svepa dit
     e.preventDefault();
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     arm.tx = e.clientX; arm.ty = e.clientY; lastMove = performance.now();
@@ -391,7 +393,10 @@ export default function start(root, ctx) {
   let lastCheck = 0;
   function frame(now) {
     raf = requestAnimationFrame(frame);
-    if (!ptrs.size && now - lastMove > 1500) { const r = rest(); arm.tx = r.x; arm.ty = r.y; }
+    if (!ptrs.size && now - lastMove > 1500) {
+      if (Math.abs(exHome - exX) > .5 && exX < exHome) { exX += Math.min(exHome - exX, .6 * u); placeEx(); }
+      const r = rest(); arm.tx = r.x; arm.ty = r.y;
+    }
     // Kör maskinen mot fingret så armen räcker
     if (ptrs.size) {
       const want = clamp(arm.tx - offX(arm.ty) - 100 * ke, exMin, exMax);

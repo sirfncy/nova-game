@@ -4,6 +4,9 @@ import { makeDrag } from '../drag.js';
 import { sfx } from '../audio.js';
 import { burst, hearts } from '../fx.js';
 import { say } from '../extras.js';
+import { scene, at, oval, toned, hill, tree, cloud, sun, meadow } from '../scenes.js';
+import { stand, cheer } from '../crew.js';
+import { pic } from '../pics.js';
 
 const NUM = ['', 'En', 'Två', 'Tre', 'Fyra', 'Fem', 'Sex', 'Sju', 'Åtta', 'Nio', 'Tio'];
 // vedträ sett från änden: bark runt om och årsringar
@@ -14,7 +17,31 @@ const logSVG = (k = 0) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2
   <circle cx="${48 + k % 3 * 2}" cy="51" r="16" fill="none" stroke="#d2a466" stroke-width="3"/>
   <circle cx="${48 + k % 3 * 2}" cy="51" r="5" fill="#c58f50"/>
   <path d="M18 30 Q14 40 16 52" stroke="#5a3a20" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/></svg>`;
-const treeSVG = () => `<svg viewBox="0 0 120 200" xmlns="http://www.w3.org/2000/svg"><rect x="52" y="120" width="16" height="80" rx="5" fill="#8a5a3b"/><path d="M60 8 L100 80 H20Z M60 50 L108 130 H12Z" fill="#3f8f5e"/><path d="M60 8 L100 80 H60Z M60 50 L108 130 H60Z" fill="#000" opacity=".1"/></svg>`;
+// Vedboden: brädvägg längst in, stolpar, golv och ett tak med tegel
+function shedSVG(w, h) {
+  const r = Math.max(h * .16, w * .13), n = Math.round(w / 26), rows = 3;
+  const wall = Array.from({ length: n + 1 }, (_, i) => `<path d="M${w * i / n} 0 V${h}" stroke="#4c3122" stroke-width="2.4" opacity=".55"/>`).join('');
+  let tiles = '';
+  for (let k = 0; k < rows; k++) { const y0 = -r + r * 1.06 * k / rows, y1 = -r + r * 1.06 * (k + 1) / rows, m = Math.round(w / 34), f = t => w * (.07 - .17 * t), a0 = f(k / rows), a1 = f((k + 1) / rows);
+    for (let i = 0; i < m; i++) { const xa = a1 + (w - 2 * a1) * i / m, xb = a1 + (w - 2 * a1) * (i + 1) / m, ya = a0 + (w - 2 * a0) * i / m, yb = a0 + (w - 2 * a0) * (i + 1) / m; tiles += `<path d="M${ya} ${y0} H${yb} L${xb} ${y1} Q${(xa + xb) / 2} ${y1 + r * .16} ${xa} ${y1}Z" fill="${(i + k) % 2 ? '#c8483a' : '#d95b48'}"/>`; } }
+  const post = x => `<rect x="${x}" y="0" width="${w * .045 + 6}" height="${h}" rx="4" fill="#a9754c"/><rect x="${x + w * .026 + 4}" y="0" width="${w * .019 + 2}" height="${h}" rx="4" fill="#7c5236"/>`;
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" overflow="visible" xmlns="http://www.w3.org/2000/svg"><ellipse cx="${w / 2}" cy="${h + 6}" rx="${w * .58}" ry="${h * .035 + 5}" fill="#143a1c" opacity=".28"/>
+    <rect width="${w}" height="${h}" fill="#7a5238"/>${wall}<rect width="${w}" height="${h * .3}" fill="#2a1a12" opacity=".22"/><rect width="${w}" height="${h * .14}" fill="#2a1a12" opacity=".25"/>
+    ${post(-3)}${post(w - w * .045 - 3)}<rect x="-6" y="${h - 9}" width="${w + 12}" height="15" rx="6" fill="#8f6242"/><rect x="-6" y="${h - 9}" width="${w + 12}" height="5" rx="2.5" fill="#c08c60"/>${tiles}<path d="M${w * .07} ${-r} H${w * .93}" stroke="#a5382d" stroke-width="${r * .14}" stroke-linecap="round"/></svg>`;
+}
+
+// Gläntan i skogen: granar, kullar och en huggkubbe med yxa. hz = där gräset börjar, stump = [x, y, storlek]
+const glade = (hz, stump) => (W, H) => {
+  const u = H / 100, land = W > H, far = hill(W, H, hz - 6 * u, 2.8 * u, 1.3, 2.2, ['#bfe5c0', '#9fd4a2']), near = hill(W, H, hz - 1 * u, 1.3 * u, 1.7, .6, ['#97d78d', '#74c26e']);
+  const back = Array.from({ length: Math.round(W / (8 * u)) + 1 }, (_, i) => { const x = i * 8 * u + (i % 3) * 2 * u; return `<g opacity=".5">${tree(x, far.at(x) + 1.5 * u, (20 + i * 7 % 9) * u, 3)}</g>`; }).join('');
+  const T = land ? [[.015, 40, 3], [.12, 30, 0], [.225, 37, 3], [.34, 29, 1], [.44, 38, 3], [.55, 31, 0], [.985, 42, 3], [.9, 30, 1]] : [[.02, 32, 3], [.17, 25, 0], [.33, 29, 3], [.52, 25, 1], [.7, 30, 3], [.86, 25, 0], [1, 33, 3]];
+  const [sx, sy, k] = stump;
+  return toned(0, 0, W, hz + 4 * u, ['#a4daff', '#eef9e6']) + sun(W * (land ? .29 : .34), H * .12, 5.4 * u) + cloud(W * (land ? .44 : .62), H * .16, 20 * u, .9) + cloud(W * (land ? .66 : .9), H * .19, 16 * u, .8)
+    + far.svg + back + near.svg + T.map(([x, h, v]) => tree(W * x, near.at(W * x) + 2 * u, h * u, v)).join('') + toned(0, hz + 2 * u, W, H - hz, ['#8bd181', '#5fb35c']) + meadow(W * .01, W * .99, hz + 6 * u, H * .995, land ? 48 : 60, u)
+    + oval(sx, sy, k * .62, k * .12, '#143a1c', .25) + `<path d="M${sx - k * .42} ${sy - k * .5} L${sx - k * .5} ${sy} Q${sx} ${sy + k * .13} ${sx + k * .5} ${sy} L${sx + k * .42} ${sy - k * .5}Z" fill="#7d5636"/><path d="M${sx + k * .1} ${sy - k * .5} L${sx + k * .14} ${sy + k * .06} Q${sx + k * .36} ${sy + k * .05} ${sx + k * .5} ${sy} L${sx + k * .42} ${sy - k * .5}Z" fill="#5f3f28" opacity=".7"/>` + oval(sx, sy - k * .5, k * .42, k * .13, '#f0cf98') + oval(sx, sy - k * .5, k * .27, k * .08, '#dcb377') + oval(sx, sy - k * .5, k * .14, k * .04, '#f0cf98')
+    + `<g transform="translate(${sx} ${sy - k * .52}) rotate(24)"><rect x="${-k * .035}" y="${-k * .98}" width="${k * .085}" height="${k * .96}" rx="${k * .04}" fill="#c98f52"/><path d="M${-k * .2} ${-k * .24} Q${-k * .04} ${-k * .2} ${k * .1} ${-k * .22} L${k * .1} ${-k * .02} Q${-k * .06} ${k * .04} ${-k * .24} ${k * .05} Q${-k * .28} ${-k * .1} ${-k * .2} ${-k * .24}Z" fill="#b7c2cf"/><path d="M${-k * .2} ${-k * .24} Q${-k * .28} ${-k * .1} ${-k * .24} ${k * .05} L${-k * .17} ${k * .035} Q${-k * .2} ${-k * .1} ${-k * .14} ${-k * .22}Z" fill="#eef3f7"/></g>`
+    + [[-.75, .02], [.8, -.05], [.62, .12], [-.6, .14]].map(([a, b], i) => `<rect x="${sx + a * k}" y="${sy + b * k}" width="${k * .15}" height="${k * .05}" rx="${k * .02}" fill="#f0cf98" transform="rotate(${i * 50 - 30} ${sx + a * k} ${sy + b * k})"/>`).join('') + (land ? at(pic('mushroom'), W * .945, H * .885, 7 * u, 7 * u) + at(pic('mushroom'), W * .975, H * .915, 5 * u, 5 * u) : '');
+};
 
 export default function start(root, ctx) {
   const lv = Math.max(0, Math.min(5, ctx.level || 0));
@@ -38,11 +65,13 @@ export default function start(root, ctx) {
 
   // bakgrund: skog, mark och vedbod med tak
   const shedW = base * s * 1.02 + s * 1.2, roofY = pileTop - s * .9;
-  root.innerHTML = `<div class="wd-sky"></div>
-    <div class="wd-trees" style="top:0;height:${horizon + vh * .03}px">${[8, 22, 40, 58, 80, 94].map((x, i) => `<i style="left:${x}%;height:${[38, 46, 34, 50, 40, 44][i]}vh">${treeSVG()}</i>`).join('')}</div>
-    <div class="wd-ground" style="top:${horizon}px"></div>
-    <div class="wd-shed" style="left:${shedCx - shedW / 2}px;width:${shedW}px;top:${roofY}px;height:${groundY - roofY}px"><b class="wd-roof"></b><i class="wd-post l"></i><i class="wd-post r"></i></div>`;
+  root.innerHTML = `<div class="wd-shed" style="left:${shedCx - shedW / 2}px;width:${shedW}px;top:${roofY}px;height:${groundY - roofY}px">${shedSVG(shedW, groundY - roofY)}</div>`;
+  scene(root, glade(horizon, land ? [vw * .245, vh * .6, vh * .13] : [vw * .87, vh * .545, vh * .075]));
   const shed = root.querySelector('.wd-shed');
+  // Pappa har huggit veden och hunden Echo tittar på
+  const h = Math.min(vh * (land ? .46 : .3), vw * .42);
+  stand(root, 'Pappa', land ? { x: vw * .125, foot: vh * .66, h, z: 0 } : { x: vw * .135, foot: groundY + vh * .02, h, z: 3 });
+  stand(root, 'Echo', land ? { x: vw * .36, foot: vh * .6, h: h * .9, z: 0 } : { x: vw * .9, foot: groundY + vh * .015, h, z: 2 });
   slots.forEach(p => {
     const d = document.createElement('div');
     d.className = 'wd-slot';
@@ -59,6 +88,8 @@ export default function start(root, ctx) {
 
   // vedträn utspridda på gräset (till vänster, eller nedtill i stående läge), var och en i sin ruta så de inte täcker varandra
   const area = land ? { x0: vw * .03, x1: shedCx - shedW / 2 - s * .3, y0: horizon + s * .15, y1: vh * .97 } : { x0: vw * .03, x1: vw * .97, y0: groundY + s * .3, y1: vh * .98 };
+  // liggande skärm: så långt ner som möjligt, så att pappa, kubben och hunden syns
+  if (land) area.y0 = Math.max(area.y0, area.y1 - Math.max(2, Math.ceil(n / Math.max(1, Math.floor((area.x1 - area.x0) / (s * 1.08))))) * s * 1.08);
   const aw = area.x1 - area.x0, ah = area.y1 - area.y0;
   let cols = Math.max(1, Math.floor(aw / (s * 1.08))), nr = Math.max(1, Math.floor(ah / (s * 1.02)));
   while (cols * nr < n) { if (aw / (cols + 1) > ah / (nr + 1)) cols++; else nr++; }
@@ -93,6 +124,7 @@ export default function start(root, ctx) {
           sfx.knock && sfx.knock();
           burst(p.x + s / 2, p.y + s / 2, { n: 8, r: s * .6, colors: ['#d2a466', '#8a5a34', '#fff'] });
           say(NUM[placed] + '!', null, true);
+          cheer(root, placed === n);
           if (placed === n) {
             done = true;
             later(() => { hearts(shedCx, pileTop); say('Vilken fin vedtrave!', null, true); }, 450);
