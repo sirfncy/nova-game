@@ -5,7 +5,7 @@ Ren HTML/JS (inga byggsteg, inga beroenden). Fungerar offline när den sparats p
 
 ## Köra lokalt
 ```bash
-cd "/Users/emilseres/Projekt/Nova" && python3 -m http.server 5173
+cd "/Users/emilseres/Projekt/nova-game" && python3 -m http.server 5173
 ```
 Öppna http://localhost:5173. (Service workern cachar: efter ändringar, ladda om två gånger.)
 
