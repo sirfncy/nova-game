@@ -1,6 +1,6 @@
 import { sfx } from '../audio.js';
 import { burst } from '../fx.js';
-import { say } from '../extras.js';
+import { say, sayNext } from '../extras.js';
 import { personSVG } from '../art.js';
 import { scene, box, oval, hill, toned, tone } from '../scenes.js';
 import { who } from '../crew.js';
@@ -89,7 +89,7 @@ export default function start(root, ctx) {
       setTimeout(() => bu.remove(), 1100);
       found++;
       say(home[i] ? `Bu! ${home[i]}!` : 'Bu!', null, true);
-      if (found === n) setTimeout(() => { say('Du hittade alla spöken!', null, true); sfx.giggle(); ctx.win({ exit: true }); }, 700);
+      if (found === n) setTimeout(() => { sayNext('Du hittade alla spöken!'); sfx.giggle(); ctx.win({ exit: true }); }, 700);
     });
   }
 }

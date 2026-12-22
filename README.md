@@ -14,7 +14,7 @@ Det är bara statiska filer. Dra hela mappen till Netlify Drop, Cloudflare Pages
 
 ## Spara på iPad
 Safari → öppna adressen → Dela → **Lägg till på hemskärmen**. Då startar den i helskärm.
-Tips: **Guidad åtkomst** (Inställningar → Hjälpmedel) låser iPaden i appen så dottern inte hamnar på hemskärmen. Ljud: ringreglaget/tyst läge på iPad kan stänga av webbljud.
+Tips: **Guidad åtkomst** (Inställningar → Hjälpmedel) låser iPaden i appen så dottern inte hamnar på hemskärmen. Ljud: är iPaden i tyst läge hörs varken rösten eller ljudeffekterna.
 
 ## Lägga in egna bilder (`js/data.js`)
 | Fält | Vad | Exempel |
@@ -28,10 +28,10 @@ Tips: **Guidad åtkomst** (Inställningar → Hjälpmedel) låser iPaden i appen
 | `basement` | personer i källaren (lucka i golvet; datorer, spel, godis). Den första i listan sitter i spelstolen | Josefin och Jonatans hus |
 | `puzzle: {cols, rows}` | pusslets storlek, standard 2×2 | |
 
-Lägg även nya filer i `FILES` i `sw.js` och höj `CACHE`-versionen, så de funkar offline.
+Lägger du till en person eller byter namn: spela in namnet också (se *Rösten* längre ner). Lägg även nya filer i `FILES` i `sw.js` och höj `CACHE`-versionen, så de funkar offline.
 
 ## Struktur
-- `js/main.js` gata, knackning, rum, spelstart · `js/art.js` + `js/art2.js` all SVG-grafik (husen efter foton, fordon, möbler) · `js/audio.js` syntade ljud
+- `js/main.js` gata, knackning, rum, spelstart · `js/art.js` + `js/art2.js` all SVG-grafik (husen efter foton, fordon, möbler) · `js/audio.js` syntade ljudeffekter · `js/voice.js` rösten
 - På gatan ska alla figurer alltid gå att ta upp: de ligger framför allt som står stilla (hus, spel, pooler, parkerade bilar), de små framför de stora. Bara det som kör åker framför dem. Lagren står beskrivna ovanför `#street` i `css/style.css`.
 - Mörka rum: när lampan är släckt kommer ljuset från månen i fönstret (i källaren från datorn, på vinden från luckan), se `layoutFamily` i `js/main.js`.
 - `js/edges.js` + `css/edges.css` gatans ändar: havet längst till vänster (båt, fiskar, krabba; figurer kan bada) och skogen längst till höger (rådjur, igelkott, fåglar)
@@ -57,7 +57,11 @@ Lägg även nya filer i `FILES` i `sw.js` och höj `CACHE`-versionen, så de fun
 - Bara i spelmenyn: memory (`js/games/memory.js`, hitta par – varannan nivå familjens ansikten, varannan djur), måla (`js/games/paint.js`, välj färg och tryck på bildens delar; två bilder per nivå; när allt är målat kommer nästa bild av sig själv) och skuggspel (`js/games/shadows.js`, dra djuret till sin skugga).
 - Biltvätten: den rena bilen kör iväg åt höger och nästa smutsiga bil rullar in från vänster.
 - Kortare paus mellan nivåerna (cirka 1 sekund). När det snöar lägger sig snö på hustak, kullar, träd, buskar och i skogen (`roofSnow`/`edgeSnow` i `js/art.js`).
-- Rösten (`say` i `js/extras.js`) väljer den bästa svenska rösten (förbättrad/premium först) och väcks av första trycket på iPad.
+- Rösten: allt som spelet säger är inspelat i förväg och ligger i `assets/rost.bin`. `say` i `js/extras.js` spelar upp det genom `js/voice.js`, och ljudeffekterna dämpas så länge rösten pratar. Webbläsarens egen röst är bara reserv, om en text saknar inspelning.
+  - `say(text, null, true)` avbryter det som sägs (för svar på tryck). `sayNext(text)` väntar tills rösten har talat till punkt (för det spelet säger av sig självt).
+  - **Ny eller ändrad text i spelet?** Skriv in den i `FRASER` i `verktyg/fraser.py` och spela in med `verktyg/rost.py` (hur man gör står överst i filen, `--bara ord` spelar bara in det som behövs). På localhost varnar konsolen när en text saknar inspelning.
+  - **Sägs ett namn fel?** Ändra uttalet i `UTTAL` i `verktyg/fraser.py` och spela in fraserna med det namnet igen.
+  - Rösten är Kungliga bibliotekets svenska röst (KBLab, tränad på NST:s inspelningar, fri att använda: CC0), gjord med talprogrammet [Piper](https://pypi.org/project/piper-tts/). I original är den en mycket mörk mansröst; `rost.py` gör den ljusare och livligare (`HOJD`, `KROPP`, `MELODI`).
 - Lekplatser ute i byn (knappar med en stjärna på gatan, `spot()` i `js/main.js`), tillbaka-knappen går ut på gatan igen:
   - Vid stranden: fiska (`js/games/fish.js`) – tryck på fiskarna så hoppar de i hinken, rösten räknar
   - Vid mormors äppelträd: plocka äpplen (`js/games/apples.js`) – dra äpplena till korgen; senare nivåer har fler äpplen i olika färger (alla ska i korgen)

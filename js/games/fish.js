@@ -1,7 +1,7 @@
 // Fiska vid bryggan: fiskar simmar i havet – tryck på en fisk så hoppar den upp i hinken. Rösten räknar.
 import { sfx } from '../audio.js';
 import { burst } from '../fx.js';
-import { say, colorName } from '../extras.js';
+import { say, sayNext, colorName } from '../extras.js';
 import { scene, at, box, oval, toned, cloud, sun } from '../scenes.js';
 import { stand, thing, cheer } from '../crew.js';
 import { pic } from '../pics.js';
@@ -110,6 +110,7 @@ export default function start(root, ctx) {
 
   function catchFish(f) {
     if (f.gone || done) return;
+    if (caught >= GOAL) { sfx.splash(); return; } // de sista är redan på väg till hinken
     f.gone = true;
     const r = f.el.getBoundingClientRect(), b = bucket.getBoundingClientRect(), rr = root.getBoundingClientRect();
     sfx.splash();
@@ -134,7 +135,7 @@ export default function start(root, ctx) {
       say(NUM[n] + '!', null, true);
       if (n >= GOAL) {
         done = true;
-        later(() => say(NUM[n] + ' fiskar!', null, true), 450);
+        later(() => sayNext(NUM[n] + ' fiskar!'), 450);
         later(() => ctx.win({ exit: true }), 1000);
       } else later(() => spawn(SWIM), 400);
     }, 900);
@@ -142,6 +143,6 @@ export default function start(root, ctx) {
 
   for (let i = 0; i < SWIM; i++) spawn(i, true);
   raf = requestAnimationFrame(tick);
-  later(() => say(lv === 0 ? 'Fiska! Tryck på fiskarna.' : 'Fånga ' + NUM[GOAL].toLowerCase() + ' fiskar!', null, true), 500);
+  later(() => sayNext(lv === 0 ? 'Fiska! Tryck på fiskarna.' : 'Fånga ' + NUM[GOAL].toLowerCase() + ' fiskar!'), 500);
   return () => { cancelAnimationFrame(raf); timers.forEach(clearTimeout); };
 }

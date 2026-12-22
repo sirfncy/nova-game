@@ -1,6 +1,7 @@
 // Extra liv i byn: dag och natt, regn med pölar, åska och regnbåge, djur som vandrar förbi,
 // en röst som säger namnen och tomtens paket.
 import { sfx } from './audio.js';
+import { play, hush, recorded } from './voice.js';
 import { burst, confetti, hearts } from './fx.js';
 import { pic } from './pics.js';
 import { SEA_EDGE, SHORE_LAND, WOODS_VH, WOODS_ROAD } from './edges.js';
@@ -246,6 +247,7 @@ function walkBy() {
 }
 
 // ---------- En röst säger vad man trycker på ----------
+// Allt är inspelat (voice.js). Webbläsarens egen röst är bara reserv: innan inspelningarna har laddats, eller om en ny text saknar inspelning.
 let svVoice = null, lastSaid = '', lastAt = 0, live = null, unlocked = false;
 // Välj den bästa svenska rösten: förbättrade/premium/naturliga röster först, aldrig de små "compact"-rösterna
 function voiceScore(v) {
@@ -267,11 +269,18 @@ function findVoice() {
 }
 // Städa texten (inga dubbla mellanslag)
 const fixText = t => String(t).replace(/\s+/g, ' ').trim();
-export function say(text, onend, force) {
-  if (!text || !('speechSynthesis' in window)) { onend && setTimeout(onend, 300); return; }
+export function say(text, onend, force, wait) {
+  if (!text) { onend && setTimeout(onend, 300); return; }
   const now = Date.now();
   if (!force && text === lastSaid && now - lastAt < 1500) return; // inte samma namn om och om igen
   lastSaid = text; lastAt = now;
+  if (!play(text, onend, () => speak(text, onend), wait)) speak(text, onend);
+}
+// För det som spelet säger av sig självt: vänta tills rösten har talat till punkt, så att inte "Bu! Einar!" klipps av "Du hittade alla spöken!"
+export const sayNext = text => say(text, null, true, true);
+function speak(text, onend) {
+  if (!('speechSynthesis' in window)) { onend && setTimeout(onend, 300); return; }
+  hush();
   if (!svVoice) findVoice();
   const u = new SpeechSynthesisUtterance(fixText(text));
   u.lang = svVoice ? svVoice.lang : 'sv-SE'; if (svVoice) u.voice = svVoice;
@@ -286,9 +295,9 @@ export function say(text, onend, force) {
   if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(() => speechSynthesis.speak(u), 60); }
   else speechSynthesis.speak(u);
 }
-// iPad: rösten måste "väckas" av ett första tryck, annars hörs inte första ordet
+// iPad: webbläsarens röst måste "väckas" av ett första tryck, annars hörs inte första ordet
 function unlockVoice() {
-  if (unlocked || !('speechSynthesis' in window)) return;
+  if (unlocked || recorded()) return;
   unlocked = true;
   try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'sv-SE'; speechSynthesis.speak(u); } catch (e) {}
   findVoice();
@@ -320,12 +329,13 @@ export function colorName(c) {
   return 'Rosa';
 }
 function voice() {
-  if (!('speechSynthesis' in window)) return;
-  findVoice();
-  speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', findVoice);
-  addEventListener('pointerdown', unlockVoice, { once: true, capture: true });
+  if ('speechSynthesis' in window) {
+    findVoice();
+    speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', findVoice);
+    addEventListener('pointerdown', unlockVoice, { once: true, capture: true });
+  }
   document.addEventListener('tap', e => {
-    const t = e.target.closest && e.target.closest('.fig, .critter, .wr-person, .cow, .horse, .pet, .walker:not(.w-anka), .xmas, .mfig, .car, .driveby, .balloon');
+    const t = e.target.closest && e.target.closest('.fig, .critter, .wr-person, .cow, .horse, .pet, .walker:not(.w-anka), .xmas, .car, .driveby, .balloon');
     if (!t) return;
     say(t.dataset.say || (t._person && t._person.name) || t.getAttribute('aria-label'));
   });

@@ -2,7 +2,7 @@
 // Högre nivåer: fler buskar, och bakom några finns bara en fjäril.
 import { sfx } from '../audio.js';
 import { burst, hearts } from '../fx.js';
-import { say } from '../extras.js';
+import { say, sayNext } from '../extras.js';
 import { personSVG } from '../art.js';
 import { scene, at, toned, hill, tree, cloud, sun, meadow } from '../scenes.js';
 import { who } from '../crew.js';
@@ -85,11 +85,11 @@ export default function start(root, ctx) {
     found++;
     if (found >= hidden.length) {
       done = true;
-      later(() => { hearts(innerWidth / 2, innerHeight * .4); say('Du hittade alla!', null, true); }, 1300);
+      later(() => { hearts(innerWidth / 2, innerHeight * .4); sayNext('Du hittade alla!'); }, 1300);
       later(() => ctx.win({ exit: true }), 1900);
     }
   }
 
-  later(() => say(BUSHES - EMPTY === 1 ? 'Vem gömmer sig?' : 'Vilka gömmer sig i buskarna?', null, true), 500);
+  later(() => sayNext(BUSHES - EMPTY === 1 ? 'Vem gömmer sig?' : 'Vilka gömmer sig i buskarna?'), 500);
   return () => timers.forEach(clearTimeout);
 }

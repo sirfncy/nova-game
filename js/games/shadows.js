@@ -2,7 +2,7 @@
 import { makeDrag } from '../drag.js';
 import { sfx } from '../audio.js';
 import { burst, hearts } from '../fx.js';
-import { say } from '../extras.js';
+import { say, sayNext } from '../extras.js';
 import { personSVG } from '../art.js';
 import { scene, box, oval, toned, planks } from '../scenes.js';
 import { stand, who, cheer } from '../crew.js';
@@ -90,7 +90,7 @@ export default function start(root, ctx) {
           say(t.name + '!', null, true);
           cheer(root, done + 1 === n);
           if (++done === n) {
-            later(() => { hearts(vw / 2, topY); say('Alla hittade sin skugga!', null, true); }, 600);
+            later(() => { hearts(vw / 2, topY); sayNext('Alla hittade sin skugga!'); }, 600);
             later(() => ctx.win({ exit: true }), 1500);
           }
         } else {
@@ -101,6 +101,6 @@ export default function start(root, ctx) {
       }
     });
   });
-  later(() => say('Var är skuggan?', null, true), 500);
+  later(() => sayNext('Var är skuggan?'), 500);
   return () => timers.forEach(clearTimeout);
 }

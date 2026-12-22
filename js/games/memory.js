@@ -1,7 +1,7 @@
 // Memory på en picknickfilt, tillsammans med Nova, Evelin och Kåda: vänd två kort i taget och hitta paren. Varannan nivå är det familjens ansikten, varannan djur. Rösten säger vem det är.
 import { sfx } from '../audio.js';
 import { burst, hearts } from '../fx.js';
-import { say } from '../extras.js';
+import { say, sayNext } from '../extras.js';
 import { HOUSES } from '../data.js';
 import { personSVG } from '../art.js';
 import { scene, box, toned, hill, tree, cloud, sun, meadow } from '../scenes.js';
@@ -100,7 +100,7 @@ export default function start(root, ctx) {
           found++;
           cheer(root, found === pairs);
           if (found === pairs) {
-            later(() => { hearts(vw / 2, vh * .4); say('Du hittade alla par!', null, true); }, 700);
+            later(() => { hearts(vw / 2, vh * .4); sayNext('Du hittade alla par!'); }, 700);
             later(() => ctx.win({ exit: true }), 1500);
           }
         }, 350);
@@ -110,6 +110,6 @@ export default function start(root, ctx) {
       }
     });
   });
-  later(() => say('Hitta två som är lika!', null, true), 500);
+  later(() => sayNext('Hitta två som är lika!'), 500);
   return () => timers.forEach(clearTimeout);
 }

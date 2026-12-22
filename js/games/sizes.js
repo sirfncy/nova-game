@@ -3,7 +3,7 @@
 import { makeDrag } from '../drag.js';
 import { sfx } from '../audio.js';
 import { burst } from '../fx.js';
-import { say } from '../extras.js';
+import { say, sayNext } from '../extras.js';
 import { scene, box, oval, toned, planks, shelf, bunting } from '../scenes.js';
 import { stand, cheer } from '../crew.js';
 import { pic } from '../pics.js';
@@ -91,7 +91,7 @@ export default function start(root, ctx) {
           say(it.big ? 'Stor!' : 'Liten!', null, true);
           restart(right, 'gulp');
           cheer(root, left === 1);
-          if (--left === 0) later(() => { say('Bra sorterat!', null, true); ctx.win({ exit: true }); }, 600);
+          if (--left === 0) later(() => { sayNext('Bra sorterat!'); ctx.win({ exit: true }); }, 600);
         } else {
           if (inBox(wrong)) { sfx.bonk(); say(it.big ? 'Den är stor' : 'Den är liten', null, true); restart(wrong, 'nope'); }
           el.classList.add('snap');
@@ -100,7 +100,7 @@ export default function start(root, ctx) {
       }
     });
   });
-  later(() => say('Stor och liten', null, true), 500);
-  return () => { timers.forEach(clearTimeout); timers.clear(); if ('speechSynthesis' in window) speechSynthesis.cancel(); };
+  later(() => sayNext('Stor och liten'), 500);
+  return () => { timers.forEach(clearTimeout); timers.clear(); };
 }
 function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }

@@ -3,7 +3,7 @@
 import { makeDrag } from '../drag.js';
 import { sfx } from '../audio.js';
 import { burst, hearts } from '../fx.js';
-import { say } from '../extras.js';
+import { say, sayNext } from '../extras.js';
 import { scene, at, oval, toned, hill, tree, cloud, sun, meadow } from '../scenes.js';
 import { stand, cheer } from '../crew.js';
 import { pic } from '../pics.js';
@@ -129,7 +129,7 @@ export default function start(root, ctx) {
           cheer(root, placed === n);
           if (placed === n) {
             done = true;
-            later(() => { hearts(shedCx, pileTop); say('Vilken fin vedtrave!', null, true); }, 450);
+            later(() => { hearts(shedCx, pileTop); sayNext('Vilken fin vedtrave!'); }, 450);
             later(() => ctx.win({ exit: true }), 1300);
           }
         } else {
@@ -140,6 +140,6 @@ export default function start(root, ctx) {
       }
     });
   }
-  later(() => say('Lägg veden i vedboden!', null, true), 500);
+  later(() => sayNext('Lägg veden i vedboden!'), 500);
   return () => timers.forEach(clearTimeout);
 }

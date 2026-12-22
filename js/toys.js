@@ -47,7 +47,9 @@ function train(room, fam, api) {
     // ut till höger, nya passagerare hoppar på, och in från vänster igen
     t.animate([{ translate: '0px' }, { translate: `${-W * .015}px`, offset: .15 }, { translate: `${W - x + w * .1}px` }], { duration: 1500, easing: 'cubic-bezier(.5,0,.8,.5)', fill: 'forwards' });
     api.later(() => {
-      const a = pick(PASSENGERS), b = pick(PASSENGERS.filter(p => p !== a));
+      // två olika passagerare, alltid i samma ordning som i PASSENGERS: rösten är inspelad för varje sådant par
+      const i = Math.random() * PASSENGERS.length | 0, j = (i + 1 + (Math.random() * (PASSENGERS.length - 1) | 0)) % PASSENGERS.length;
+      const b = PASSENGERS[Math.min(i, j)], a = PASSENGERS[Math.max(i, j)];
       t.querySelectorAll('.tr-p').forEach((el, i) => { el.innerHTML = passenger([a, b][i][0], +el.dataset.x); });
       const back = t.animate([{ translate: `${-x - w * 1.1}px` }, { translate: '0px' }], { duration: 1900, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'forwards' });
       say(`Nu åker ${b[1]} och ${a[1]} tåg!`, null, true);

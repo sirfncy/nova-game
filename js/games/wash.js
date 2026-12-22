@@ -2,7 +2,7 @@
 // När bilen är ren sköljs den, glittrar och kör iväg åt höger – nästa bil rullar in från vänster. Rösten säger bilens färg.
 import { sfx } from '../audio.js';
 import { burst, hearts } from '../fx.js';
-import { say, colorName } from '../extras.js';
+import { say, sayNext, colorName } from '../extras.js';
 import * as art from '../art.js';
 import { scene, box, oval, toned, cloud, sun } from '../scenes.js';
 import { seat, ride, cheer } from '../crew.js';
@@ -106,7 +106,7 @@ export default function start(root, ctx) {
       car.classList.add('shine');
       const r = car.getBoundingClientRect();
       hearts(r.left + r.width / 2, r.top);
-      say(colorName(color) + ' bil, ren och fin!', null, true);
+      sayNext(colorName(color) + ' bil, ren och fin!');
       cheer(root, true);
     }, 900);
     // den rena bilen kör iväg åt höger
@@ -126,7 +126,7 @@ export default function start(root, ctx) {
   addEventListener('pointermove', onMove);
   addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
 
-  later(() => say('Bilen är smutsig! Tvätta den!', null, true), 1000);
+  later(() => sayNext('Bilen är smutsig! Tvätta den!'), 1000);
   return () => {
     timers.forEach(clearTimeout);
     removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp);

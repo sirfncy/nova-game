@@ -2,7 +2,7 @@
 // Högre nivåer: fler äpplen, i olika färger (alla ska i korgen).
 import { sfx } from '../audio.js';
 import { burst, hearts } from '../fx.js';
-import { say } from '../extras.js';
+import { say, sayNext } from '../extras.js';
 import { scene, oval, toned, hill, tree, cloud, sun, fence, meadow } from '../scenes.js';
 import { stand, cheer } from '../crew.js';
 
@@ -140,12 +140,12 @@ export default function start(root, ctx) {
       if (n >= total) {
         done = true;
         hearts(b.left + b.width / 2, b.top);
-        later(() => say(NUM[n] + ' äpplen!', null, true), 450);
+        later(() => sayNext(NUM[n] + ' äpplen!'), 450);
         later(() => ctx.win({ exit: true }), 1100);
       }
     }, 350);
   }
 
-  later(() => say('Dra äpplena till korgen!', null, true), 500);
+  later(() => sayNext('Dra äpplena till korgen!'), 500);
   return () => timers.forEach(clearTimeout);
 }

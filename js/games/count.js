@@ -13,6 +13,7 @@ import { behind, fits, cheer } from '../crew.js';
 import { pic, face } from '../pics.js';
 // Rösten räknar högt
 const NUM = ['', 'En', 'Två', 'Tre', 'Fyra', 'Fem', 'Sex', 'Sju', 'Åtta', 'Nio', 'Tio'];
+const BEAT = 600; // takten när rösten räknar upp sakerna (de snabba siffrorna är högst .56 s)
 
 // Ladda spelets egen CSS om index.html inte redan länkar den.
 function ensureCSS() {
@@ -207,11 +208,11 @@ export default function start(root, ctx) {
               const b = it.firstElementChild;
               b.classList.remove('cnt-hop'); void b.offsetWidth; b.classList.add('cnt-jump');
               sfx.pling(k);
-              say(NUM[k + 1], null, true);
-            }, 150 + k * 420);
+              say(NUM[k + 1] + ',', null, true); // med komma: de snabba siffrorna
+            }, 150 + k * BEAT);
           });
-          later(() => { thing.sound(); hearts(vw / 2, y0 + s * 0.4); }, 250 + n * 420);
-          later(roundDone, Math.max(0, n * 420 - 900)); // låt rösten räkna klart först
+          later(() => { thing.sound(); hearts(vw / 2, y0 + s * 0.4); }, 250 + n * BEAT);
+          later(roundDone, Math.max(0, n * BEAT - 900)); // låt rösten räkna klart först
         } else {
           sfx.bonk();
           c.classList.remove('cnt-wobble'); void c.offsetWidth; c.classList.add('cnt-wobble');

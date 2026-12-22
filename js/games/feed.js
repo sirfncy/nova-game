@@ -2,7 +2,7 @@
 import { makeDrag } from '../drag.js';
 import { sfx, tone } from '../audio.js';
 import { burst, hearts } from '../fx.js';
-import { say } from '../extras.js';
+import { say, sayNext } from '../extras.js';
 import { ANIMALS as FARM, eyes, happy, cheeks } from '../pics.js';
 import { scene, toned, hill, tree, bush, meadow } from '../scenes.js';
 import { stand, cheer } from '../crew.js';
@@ -258,7 +258,7 @@ export default function start(root, ctx) {
 
   function full(a) {
     a.el.classList.add('feed-full');
-    later(() => say(FULL_SV[a.k], null, true), 350); // efter djurets eget läte
+    later(() => sayNext(FULL_SV[a.k]), 350); // efter djurets eget läte
     later(() => a.el.classList.add('feed-sleep'), 650);
     const z = document.createElement('div');
     z.className = 'feed-zzz';

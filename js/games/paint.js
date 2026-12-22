@@ -2,7 +2,7 @@
 // När allt är målat hoppar spelet vidare till nästa bild av sig självt.
 import { sfx } from '../audio.js';
 import { burst, hearts } from '../fx.js';
-import { say } from '../extras.js';
+import { say, sayNext } from '../extras.js';
 import { scene, box, oval, toned, planks } from '../scenes.js';
 import { stand, cheer } from '../crew.js';
 
@@ -115,10 +115,10 @@ export default function start(root, ctx) {
     if (!done && filled.size === parts.length) {
       done = true;
       const r = root.querySelector('.pt-canvas').getBoundingClientRect();
-      later(() => { hearts(r.left + r.width / 2, r.top + r.height * .3); say(name, null, true); cheer(root, true); }, 400);
+      later(() => { hearts(r.left + r.width / 2, r.top + r.height * .3); sayNext(name); cheer(root, true); }, 400);
       later(() => ctx.win({ exit: true }), 1100);
     }
   }));
-  later(() => say('Välj en färg och måla!', null, true), 500);
+  later(() => sayNext('Välj en färg och måla!'), 500);
   return () => timers.forEach(clearTimeout);
 }

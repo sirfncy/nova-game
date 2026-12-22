@@ -599,7 +599,7 @@ Object.values(FAMILY).forEach(p => {
     };
     const up = ev => { clearTimeout(hold); b.removeEventListener('pointermove', mv); b.removeEventListener('pointerup', up); b.removeEventListener('pointercancel', up); ghost.remove(); figMenu.classList.remove('dim');
       if (mode === 'scroll' || ev.type === 'pointercancel') return;
-      spawnFigure(p, mode === 'dragging' ? ev.clientX : innerWidth / 2); figMenu.hidden = true; };
+      spawnFigure(p, mode === 'dragging' ? ev.clientX : innerWidth / 2); say(p.name); figMenu.hidden = true; };
     b.addEventListener('pointermove', mv); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
   });
   figMenu.append(b);

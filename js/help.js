@@ -1,7 +1,7 @@
 // Hjälp när man fastnar: rör man inget på en stund kommer en hand och visar nästa steg (tryck, dra eller gnugga).
 // Varje spel har en rad i HELP: vad rösten säger och vad handen ska visa, läst direkt ur spelets element.
 // Lägger man till ett nytt spel, eller byter klassnamn i ett spel, ska raden här följa med.
-import { say } from './extras.js';
+import { sayNext } from './extras.js';
 
 const WAIT = 6000, AGAIN = 5000; // ms utan tryck innan handen kommer, och mellan visningarna
 const vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.right > 40 && r.left < innerWidth - 40 && r.bottom > 40 && r.top < innerHeight - 20; };
@@ -50,7 +50,7 @@ export function startHelp(game, root, level) {
   if (!h) return () => {};
   const $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
   let next = Date.now() + WAIT, hand = null, raf = 0, end = 0, told = false, intro = 0;
-  if (h.intro && !level) intro = setTimeout(() => say(h.say, null, true), 500);
+  if (h.intro && !level) intro = setTimeout(() => sayNext(h.say), 500);
 
   const hide = () => { cancelAnimationFrame(raf); clearTimeout(end); if (hand) hand.remove(); hand = null; };
   const touched = () => { next = Date.now() + WAIT; hide(); };
@@ -81,7 +81,7 @@ export function startHelp(game, root, level) {
     };
     frame(t0);
     end = setTimeout(() => { hide(); next = Date.now() + AGAIN; }, dur);
-    if (!told && h.say) { told = true; say(h.say, null, true); } // bara en gång per nivå, så det inte tjatar
+    if (!told && h.say) { told = true; sayNext(h.say); } // bara en gång per nivå, så det inte tjatar
   }
 
   const tick = setInterval(() => { if (!hand && !document.hidden && Date.now() > next) show(); }, 400);

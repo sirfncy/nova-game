@@ -1,11 +1,18 @@
-// Alla ljud syntas med WebAudio – inga ljudfiler behövs.
-let ac;
+// Alla ljudeffekter syntas med WebAudio – inga ljudfiler behövs. (Rösten är inspelad, se voice.js, och spelas genom samma ljudmotor.)
+let ac, bus;
 export function unlock() {
   try {
-    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      bus = ac.createGain();
+      bus.connect(ac.destination);
+    }
     if (ac.state !== 'running') ac.resume();
   } catch (e) {}
 }
+export const audio = () => ac;
+// ljudeffekterna dämpas så länge rösten pratar, så att orden hörs
+export function duck(on) { if (bus) bus.gain.setTargetAtTime(on ? .45 : 1, ac.currentTime, on ? .02 : .15); }
 export function tone(freq, { at = 0, dur = 0.25, type = 'sine', vol = 0.22, to = null } = {}) {
   if (!ac) return;
   const t = ac.currentTime + at;
@@ -16,7 +23,7 @@ export function tone(freq, { at = 0, dur = 0.25, type = 'sine', vol = 0.22, to =
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(ac.destination);
+  o.connect(g).connect(bus);
   o.start(t);
   o.stop(t + dur + 0.05);
 }

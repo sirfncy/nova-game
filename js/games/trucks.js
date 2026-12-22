@@ -3,7 +3,7 @@ import { makeDrag } from '../drag.js';
 import { truckSVG } from '../art2.js';
 import { sfx } from '../audio.js';
 import { burst } from '../fx.js';
-import { say } from '../extras.js';
+import { say, sayNext } from '../extras.js';
 import { scene, box, oval, toned, hill, tree, bush, cloud, sun, house, meadow } from '../scenes.js';
 import { stand, who, hello, cheer } from '../crew.js';
 import { pic } from '../pics.js';
@@ -91,7 +91,7 @@ export default function start(root, ctx) {
   });
 
   function drive() {
-    say('Nu kör morfar!', null, true);
+    sayNext('Nu kör morfar!');
     cheer(root, true);
     later(() => root.querySelector('.crew').classList.add('wave'), 1750);
     later(() => sfx.honk(), 300);
