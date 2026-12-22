@@ -37,7 +37,7 @@ const HELP = {
   wood: { say: 'Lägg veden i vedboden!', show: $ => drag($('.wd-log:not([data-locked])'), $('.wd-slot.next')) },
   memory: {
     say: 'Hitta två som är lika!', show($, $$) {
-      const face = c => c.querySelector('.mm-front').textContent, up = $('.mm-card.up:not(.got)'), left = $$('.mm-card:not(.up):not(.got)');
+      const face = c => c.dataset.k, up = $('.mm-card.up:not(.got)'), left = $$('.mm-card:not(.up):not(.got)');
       return tap(up ? left.find(c => face(c) === face(up)) : left[0]);
     }
   },

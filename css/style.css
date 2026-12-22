@@ -22,13 +22,14 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
 #street { position: relative; display: flex; align-items: flex-end; gap: 2vh; height: 100%; width: max-content; padding: 0 12vh 17vh; }
 .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 28vh; background: #5fc16f; border-top: 1vh solid #7ccf8a; }
 .road { position: absolute; left: 0; right: 0; bottom: 0; height: 14vh; background: #8f9bb3; border-top: 1vh solid #c9d1e0; }
-.road::after { content: ""; position: absolute; left: 0; right: 0; top: 40%; height: 1vh; background: repeating-linear-gradient(90deg, #fff 0 6vh, transparent 6vh 12vh); }
+/* strecken går mellan vägens rundade ändar (roadEnd i js/edges.js) och delas jämnt så att inget streck blir avhugget */
+.road::after { content: ""; position: absolute; left: 120vh; right: 142vh; top: 40%; height: 1vh; background: linear-gradient(90deg, #fff 50%, transparent 50%) 0 0 / 12vh 100% round; }
 .item { position: relative; z-index: 1; flex: none; }
 .item svg { display: block; height: 100%; width: auto; }
 
 .lot { position: relative; z-index: 1; flex: none; margin: 0 .5vh; }
 .house { display: block; height: var(--hh); touch-action: manipulation; transform-origin: 50% 100%; }
-.house svg { display: block; height: 100%; width: auto; }
+.house > svg { display: block; height: 100%; width: auto; }
 .house img { display: block; height: 100%; width: auto; }
 @keyframes wiggle { 0%, 88%, 100% { transform: rotate(0); } 91% { transform: rotate(-1.6deg); } 94% { transform: rotate(1.6deg); } 97% { transform: rotate(-.8deg); } }
 .door-leaf { transition: transform .35s ease-in; transform-box: fill-box; transform-origin: 0 50%; }
@@ -70,7 +71,8 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
 .room .window { position: absolute; left: 7%; top: 14%; width: min(24vh, 26vw); }
 .room .frame { position: absolute; right: 8%; top: 12%; width: min(18vh, 20vw); }
 .room .bunting { position: absolute; left: 0; top: 0; width: 100%; height: 15vh; overflow: visible; }
-.fam { position: absolute; left: 0; right: 0; bottom: 20%; display: flex; justify-content: center; align-items: flex-end; gap: 2vh; padding: 0 3vw; }
+.fam { position: absolute; left: 0; right: 0; bottom: 20%; display: flex; justify-content: center; align-items: flex-end; gap: 2vh; padding: 0 3vw; pointer-events: none; } /* raden är bred men osynlig: bara personerna tar emot tryck, så att saker bakom går att nå */
+.fam > * { pointer-events: auto; }
 .fam.has-toy { padding-right: calc(min(24vh, 26vw) + 6vw); }
 .room.many { --fh: min(48vh, 25vw); }
 @media (orientation: portrait) {
@@ -106,9 +108,22 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
 .bubble { position: absolute; bottom: 0; border-radius: 50%; touch-action: none; animation: rise var(--t) linear forwards; box-shadow: inset -.8vh -.8vh 2vh rgba(255,255,255,.55), inset .6vh .6vh 1.4vh rgba(255,255,255,.7); }
 @keyframes rise { from { transform: translateY(0); } to { transform: translateY(calc(-100vh - 200px)); } }
 
-.xylo { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; gap: 1.6vw; padding: 14vh 3vw 6vh; }
-.bar { flex: 1; max-width: 13vw; border-radius: 3vh; position: relative; box-shadow: inset 0 -1.2vh 0 rgba(0,0,0,.15), 0 1vh 0 rgba(0,0,0,.18); touch-action: none; transition: transform .08s; }
-.bar::after { content: ""; position: absolute; top: 2.5vh; left: 50%; width: 3vh; height: 3vh; margin-left: -1.5vh; border-radius: 50%; background: rgba(255,255,255,.7); }
+.xylo { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: 14vh 3vw 6vh; overflow: hidden; }
+.xy-in { position: relative; height: 100%; display: flex; align-items: flex-end; gap: 1.6vw; }
+.xy-rails { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.xy-rails path { fill: none; stroke: #b9845a; stroke-width: 3vh; stroke-linecap: round; }
+/* melodin överst: en not i stavens färg för varje slag */
+.xy-song { position: absolute; top: 12.5vh; left: 6vw; right: 6vw; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.4vh 3vh; pointer-events: none; }
+.xy-song span { display: flex; gap: calc(var(--d) * .26); }
+.xy-song i { position: relative; width: var(--d); height: var(--d); border-radius: 50%; background: var(--c); opacity: .3; scale: .72; transition: opacity .2s, scale .25s cubic-bezier(.3,1.8,.5,1); }
+.xy-song i.on { opacity: 1; scale: 1; }
+.xy-song i.now { opacity: 1; animation: xy-now .6s ease-in-out infinite alternate; box-shadow: 0 0 0 .5vh #fff; }
+@keyframes xy-now { from { scale: .85; } to { scale: 1.2; } }
+.xy-mallet { position: absolute; width: 11vh; aspect-ratio: 60 / 90; margin: -2.75vh 0 0 -2.75vh; opacity: 0; transform-origin: 86% 94%; pointer-events: none; z-index: 5; filter: drop-shadow(0 .8vh .5vh rgba(0,0,0,.2)); }
+.xy-mallet svg { display: block; width: 100%; height: 100%; }
+.bar { width: min(15vw, calc((94vw - (var(--n, 8) - 1) * 1.6vw) / var(--n, 8))); border-radius: 3vh; position: relative; box-shadow: inset 0 -1.2vh 0 rgba(0,0,0,.15), 0 1vh 0 rgba(0,0,0,.18); touch-action: none; transition: transform .08s; }
+.bar::after, .bar::before { content: ""; position: absolute; top: 2.5vh; left: 50%; width: 3vh; height: 3vh; margin-left: -1.5vh; border-radius: 50%; background: rgba(255,255,255,.75); box-shadow: inset 0 -.5vh 0 rgba(0,0,0,.12); }
+.bar::before { top: auto; bottom: 3.7vh; }
 .bar.hit { transform: translateY(1vh) scale(.97); filter: brightness(1.15); }
 
 .slotshape, .shape { position: absolute; touch-action: none; }
@@ -173,22 +188,21 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
 .js { position: absolute; pointer-events: none; }
 .js .pimg { position: absolute; inset: 0; background-repeat: no-repeat; opacity: .22; filter: grayscale(1); }
 /* Rum */
-.room .bookshelf { position: absolute; left: 5%; top: 9%; width: min(24vh, 24vw); }
+.room .bookshelf { position: absolute; left: 13%; top: 8%; width: min(22vh, 19vw); cursor: pointer; }
 .room .window.w-mormor { left: 34%; top: 14%; width: min(21vh, 22vw); }
-.room .clock { right: 8%; top: 10%; width: min(16vh, 18vw); }
 .room .plant { position: absolute; left: 31%; bottom: 20%; width: min(11vh, 12vw); }
-.room.t-mormor .floor { background: repeating-linear-gradient(90deg, var(--floor) 0 7vw, rgba(0,0,0,.09) 7vw 7.3vw); }
+/* golvens mönster ligger ovanpå golvfärgen; mattan täcker golvet helt */
+.room.t-mormor .floor { background: repeating-linear-gradient(90deg, transparent 0 7vw, rgba(0,0,0,.12) 7vw 7.3vw), var(--floor); }
 .room.t-mormor::before { content: ""; position: absolute; left: 0; right: 0; bottom: 30%; height: 16%; background: rgba(169,117,74,.22); border-top: .8vh solid rgba(255,255,255,.7); pointer-events: none; }
-.room.t-mormor .rug { background: radial-gradient(#fff6 0 30%, #c9473d44 31% 55%, #e8b84a44 56%); }
+.room.t-mormor .rug { background: radial-gradient(closest-side, #f3e6d4 0 42%, #c9675c 43% 77%, #e3bd6a 78%); }
 .room.t-farmor { background: repeating-linear-gradient(90deg, rgba(255,255,255,.4) 0 3vw, transparent 3vw 6vw), var(--wall); }
-.room.t-farmor .floor { background: repeating-conic-gradient(var(--floor) 0 25%, rgba(255,255,255,.28) 0 50%) 0 0 / 9vh 9vh; }
-.room.t-farmor .rug { background: radial-gradient(#fff6 0 30%, #6fa4d655 31% 55%, #fff6 56%); }
+.room.t-farmor .floor { background: repeating-conic-gradient(transparent 0 25%, rgba(255,255,255,.34) 0 50%) 0 0 / 9vh 9vh, var(--floor); }
+.room.t-farmor .rug { background: radial-gradient(closest-side, #f4f7fb 0 42%, #8fb4d8 43% 77%, #e9eff6 78%); }
 .room .window.w-farmor { right: 6%; left: auto; top: 12%; width: min(26vh, 28vw); }
 .room .lamp-f { position: absolute; left: 4%; bottom: 20%; height: min(36vh, 40%); }
 .room .frame.f1 { left: 27%; right: auto; top: 12%; width: min(18vh, 18vw); }
 .room .frame.f2 { left: 44%; right: auto; top: 17%; width: min(12vh, 12vw); }
 .room .vase { position: absolute; left: 66%; bottom: 30%; width: min(8vh, 9vw); }
-.room .star-l { position: absolute; left: 44%; top: 15%; width: min(9vh, 10vw); animation: bob 4s ease-in-out infinite; }
 
 .item[data-kind] { cursor: pointer; transform-origin: 50% 100%; }
 .item.shake { animation: shake .6s ease-in-out; }
@@ -197,6 +211,7 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
 @keyframes boingy { 30% { transform: scale(1.1, .85); } 60% { transform: scale(.95, 1.12); } }
 .item[data-kind=lamp].on svg { filter: drop-shadow(0 0 2.5vh #ffe24a) drop-shadow(0 0 5vh #fff3a0) brightness(1.15); }
 .flyer { position: fixed; line-height: 1; }
+.flyer svg { display: block; width: 1em; height: 1em; overflow: visible; }
 /* Bara liggande läge: i stående visas en vrid-skylt */
 #rotate { display: none; }
 @media (orientation: portrait) {
@@ -286,9 +301,11 @@ html, body { background: #8fd3ff; }
 .fig.sleep { animation: breathe 2.4s ease-in-out infinite; }
 @keyframes breathe { 50% { transform: scaleY(1.03); } }
 .fig.sleep .arm-wave { display: none; }
+.fig.sleep .eyes { animation: none; transform: scaleY(.14); } /* den som sover blundar */
 .bed { position: absolute; left: 2%; bottom: 17%; width: min(42vh, 30vw); z-index: 1; pointer-events: none; }
 .blanket { position: absolute; left: 2%; bottom: 17%; width: min(42vh, 30vw); z-index: 4; pointer-events: none; }
 .bed svg, .blanket svg { display: block; width: 100%; height: auto; }
+.blanket svg { transform-origin: 50% 80%; scale: 1 calc(1 + var(--sl, 0) * .18); transition: scale .35s cubic-bezier(.3,1.6,.5,1); }
 .t-farmor .bed, .t-farmor .blanket { left: 24%; }
 .lamp { position: absolute; top: 0; left: var(--lx, 32%); width: min(11vh, 9vw); z-index: 6; transform-origin: 50% 0; animation: sway 4s ease-in-out infinite; touch-action: manipulation; }
 .lamp svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -318,7 +335,7 @@ html, body { background: #8fd3ff; }
 
 /* Vinden hos farmor */
 .t-attic { background: repeating-linear-gradient(90deg, rgba(0,0,0,.04) 0 5vw, transparent 5vw 10vw), var(--wall); }
-.t-attic .floor { background: repeating-linear-gradient(90deg, var(--floor) 0 9vw, rgba(0,0,0,.12) 9vw 9.25vw); }
+.t-attic .floor { background: repeating-linear-gradient(90deg, transparent 0 9vw, rgba(0,0,0,.14) 9vw 9.25vw), var(--floor); }
 .t-attic .rug { display: none; }
 .attic-roof { position: absolute; top: 0; width: 34%; height: 46%; background: repeating-linear-gradient(135deg, #b98a5c 0 2vh, #a87a4e 2vh 4vh); z-index: 1; }
 .attic-roof.l { left: 0; clip-path: polygon(0 0, 100% 0, 0 100%); }
@@ -326,9 +343,9 @@ html, body { background: #8fd3ff; }
 .studs { position: absolute; left: 52%; top: 16%; width: 36%; height: 52%; background: repeating-linear-gradient(0deg, #f6c3c8 0 2vh, #f0b2b9 2vh 4vh); box-shadow: inset 0 0 0 .8vh #c99467; z-index: 2; }
 .studs i { position: absolute; top: 0; bottom: 0; width: 3.5%; background: #d9ad78; box-shadow: inset -.4vh 0 0 rgba(0,0,0,.12); }
 .studs .boards { position: absolute; inset: 0; }
-.board { position: absolute; left: -1%; right: -1%; height: 12.5%; background: linear-gradient(#e6bf8a, #d3a46a); border: .3vh solid #b7864f; border-radius: .6vh; }
-.board::before, .board::after { content: ""; position: absolute; top: 40%; width: .9vh; height: .9vh; border-radius: 50%; background: #6b6f78; }
-.board::before { left: 8%; } .board::after { right: 8%; }
+.studs .board { position: absolute; left: -1%; right: -1%; height: 12.5%; background: linear-gradient(#e6bf8a, #d3a46a); border: .3vh solid #b7864f; border-radius: .6vh; }
+.studs .board::before, .studs .board::after { content: ""; position: absolute; top: 40%; width: .9vh; height: .9vh; border-radius: 50%; background: #6b6f78; }
+.studs .board::before { left: 3%; } .studs .board::after { right: 3%; }
 .planks, .bucket, .toolbox, .worklamp { position: absolute; z-index: 9; touch-action: manipulation; cursor: pointer; }
 .planks { left: 24%; bottom: 5%; width: min(28vh, 24vw); }
 .bucket { left: 46%; bottom: 4%; width: min(11vh, 10vw); }
@@ -386,8 +403,8 @@ html, body { background: #8fd3ff; }
 
 /* ============ Källaren ============ */
 .t-cellar { background: repeating-linear-gradient(0deg, rgba(0,0,0,.05) 0 7vh, transparent 7vh 7.3vh), repeating-linear-gradient(90deg, rgba(0,0,0,.04) 0 12vh, transparent 12vh 12.3vh), var(--wall); }
-.t-cellar .floor { background: repeating-linear-gradient(90deg, var(--floor) 0 11vh, rgba(0,0,0,.12) 11vh 11.3vh); }
-.t-cellar .rug { background: radial-gradient(#fff4 0 30%, #7a5fd655 31% 55%, #ffd23f33 56%); }
+.t-cellar .floor { background: repeating-linear-gradient(90deg, transparent 0 11vh, rgba(0,0,0,.14) 11vh 11.3vh), var(--floor); }
+.t-cellar .rug { background: radial-gradient(closest-side, #d9d6e8 0 42%, #8f82c9 43% 77%, #cbbf9d 78%); }
 .room .window.w-cellar { left: auto; right: 8%; top: 7%; width: min(20vh, 20vw); }
 .posterc { position: absolute; left: 31%; top: 10%; width: min(11vh, 11vw); }
 .cdesk { position: absolute; left: 33%; bottom: 26%; width: min(50vh, 38vw); height: min(28vh, 30%); z-index: 2; }
@@ -405,9 +422,9 @@ html, body { background: #8fd3ff; }
 .pc-neck { position: absolute; left: 44%; width: 12%; top: 64%; height: 14%; background: #c8c9d4; }
 .pc-foot { position: absolute; left: 30%; width: 40%; top: 78%; height: 6%; border-radius: 1vh; background: #b9bac6; }
 .pc-kb { position: absolute; left: 12%; width: 76%; top: 87%; height: 11%; border-radius: .6vh; background: #d7d8e2; box-shadow: 0 .3vh 0 #a9aab8; }
-.board { position: absolute; left: 56%; bottom: 7%; width: min(15vh, 13vw); z-index: 9; cursor: pointer; touch-action: manipulation; }
-.board svg { display: block; width: 100%; height: auto; overflow: visible; }
-.board .pi { transform-box: fill-box; transform-origin: 50% 100%; }
+.t-cellar .board { position: absolute; left: 56%; bottom: 7%; width: min(15vh, 13vw); z-index: 9; cursor: pointer; touch-action: manipulation; }
+.t-cellar .board svg { display: block; width: 100%; height: auto; overflow: visible; }
+.t-cellar .board .pi { transform-box: fill-box; transform-origin: 50% 100%; }
 .dice { position: absolute; left: 42%; bottom: 5%; width: min(10vh, 9vw); z-index: 9; cursor: pointer; touch-action: manipulation; }
 .dice svg, .gboxes svg { display: block; width: 100%; height: auto; }
 .dice.roll { animation: diceroll .56s ease-out; }
@@ -515,11 +532,8 @@ html, body { background: #8fd3ff; }
   .wr-slot { width: 100%; }
   .wr-done { width: 8vh; height: 8vh; font-size: 4.8vh; line-height: 8vh; top: 5vh; left: 3vw; }
 }
-}
-}
 
 /* Hohos ovanvåning (Göteborg): ensam i fåtöljen med gin och smörgåstårta */
-.t-lounge { --lx: 62%; }
 .t-lounge .rug { opacity: .55; }
 .t-lounge .lg-shoes, .t-lounge .lg-window, .t-lounge .lg-pic, .t-lounge .lg-clock, .t-lounge .lg-floorlamp, .t-lounge .lg-chair, .t-lounge .lg-chair-front, .t-lounge .lg-table { position: absolute; display: block; }
 .lg-window { left: 7%; top: 12%; width: min(22vh, 17vw); z-index: 1; }
@@ -598,7 +612,7 @@ html, body { background: #8fd3ff; }
 .night #nightveil { opacity: 1; }
 #litlayer { position: absolute; left: 0; top: 0; height: 100%; pointer-events: none; z-index: 5; }
 #litlayer .lit { position: absolute; filter: drop-shadow(0 0 .8vh rgba(255,214,90,.9)); animation: litup 2.5s ease both; }
-#litlayer .lit svg { width: 100%; height: 100%; display: block; }
+#litlayer .lit > svg { width: 100%; height: 100%; display: block; }
 #litlayer .lit svg * { visibility: hidden; }
 #litlayer .lit [fill="url(#glass)"], #litlayer .lit [fill="#bfe6ff"] { visibility: visible; fill: #ffd968 !important; }
 @keyframes litup { from { opacity: 0; } }
@@ -652,7 +666,7 @@ html, body { background: #8fd3ff; }
 @keyframes giftwiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-6deg); } 90% { transform: rotate(6deg); } 95% { transform: rotate(-3deg); } }
 
 /* ============ Grafik: mjuka skuggor, vajande träd, glidande moln, blinkande ögon ============ */
-.house svg { filter: drop-shadow(0 .8vh .9vh rgba(30,60,40,.16)); }
+.house > svg { filter: drop-shadow(0 .8vh .9vh rgba(30,60,40,.16)); }
 .item[data-kind=tree] svg { transform-origin: 50% 100%; animation: treesway 5.5s ease-in-out infinite alternate; }
 .item[data-kind=tree]:nth-of-type(2n) svg { animation-duration: 7s; animation-delay: -2s; }
 @keyframes treesway { from { rotate: -1.2deg; } to { rotate: 1.4deg; } }

@@ -65,5 +65,12 @@ export const sfx = {
   thunder() { tone(55, { dur: 1.6, type: 'sawtooth', vol: 0.09, to: 35 }); tone(80, { at: 0.1, dur: 1.2, type: 'triangle', vol: 0.12, to: 40 }); tone(110, { at: 0.35, dur: 0.9, type: 'square', vol: 0.03, to: 50 }); },
   yip() { [0, 0.16].forEach(t => tone(1100, { at: t, dur: 0.12, type: 'triangle', vol: 0.16, to: 1600 })); },
   quack() { tone(420, { dur: 0.16, type: 'sawtooth', vol: 0.1, to: 300 }); tone(260, { dur: 0.16, type: 'square', vol: 0.05, to: 200 }); },
+  // tåget: tut-tut och sen dunkar hjulen igång
+  choo() { [0, 0.3].forEach(t => [587, 740, 880].forEach(f => tone(f, { at: t, dur: 0.22, type: 'triangle', vol: 0.09, to: f * 0.96 }))); [0.62, 0.86, 1.06, 1.22, 1.35, 1.46].forEach(t => tone(130, { at: t, dur: 0.08, type: 'square', vol: 0.07, to: 60 })); },
+  // speldosa (vaggvisan)
+  lull(i) { const f = MAJ[i % 8]; tone(f, { dur: 1.2, vol: 0.13 }); tone(f * 2, { dur: 0.9, vol: 0.05 }); tone(f / 2, { dur: 1.1, vol: 0.05 }); },
+  // klossarna rasar
+  crumble() { [0, 0.07, 0.15, 0.24, 0.34, 0.47].forEach((t, i) => tone(430 - i * 40 + Math.random() * 120, { at: t, dur: 0.09, type: 'square', vol: 0.09, to: 140 })); },
+  cuckoo() { tone(784, { dur: 0.22, vol: 0.2 }); tone(784, { dur: 0.2, type: 'triangle', vol: 0.06 }); tone(622, { at: 0.26, dur: 0.34, vol: 0.2 }); tone(622, { at: 0.26, dur: 0.3, type: 'triangle', vol: 0.06 }); },
   win() { [0, 2, 4, 7, 4, 7].forEach((n, i) => tone(MAJ[n], { at: i * 0.13, dur: 0.45, vol: 0.25 })); tone(1318.5, { at: 0.85, dur: 0.8, vol: 0.2 }); }
 };

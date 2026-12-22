@@ -79,15 +79,21 @@ function buildLit() {
   lit.innerHTML = '';
   lit.style.width = C.street.scrollWidth + 'px';
   const lr = lit.getBoundingClientRect();
-  C.street.querySelectorAll('.lot .house svg').forEach(svg => {
+  C.street.querySelectorAll('.lot .house > svg').forEach(svg => {
     const r = svg.getBoundingClientRect();
     if (!r.width) return;
     const d = document.createElement('div');
     d.className = 'lit';
     d.style.cssText = `left:${r.left - lr.left}px;top:${r.top - lr.top}px;width:${r.width}px;height:${r.height}px`;
     d.innerHTML = svg.outerHTML.replace(/ id="[^"]*"/g, '');
+    d._of = svg;
     lit.append(d);
   });
+}
+// samma plats i den lysande kopian (finns bara på natten)
+export function litTwin(svg, el) {
+  const d = [...lit.children].find(x => x._of === svg);
+  return d ? d.querySelectorAll('.hw')[[...svg.querySelectorAll('.hw')].indexOf(el)] : null;
 }
 function visible(sel) {
   return [...C.street.querySelectorAll(sel)].filter(el => { const r = el.getBoundingClientRect(); return r.width && r.right > 0 && r.left < innerWidth; });

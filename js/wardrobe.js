@@ -344,7 +344,8 @@ export function garmentFor(p, part, id) {
 }
 
 export const wardrobeSVG = () => `<svg viewBox="0 0 120 186" xmlns="http://www.w3.org/2000/svg">
-  <rect x="8" y="176" width="12" height="10" rx="2" fill="#7a4e2e"/><rect x="100" y="176" width="12" height="10" rx="2" fill="#7a4e2e"/>
+  <g class="wd-legs"><rect x="8" y="176" width="12" height="10" rx="2" fill="#7a4e2e"/><rect x="100" y="176" width="12" height="10" rx="2" fill="#7a4e2e"/></g>
+  <g class="wd-ledge"><path d="M16 184 V195 L34 184Z M104 184 V195 L86 184Z" fill="#8f6340"/><rect x="-3" y="177" width="126" height="9" rx="4" fill="#b9845a"/></g>
   <path d="M26 14 Q60 -6 94 14Z" fill="#c48a58"/><path d="M60 0 a4 4 0 0 1 7 4 Q66 9 60 12 Q54 9 53 4 a4 4 0 0 1 7 -4Z" fill="#ff6f9a"/>
   <path d="M2 26 Q2 12 16 12 H104 Q118 12 118 26 V178 H2Z" fill="#b07a4c"/>
   <rect x="9" y="22" width="102" height="150" rx="6" fill="#5a3a2a"/>

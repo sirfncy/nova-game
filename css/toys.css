@@ -1,0 +1,169 @@
+/* ============ Husens egna leksaker (js/toys.js) och husens egna väggar, mattor och golv ============ */
+.train, .star-l, .blocks, .cuckoo, .tank, .yarn, .gum, .candy, .spider, .g-pic { position: absolute; display: block; touch-action: manipulation; cursor: pointer; }
+.train > svg, .star-l > svg, .cuckoo > svg, .tank > svg, .yarn > svg, .gum > svg, .candy > svg, .spider > svg, .g-pic > svg { display: block; width: 100%; height: auto; }
+.candy::after, .yarn::after, .star-l::after { content: ""; position: absolute; inset: -1.6vh; }
+
+/* blomman och vasen stod bakom familjen: nu står de till höger, ovanför spelknappen */
+.room .plant.p-r { right: 4.5%; bottom: 29.5%; }
+.room.t-mormor .plant { left: auto; right: 3.5%; bottom: 29.5%; width: min(9vh, 9vw); }
+.room .vase { left: auto; right: 4.5%; bottom: 29.5%; }
+
+/* Saker i rummet som svarar på tryck */
+.room .frame, .room .plant, .room .vase { cursor: pointer; }
+.rt-shake { animation: rt-shake .5s ease-in-out; transform-origin: 50% 0; }
+.plant.rt-shake, .vase.rt-shake, .bookshelf.rt-shake { transform-origin: 50% 100%; }
+@keyframes rt-shake { 25% { rotate: -4deg; } 55% { rotate: 3deg; } 80% { rotate: -1.5deg; } }
+
+.bed svg * { pointer-events: visiblePainted; } /* själva sängen, inte luften runt den */
+.bed svg, .cobweb, .bunting .vp, .posterc, .lg-pic, .lg-chair, .shelf > svg, .lg-table > svg { cursor: pointer; }
+.bed.bounce, .blanket.bounce, .lg-chair.bounce, .lg-chair-front.bounce { animation: rt-bounce .7s ease-out; transform-origin: 50% 100%; }
+@keyframes rt-bounce { 20% { transform: scaleY(.84); } 45% { transform: translateY(-1.8vh) scaleY(1.06); } 70% { transform: scaleY(.95); } }
+.bunting .vp { transform-box: fill-box; transform-origin: 50% 0; }
+.bunting .vp.swing { animation: vp-swing .9s ease-in-out; }
+@keyframes vp-swing { 18% { transform: rotate(26deg); } 42% { transform: rotate(-20deg); } 68% { transform: rotate(10deg); } }
+
+/* släckt eller natt ute: månen och stjärnorna syns genom fönstret */
+.w-sky, .w-sun, .w-hill { transition: fill .6s; }
+.w-night { opacity: 0; transition: opacity .6s; }
+.room.dark .w-sky, body.night .w-sky { fill: #2b3876; }
+.room.dark .w-sun, body.night .w-sun { fill: #fff2b0; }
+.room.dark .w-hill, body.night .w-hill { fill: #41589a; }
+.room.dark .w-night, body.night .w-night { opacity: 1; }
+
+/* Någon tittar ut genom fönstret på huset (js/street.js) */
+.hw-who { transform-box: fill-box; transform-origin: 50% 100%; animation: hw-peek 2.4s ease-in-out both; }
+@keyframes hw-peek { 0% { transform: translateY(105%); } 13% { transform: translateY(-5%); } 19% { transform: none; } 32% { transform: rotate(-8deg); } 44% { transform: rotate(8deg); } 56% { transform: rotate(-6deg); } 68%, 84% { transform: none; } 100% { transform: translateY(105%); } }
+.hw.dip { transform-box: fill-box; animation: hw-dip 1.2s ease-in-out; }
+@keyframes hw-dip { 25%, 32% { transform: translateY(110%); } 52% { transform: translateY(-10%); } 66% { transform: translateY(4%); } 80% { transform: translateY(-4%); } }
+#litlayer .lit .hw-who, #litlayer .lit .hw-who * { visibility: visible; }
+
+/* fågeln som flyger ut ur fönster, buskar och träd */
+.bd-w { transform-box: fill-box; transform-origin: 8% 92%; animation: bd-flap .16s ease-in-out infinite alternate; }
+@keyframes bd-flap { from { transform: rotate(-14deg); } to { transform: rotate(38deg) scaleY(.62); } }
+
+/* ---- Tapeter: varje hus sin egen, så att man känner igen sig ---- */
+.room.t-victor { background: radial-gradient(circle, rgba(140,120,220,.2) 0 .7vh, transparent .8vh) 0 0 / 9vh 9vh, radial-gradient(circle, rgba(140,120,220,.2) 0 .7vh, transparent .8vh) 4.5vh 4.5vh / 9vh 9vh, var(--wall); }
+.room.t-gbg { background: repeating-linear-gradient(90deg, rgba(110,150,200,.16) 0 1vh, transparent 1vh 8vh), var(--wall); }
+.room.t-mormor { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='%23d9736a' opacity='.2'%3E%3Cg id='f'%3E%3Ccircle cx='30' cy='22' r='6'/%3E%3Ccircle cx='38' cy='28' r='6'/%3E%3Ccircle cx='35' cy='37' r='6'/%3E%3Ccircle cx='25' cy='37' r='6'/%3E%3Ccircle cx='22' cy='28' r='6'/%3E%3C/g%3E%3Cg transform='translate(60 60)'%3E%3Ccircle cx='30' cy='22' r='6'/%3E%3Ccircle cx='38' cy='28' r='6'/%3E%3Ccircle cx='35' cy='37' r='6'/%3E%3Ccircle cx='25' cy='37' r='6'/%3E%3Ccircle cx='22' cy='28' r='6'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0 / 15vh 15vh, var(--wall); }
+.room.t-tyringe { background: repeating-linear-gradient(90deg, rgba(232,184,74,.2) 0 4vh, transparent 4vh 8vh), var(--wall); }
+.room.t-tyringe2 { background: repeating-linear-gradient(120deg, rgba(120,200,160,.17) 0 3vh, transparent 3vh 9vh, rgba(255,140,180,.15) 9vh 12vh, transparent 12vh 18vh), var(--wall); }
+.room.t-ghost { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Cg fill='%237a63b5' opacity='.17'%3E%3Cpath d='M50 8 L76 44 L50 80 L24 44Z M0 78 L26 114 L0 150 L-26 114Z M100 78 L126 114 L100 150 L74 114Z M0 -62 L26 -26 L0 10 L-26 -26Z M100 -62 L126 -26 L100 10 L74 -26Z'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 16vh 22.4vh, var(--wall); }
+
+/* Mattor */
+.room.t-victor .rug { background: repeating-radial-gradient(closest-side, #8fc0f0 0 18%, #dcecfb 18% 36%); opacity: .75; }
+.room.t-gbg .rug { background: radial-gradient(closest-side, #fff 0 34%, #7fb0de 35% 62%, #fff 63% 76%, #4f86c0 77%); opacity: .7; }
+.room.t-tyringe .rug { background: radial-gradient(closest-side, #d9efc4 0 32%, #8fc77e 33% 66%, #6cae62 67%); opacity: .75; }
+.room.t-tyringe2 .rug { background: repeating-conic-gradient(#ff9ec4 0 30deg, #fff 30deg 60deg); opacity: .6; }
+.room.t-ghost .rug { background: radial-gradient(closest-side, #d6c4ff 0 30%, #7f63bd 31% 64%, #5b4594 65%); opacity: .8; }
+
+/* ---- Tåget ---- */
+.rail { position: absolute; left: 0; right: 0; bottom: 4%; height: 1.1vh; background: linear-gradient(#a9b0bd 0 45%, transparent 45%), repeating-linear-gradient(90deg, #8a5a3b 0 1.6vh, transparent 1.6vh 4vh); z-index: 3; pointer-events: none; }
+.train { left: 33%; bottom: calc(4% + .5vh); width: min(46vh, 40vw); z-index: 4; }
+.train .tr-w { animation: none; }
+.train.go .tr-w { animation: spin .5s linear infinite; }
+.train .tr-smoke circle { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; }
+.train.go .tr-smoke circle { animation: tr-puff 1s ease-out infinite; }
+.train.go .tr-smoke circle:nth-child(2) { animation-delay: .33s; } .train.go .tr-smoke circle:nth-child(3) { animation-delay: .66s; }
+@keyframes tr-puff { 0% { opacity: .9; transform: translate(0, 0) scale(.6); } 100% { opacity: 0; transform: translate(-34px, -34px) scale(2.4); } }
+.train .tr-p { animation: tr-bob 1.8s ease-in-out infinite; }
+.train .tr-p:nth-of-type(2) { animation-delay: -.7s; }
+@keyframes tr-bob { 50% { transform: translateY(-2px); } }
+
+/* ---- Stjärnlampan ---- */
+.room.t-nova { --lx: 27%; }
+.room .star-l { left: 37%; top: 0; width: min(8.6vh, 8vw); z-index: 6; transform-origin: 50% 0; animation: sway 5s ease-in-out infinite; }
+.star-l .sl-glow { opacity: 0; transition: opacity .5s; }
+.star-l .sl-asleep { opacity: 0; }
+.starry-on .star-l { z-index: 22; filter: drop-shadow(0 0 2vh #ffe98a); }
+.starry-on .star-l .sl-glow { opacity: .35; }
+.starry-on .star-l .sl-asleep { opacity: 1; } .starry-on .star-l .sl-awake { opacity: 0; }
+.starry-on .night { --lx: 40%; }
+.starry { position: absolute; inset: 0; z-index: 21; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
+.starry-on .starry { opacity: 1; }
+.starry i { position: absolute; font-style: normal; line-height: 1; color: #ffeb9c; text-shadow: 0 0 1.4vh rgba(255,235,150,.9); animation: starry 9s ease-in-out var(--d) infinite alternate; animation-play-state: paused; }
+.starry-on .starry i { animation-play-state: running; }
+@keyframes starry { 0% { translate: -5vw 0; opacity: .35; scale: .8; } 50% { opacity: 1; scale: 1.1; } 100% { translate: 5vw 2vh; opacity: .4; scale: .85; } }
+/* bollen låg på Kådas fötter */
+.t-nova .ballx { left: 60%; bottom: 5%; }
+
+/* ---- Klosstornet. 1em = en kloss ---- */
+.blocks { left: 36%; bottom: 3.5%; font-size: min(6.4vh, 5.2vw); width: 7.4em; height: 1.1em; z-index: 7; }
+.bk { position: absolute; left: 0; bottom: 0; width: 1em; height: 1em; border-radius: .17em; background: var(--c); display: grid; place-items: center; font-style: normal; box-shadow: inset 0 -.1em 0 rgba(0,0,0,.16), inset 0 .07em 0 rgba(255,255,255,.4), 0 .06em .08em rgba(0,0,0,.18); }
+.bk b { font: 800 .62em/1 ui-rounded, system-ui, sans-serif; color: #fff; text-shadow: 0 .05em 0 rgba(0,0,0,.18); }
+/* sängen stod bakom trappan så att kudden försvann: nu står den framför (och de som sover ligger framför sängen) */
+.t-gbg .stairs, .t-farmor .stairs { z-index: 0; }
+.t-gbg .bed, .t-gbg .blanket { bottom: 7%; }
+
+/* ---- Gökuret ---- */
+.room .cuckoo { right: 9%; top: 5%; width: min(19vh, 16vw); z-index: 2; }
+.ck-pend { transform-box: view-box; transform-origin: 60px 112px; animation: ck-pend 1s ease-in-out infinite alternate; }
+@keyframes ck-pend { from { rotate: 16deg; } to { rotate: -16deg; } }
+.ck-hour { transform-box: view-box; transform-origin: 60px 84px; transition: rotate .4s cubic-bezier(.3,1.6,.5,1); }
+.ck-d { transform-box: fill-box; transition: transform .25s; }
+.ck-d.l { transform-origin: 0 50%; } .ck-d.r { transform-origin: 100% 50%; }
+.cuckoo.open .ck-d { transform: scaleX(.16); }
+.ck-bird { transform-box: view-box; transform-origin: 60px 42px; scale: 0; transition: scale .25s cubic-bezier(.3,1.7,.5,1); }
+.cuckoo.open .ck-bird { scale: 1.15; }
+.cuckoo.nod .ck-bird { animation: ck-nod .5s ease-in-out; }
+@keyframes ck-nod { 30% { rotate: 16deg; translate: 3px 2px; } 65% { rotate: -6deg; } }
+
+/* ---- Akvariet ---- */
+.room .tank { left: 27%; top: 34%; width: min(33vh, 27vw); z-index: 1; }
+.room .frame.f1 { top: 9%; } .room .frame.f2 { top: 8%; }
+.aq-weed { transform-box: fill-box; transform-origin: 50% 100%; animation: aq-weed 3.4s ease-in-out infinite alternate; }
+.aq-weed.b { animation-delay: -1.6s; }
+@keyframes aq-weed { from { rotate: -6deg; } to { rotate: 7deg; } }
+.aq-bub { animation: aq-bub 3s linear infinite; } .aq-bub.b { animation-delay: -1.1s; } .aq-bub.c { animation-delay: -2.1s; }
+@keyframes aq-bub { from { transform: translateY(0); opacity: .9; } to { transform: translateY(-92px); opacity: .2; } }
+/* fiskarna simmar fram och tillbaka och vänder i kanterna */
+.aq-fish { animation: aq-swim 9s ease-in-out infinite; }
+.f2 .aq-fish { animation-duration: 12s; animation-delay: -5s; } .f3 .aq-fish { animation-duration: 10.5s; animation-delay: -8s; }
+@keyframes aq-swim { 0% { transform: translateX(46px) scaleX(1); } 46% { transform: translateX(196px) scaleX(1); } 50% { transform: translateX(196px) scaleX(-1); } 96% { transform: translateX(46px) scaleX(-1); } 100% { transform: translateX(46px) scaleX(1); } }
+.aq-up { transition: transform .8s ease-in-out; }
+.tank.eat .aq-up.f1 { transform: translateY(-12px); } .tank.eat .aq-up.f2 { transform: translateY(-32px); } .tank.eat .aq-up.f3 { transform: translateY(-50px); }
+.aq-food circle { opacity: 0; }
+.tank.eat .aq-food circle { animation: aq-food 2s ease-in var(--d) both; }
+@keyframes aq-food { 0% { opacity: 1; transform: translateY(0); } 70% { opacity: 1; transform: translateY(26px); } 100% { opacity: 0; transform: translateY(34px); } }
+
+/* ---- Garnnystanet ---- */
+.yarn { left: 33%; bottom: 4.5%; width: min(10.5vh, 9vw); z-index: 7; }
+.yarn > svg { filter: drop-shadow(0 .5vh .3vh rgba(0,0,0,.18)); }
+.yarn-line { position: absolute; bottom: 5%; height: .7vh; width: 0; border-radius: 1vh; background: repeating-linear-gradient(90deg, #ff7ab0 0 1.2vh, #e0508c 1.2vh 2.4vh); z-index: 6; pointer-events: none; }
+
+/* ---- Godisautomaten ---- */
+.gum { left: 28%; bottom: 3%; width: min(16vh, 13vw); z-index: 7; }
+.gm-knob { transform-box: view-box; transform-origin: 55px 114px; }
+.gum.turn { animation: rt-shake .5s ease-in-out; transform-origin: 50% 100%; }
+.gum.turn .gm-knob { animation: gm-knob .5s ease-in-out; }
+@keyframes gm-knob { to { rotate: 360deg; } }
+.candy { width: min(8vh, 7vw); z-index: 7; touch-action: none; cursor: grab; }
+.candy > svg { filter: drop-shadow(0 .5vh .3vh rgba(0,0,0,.2)); }
+.candy[data-slot="0"] { left: 55%; bottom: 8%; } .candy[data-slot="1"] { left: 64%; bottom: 4%; } .candy[data-slot="2"] { left: 71%; bottom: 9%; } .candy[data-slot="3"] { left: 76%; bottom: 3%; }
+
+/* ---- Spökhuset ---- */
+.room .spider { left: 30%; top: 0; width: min(9.5vh, 8.5vw); z-index: 6; transform-origin: 50% 0; animation: sway 5s ease-in-out infinite; }
+.sp-l, .sp-r { transform-box: view-box; transform-origin: 45px 216px; animation: sp-legs 1.6s ease-in-out infinite alternate; }
+.spider.climb .sp-l, .spider.climb .sp-r { animation-duration: .12s; }
+@keyframes sp-legs { from { rotate: -3deg; } to { rotate: 4deg; } }
+.room .g-pic { right: 13%; top: 8%; width: min(17vh, 15vw); z-index: 1; }
+.g-look { animation: g-look 6s ease-in-out infinite; }
+@keyframes g-look { 0%, 20%, 100% { transform: translate(0, 0); } 30%, 45% { transform: translate(-3.4px, 1px); } 55%, 72% { transform: translate(3.4px, 1px); } 82% { transform: translate(0, -2.5px); } }
+.g-pic.boo { animation: g-boo .7s cubic-bezier(.3,1.6,.5,1); }
+@keyframes g-boo { 25% { transform: scale(1.35) rotate(-4deg); } 55% { transform: scale(1.3) rotate(4deg); } }
+.cobweb { position: absolute; right: 0; top: 0; width: min(17vh, 14vw); opacity: .85; }
+.g-bat { animation: g-bat 7s ease-in-out infinite; }
+@keyframes g-bat { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(26px, -16px); } 60% { transform: translate(38px, 4px); } }
+
+/* ---- Garderoben: står på golvet, eller på en vägghylla när någon annars skulle stå framför ---- */
+.wd-ledge { display: none; }
+.wardrobe.lifted .wd-ledge { display: inline; } .wardrobe.lifted .wd-legs { display: none; }
+/* på vinden står den till vänster om Farfar, så att väggen han spikar på syns */
+.t-attic .wardrobe.solo { right: auto; left: 21%; }
+
+/* ---- Stående skärm ---- */
+@media (orientation: portrait) {
+  .t-nova .ballx { left: 42%; bottom: 20%; }
+  /* familjen fyller hela väggen: blomman får stå längst fram i vänstra hörnet i stället för bakom någon */
+  .room:not(.t-gbg) .plant.p-r, .room.t-mormor .plant, .room .vase { right: auto; left: 4%; bottom: 4.5%; }
+  .t-victor .plant.p-r { bottom: 7%; }
+}

@@ -4,7 +4,8 @@
 .feed-bg svg { position: absolute; display: block; }
 .feed-hills { left: 0; width: 100%; top: 28%; height: 16%; }
 .feed-barn { left: 1.5%; top: 17%; height: 27%; }
-.feed-sun { right: 4%; top: 3%; height: 15vh; animation: feed-spin 30s linear infinite; }
+.feed-sun { right: 28%; top: 3%; height: 15vh; animation: feed-spin 30s linear infinite; } /* mellan räknaren och stjärnraden */
+@media (max-aspect-ratio: 1/1) { .feed-sun { right: 5%; top: 12%; } }
 .feed-cloud { top: 6%; height: 9vh; animation: feed-drift 60s linear infinite; }
 .feed-fence { left: 0; width: 100%; top: 36%; height: 8%; }
 .feed-tray { position: absolute; left: 3%; right: 3%; bottom: 2%; height: 22%; border-radius: 4vh; background: rgba(150, 100, 60, .22); box-shadow: inset 0 .8vh 0 rgba(0,0,0,.08); pointer-events: none; }

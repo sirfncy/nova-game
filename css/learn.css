@@ -13,26 +13,8 @@
 .walker .dk.dkhop { animation: dkhop .6s cubic-bezier(.3,1.6,.5,1); }
 @keyframes dkhop { 40% { transform: translateY(-30%) scale(1.15); } }
 
-/* ---- Vilket djur låter så? ---- */
-.snd-game .snd-ear { position: absolute; left: 50%; top: 6vh; translate: -50% 0; width: 18vh; height: 18vh; border-radius: 50%; border: 0; padding: 0;
-  background: radial-gradient(circle at 35% 30%, #fff, #ffe27a 70%, #ffc93c); box-shadow: 0 1.2vh 0 #e0a800, 0 2vh 3vh rgba(0,0,0,.15); font-size: 9vh; touch-action: manipulation; cursor: pointer; }
-.snd-game .snd-ear span { display: block; line-height: 18vh; }
-.snd-game .snd-ear.ring span { animation: ring .7s ease-in-out 2; }
-@keyframes ring { 25% { transform: rotate(-14deg) scale(1.12); } 75% { transform: rotate(14deg) scale(1.12); } }
-.snd-game .snd-row { position: absolute; left: 0; right: 0; top: 34vh; bottom: 10vh; display: flex; align-items: center; justify-content: center; gap: 4vw; padding: 0 4vw; }
-.snd-game .snd-card { flex: 0 1 auto; width: min(30vh, calc((100vw - 8vw - (var(--n) - 1) * 4vw) / var(--n))); aspect-ratio: 1; border-radius: 4vh; border: 0; padding: 0;
-  background: radial-gradient(circle at 40% 30%, #fff, var(--bg)); box-shadow: 0 1.2vh 0 rgba(0,0,0,.12), 0 2.5vh 4vh rgba(60,80,120,.15), inset 0 -.8vh 0 rgba(0,0,0,.05);
-  font-size: min(19vh, calc(min(30vh, (100vw - 8vw) / var(--n)) * .62)); touch-action: manipulation; cursor: pointer; animation: cardin .5s cubic-bezier(.3,1.5,.5,1) both; transition: opacity .4s, scale .4s; }
-.snd-game .snd-card span { display: block; line-height: 1; filter: drop-shadow(0 .6vh .4vh rgba(0,0,0,.15)); }
-.snd-game .snd-card.right { animation: cardyes .9s cubic-bezier(.3,1.5,.5,1); scale: 1.12; box-shadow: 0 0 0 1.2vh #6bcb77, 0 2.5vh 4vh rgba(60,80,120,.2); }
-.snd-game .snd-card.fade { opacity: .25; scale: .9; }
-.snd-game .snd-card.wrong { animation: cardno .5s ease-in-out; }
 @keyframes cardin { from { scale: .3; opacity: 0; } }
-@keyframes cardyes { 30% { transform: translateY(-5vh) rotate(-6deg); } 60% { transform: translateY(0) rotate(4deg); } }
 @keyframes cardno { 20%, 60% { transform: translateX(-2vh) rotate(-4deg); } 40%, 80% { transform: translateX(2vh) rotate(4deg); } }
-.snd-game .snd-dots { position: absolute; left: 0; right: 0; bottom: 4vh; display: flex; justify-content: center; gap: 1.6vh; }
-.snd-game .snd-dots i { width: 2.4vh; height: 2.4vh; border-radius: 50%; background: rgba(0,0,0,.12); }
-.snd-game .snd-dots i.on { background: #ffc93c; box-shadow: 0 0 0 .5vh rgba(255,201,60,.35); }
 
 /* ---- Stora och små ---- */
 .sz-game .sz-box { position: absolute; z-index: 1; }
@@ -47,12 +29,6 @@
 .sz-game .sz-item.snap { transition: left .35s cubic-bezier(.3,1.4,.5,1), top .35s cubic-bezier(.3,1.4,.5,1), scale .35s; }
 .sz-game .sz-item.in { z-index: 0; scale: .8; }
 
-/* Stående läge: golvet är högt upp, så den andra leksaken läggs bredvid den första i stället för ovanpå (annars täcker den djuren) */
-@media (orientation: portrait) {
-}
-@media (orientation: portrait) {
-  .t-nova .ballx { left: 42%; bottom: 20%; }
-}
 
 /* Hyllan bakom figurerna när det inte finns plats ovanför huvudena */
 .shelf.behind { z-index: 0; }

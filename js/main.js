@@ -26,6 +26,8 @@ import { choicesFor, partsFor, wear, garmentFor, wardrobeSVG, PARTS } from './wa
 import * as edges from './edges.js';
 import { startHelp } from './help.js';
 import { initExtras, isRaining, dropGift, colorName, say } from './extras.js';
+import { addToy, lullaby, react } from './toys.js';
+import { tapHouse } from './street.js';
 
 const GAMES = { puzzle, bubbles, xylophone, shapes, digger, feed, count, trucks, ghosts, sizes, fish, apples, peek, wash, wood, memory, paint, shadows };
 const LEVELS = { puzzle: 4, bubbles: 6, xylophone: 6, shapes: 6, digger: 6, feed: 6, count: 6, trucks: 6, ghosts: 6, sizes: 6, fish: 6, apples: 6, peek: 6, wash: 6, wood: 6, memory: 6, paint: 6, shadows: 6 };
@@ -93,8 +95,6 @@ function follow(e, move, end) {
 }
 
 // ---------- Framsteg ----------
-const stars = (() => { try { return JSON.parse(localStorage.getItem('nova.stars') || '{}'); } catch (e) { return {}; } })();
-const addStar = id => { stars[id] = (stars[id] || 0) + 1; try { localStorage.setItem('nova.stars', JSON.stringify(stars)); } catch (e) {} };
 
 // ---------- Gatan ----------
 const decor = [[() => art.treeSVG(0), '34vh', 'tree'], [art.bushSVG, '9vh', 'bush'], [art.flowersSVG, '8vh', 'flowers'], [art.lampSVG, '24vh', 'lamp'],
@@ -177,7 +177,7 @@ function buildWorld() {
       const dl = lot.querySelector('.door-leaf');
       if (dl) {
         const r = dl.getBoundingClientRect(), m = Math.max(vhPx(2.5), 16), { x, y } = e.detail || {}; // minst 16px marginal på små skärmar
-        if (!(x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m)) return;
+        if (!(x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m)) return tapHouse(h, btn, x, y, { restart, floatUp, isOut: n => !!spawned[n] });
       }
       knock(h, lot, btn);
     });
@@ -887,7 +887,7 @@ function runnerJump() {
 function flyer(emoji, x, y, { dx = 0, dy = -60, dur = 2600, size = 5 } = {}) {
   const d = document.createElement('div');
   d.className = 'flyer';
-  d.textContent = emoji;
+  if (emoji[0] === '<') d.innerHTML = emoji; else d.textContent = emoji; // emoji eller en egen liten svg-bild
   d.style.cssText = `left:${x}px;top:${y}px;font-size:${size}vh`;
   fxLayer.append(d);
   const W = (dx || (Math.random() < .5 ? -1 : 1) * innerWidth * .4), H = vhPx(dy);
@@ -916,7 +916,7 @@ street.addEventListener('tap', e => {
   switch (it.dataset.kind) {
     case 'bush':
       restart(it, 'shake'); sfx.tweet();
-      flyer('🐦', cx, r.top + r.height * .4, { dy: -55, size: 6 });
+      flyer(art.birdSVG(), cx, r.top + r.height * .4, { dy: -55, size: 7 });
       break;
     case 'flowers':
       restart(it, 'boing'); sfx.pling((Math.random() * 8) | 0);
@@ -933,7 +933,7 @@ street.addEventListener('tap', e => {
       sfx.splash(); burst(e.detail.x, e.detail.y, { n: 12, r: 60, colors: ['#7fd9f3', '#fff', '#46bfe8'] });
       break;
     case 'sign':
-      restart(it, 'boing'); sfx.pling(6);
+      restart(it, 'boing'); sfx.pling(6); say(it.getAttribute('aria-label'));
       break;
     case 'tree':
       restart(it, 'shake'); sfx.rustle();
@@ -1088,8 +1088,17 @@ function openRoom(h, up) {
   room.append(lamp);
   const night = el('night');
   room.append(night);
-  const toggleLight = () => { const on = !lamp.classList.toggle('on'); room.classList.toggle('dark', on); sfx.click(); setTimeout(() => sfx.pling(on ? 0 : 4), 60); };
+  const toggleLight = () => {
+    const dark = !lamp.classList.toggle('on');
+    room.classList.toggle('dark', dark);
+    if (!dark) room.classList.remove('starry-on'); // Novas stjärnlampa
+    sfx.click(); setTimeout(() => sfx.pling(dark ? 0 : 4), 60);
+    room._lull.check();
+  };
   lamp.addEventListener('tap', toggleLight);
+  // det som husets egna leksaker (js/toys.js) behöver härifrån
+  const api = { el, restart, later, flyer, setT, carry, eat, inRoom: () => state === 'room' && room.isConnected };
+  room._lull = lullaby(room, api);
 
   // Säng
   let bed = null, blanket = null;
@@ -1100,7 +1109,7 @@ function openRoom(h, up) {
   }
 
   // Hylla med korv med bröd (och Novas napp)
-  const shelf = el('shelf', art2.shelfSVG());
+  const shelf = el('shelf', art2.shelfSVG(theme === 'attic'));
   [10, 30, 50].forEach((x, i) => {
     const [fname, fsvg] = art2.foodFor(cellar ? 'cellar' : up ? upTheme : h.id)[i];
     const f = el('food', fsvg, 'button');
@@ -1145,6 +1154,7 @@ function openRoom(h, up) {
     fam.append(f);
   });
   room.append(fam);
+  if (!up) addToy(h.id, room, fam, api); // husets egen leksak
 
   // Garderoben: byt kläder på familjen
   if (people.length) {
@@ -1158,7 +1168,7 @@ function openRoom(h, up) {
   if (!up) {
     const toy = el('toy', '', 'button');
     toy.setAttribute('aria-label', 'Lek');
-    toy.innerHTML = art2.gameIcon2(h.game) || art.gameIcon(h.game);
+    toy.innerHTML = gameArt(h.game);
     toy.addEventListener('tap', () => { sfx.hello(); startGame(0, h.game); });
     room.append(toy);
   }
@@ -1190,10 +1200,7 @@ function openRoom(h, up) {
     room.append(dn);
     lounge ? loungeFun(room, fam) : atticFun(room, fam);
   }
-  // Fönster: en fågel tittar förbi
-  room.querySelectorAll('.window').forEach(w => w.addEventListener('tap', e => {
-    sfx.tweet(); flyer('🐦', e.detail.x, e.detail.y, { dy: -30, size: 6 });
-  }));
+  react(room, h.id, api); // fönstret, sängen, tavlorna och de andra sakerna svarar på tryck
 
   roomEl.append(room);
   setState('room');
@@ -1252,8 +1259,11 @@ function layoutFamily(room, fam, people) {
   const fit = fitFor(padR);
   const fh = Math.min(H * (people.length > 2 ? .46 : .4), fit);
   // minst 26 % av höjden – men aldrig bredare än rummet (stående skärm)
-  room.style.setProperty('--fh', Math.min(Math.max(H * .26, fh), fit) + 'px');
-  placeShelf(room, fam);
+  const big = Math.min(Math.max(H * .26, fh), fit), shelf = room.querySelector('.shelf');
+  const size = v => { room.style.setProperty('--fh', v + 'px'); placeShelf(room, fam); return !shelf || !shelf.classList.contains('behind'); };
+  // stående skärm: hellre lite mindre figurer än att maten på hyllan göms bakom någons huvud
+  let v = big;
+  if (!size(v) && W < H) { while ((v *= .96) > H * .27 && !size(v)); if (v <= H * .27) size(big); }
   if (wd) liftWardrobe(wd, fam);
 }
 // Garderoben får aldrig skymmas: står någon framför den flyttas den upp på väggen ovanför huvudena.
@@ -1272,7 +1282,7 @@ function placeShelf(room, fam) {
   if (!heads.length) return;
   const top = Math.min(...heads.map(f => f.t)) - shH - H * .015;
   const n = { l: sh.l, r: sh.r, t: top, b: top + shH };
-  const others = [...room.querySelectorAll('.window, .tvset, .frame, .bookshelf, .lamp, .star-l')].filter(e => e.getClientRects().length).map(box);
+  const others = [...room.querySelectorAll('.window, .tvset, .frame, .bookshelf, .lamp, .rt-wall')].filter(e => e.getClientRects().length).map(box);
   const free = top >= H * .04 && !others.some(o => Math.min(o.r, n.r) - Math.max(o.l, n.l) > 2 && Math.min(o.b, n.b) - Math.max(o.t, n.t) > 2);
   if (free) shelf.style.top = top + 'px';
   else shelf.classList.add('behind');
@@ -1289,7 +1299,7 @@ function liftWardrobe(wd, fam) {
   const figs = [...fam.querySelectorAll('.fig')].map(f => box(f.querySelector('.fig-svg, .fig-img') || f));
   const sh = shelf ? box(shelf) : null;
   // saker på väggen/golvet som garderoben inte får täcka (leksakerna och tillbaka-knappen också)
-  const others = [...par.querySelectorAll('.window, .tvset, .frame, .bookshelf, .stairs, .bed, .lamp, .plant, .star-l, .hatch')]
+  const others = [...par.querySelectorAll('.window, .tvset, .frame, .bookshelf, .stairs, .bed, .lamp, .plant, .rt-wall, .hatch')]
     .concat([...document.querySelectorAll('#room .toy, #back')])
     .filter(e => e !== wd && !(shelf && shelf.contains(e)) && e.getClientRects().length).map(box);
   const ov = (a, b2, m = 2) => Math.min(a.r, b2.r) - Math.max(a.l, b2.l) > m && Math.min(a.b, b2.b) - Math.max(a.t, b2.t) > m;
@@ -1552,6 +1562,7 @@ function sleep(f, bed) {
   f.style.zIndex = 3 - n * .1 | 0;
   sfx.snore();
   if (f._person.kind === 'dog') setTimeout(sfx.bark, 900);
+  sleepers();
 }
 function wake(f) {
   const r = f.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -1562,6 +1573,13 @@ function wake(f) {
   f._p = { x: f._p.x + cx - (r2.left + r2.width / 2), y: f._p.y + cy - (r2.top + r2.height / 2) }; setT(f, f._p);
   f.style.zIndex = 50;
   sfx.hello();
+  sleepers();
+}
+// täcket blir tjockare när flera ligger i sängen, och är det släckt när någon sover spelas vaggvisan
+function sleepers() {
+  const room = roomEl.querySelector('.room');
+  room.style.setProperty('--sl', room.querySelectorAll('.fig.sleep').length);
+  room._lull.check();
 }
 
 // Bär något (korv/napp) med fingret och släpp på en mun
@@ -1827,7 +1845,7 @@ function startGame(level = 0, game) {
       if (!exit) return;
       stopHelp();
       if (level + 1 < total) exitTimer = setTimeout(() => startGame(level + 1), 1000);
-      else { if (gid === current.game) addStar(current.id); exitTimer = setTimeout(() => leaveGame(true), 1800); }
+      else exitTimer = setTimeout(() => leaveGame(true), 1800);
     }
   };
   const badge = document.createElement('div');

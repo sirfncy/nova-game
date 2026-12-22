@@ -16,6 +16,8 @@
 .t-nova .tvset { top: max(16vh, 19%); }
 @media (orientation: portrait) {
   .t-nova .tvset { top: max(16vh, 24%); width: min(22vh, 24vw); }
+  .room .bookshelf { top: 14%; } /* under hem-knappen */
+  .t-lounge .lg-clock { left: auto; right: 7%; } /* bredvid gympaskorna i stället för bakom dem */
 }
 
 /* Smal skärm: räknaren ("0/5") hamnar under stjärnorna i stället för bakom dem */
@@ -27,4 +29,5 @@
 @media (max-height: 500px) {
   .lvl { font-size: max(4vh, 20px); padding: max(1.4vh, 7px) max(2vh, 10px); }
   .count { font-size: max(5vh, 22px); }
+  .room .window, .lg-window { left: max(7%, 94px); } /* hem-knappen är relativt stor här: fönstret får stå bredvid */
 }

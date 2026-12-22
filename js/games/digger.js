@@ -39,11 +39,11 @@ export default function start(root, ctx) {
   };
 
   // --- Himmel: sol och moln ---
-  const sky = layer('div', 'dig-sky', 0);
+  const sky = layer('div', 'dig-sky', 0), sunX = vw * (vw > vh ? 0.65 : 0.36); // mellan räknaren och stjärnraden
   sky.innerHTML = `<svg width="${vw}" height="${groundY}" viewBox="0 0 ${vw} ${groundY}">
-    <circle cx="${vw * 0.5}" cy="${groundY * 0.28}" r="${7 * u}" fill="#ffe066"/>
-    <circle cx="${vw * 0.5}" cy="${groundY * 0.28}" r="${9.5 * u}" fill="#ffe066" opacity=".3"/>
-    ${[[0.3, 0.22, 1], [0.66, 0.15, 0.8], [0.9, 0.3, 0.9]].map(([x, y, s]) => `<g fill="#fff" opacity=".95" transform="translate(${vw * x},${groundY * y}) scale(${s * u})">
+    <circle cx="${sunX}" cy="${groundY * 0.32}" r="${9.5 * u}" fill="#ffe066" opacity=".3"/>
+    <circle cx="${sunX}" cy="${groundY * 0.32}" r="${7 * u}" fill="#ffe066"/>
+    ${[[0.27, 0.3, 1], [0.7, 0.5, 0.8], [0.93, 0.42, 0.9]].map(([x, y, s]) => `<g fill="#fff" opacity=".95" transform="translate(${vw * x},${groundY * y}) scale(${s * u})">
       <ellipse cx="0" cy="0" rx="7" ry="4.5"/><ellipse cx="-6" cy="2" rx="5" ry="3.5"/><ellipse cx="6" cy="2" rx="5.5" ry="3.5"/></g>`).join('')}
   </svg>`;
 
@@ -188,7 +188,8 @@ export default function start(root, ctx) {
   const segO = scene.querySelector('.seg-o'), seg = scene.querySelector('.seg');
   const pist = scene.querySelector('.pist'), elb = scene.querySelector('.elb'), bucket = scene.querySelector('.bucket');
 
-  const rest = () => ({ x: P.x + R * 0.8, y: groundY - 2 * u });
+  // viloläge: skopan vid marken framför maskinen, eller ovanför flaket om skärmen är för smal
+  const rest = () => { const x = P.x + R * 0.8; return x < truckX - 6 * u ? { x, y: groundY - 2 * u } : { x: (bedL + bedR) / 2, y: bedTop - 6 * u }; };
   const arm = { x: rest().x, y: rest().y, tx: rest().x, ty: rest().y, rot: 0 };
   let lastDrive = 0;
   let lastMove = 0;

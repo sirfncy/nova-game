@@ -57,7 +57,7 @@
 .gull { position: absolute; width: 5vh; animation: gull 1.1s ease-in-out infinite alternate; }
 .gull svg { width: 100%; height: auto; display: block; }
 @keyframes gull { to { transform: translateY(1vh) scaleY(.6); } }
-.flyer.bird { font-size: 6vh; }
+.flyer.bird { font-size: 7vh; }
 .critter.sea { z-index: 3; }
 
 /* Sandslottet: rasar vid tryck, byggs upp igen */
@@ -68,3 +68,14 @@
 .shore .castle.down .cs-pile { transform: none; opacity: 1; }
 .shore .castle.rebuild .cs-up { animation: cs-build .9s cubic-bezier(.3,1.5,.5,1); }
 @keyframes cs-build { from { transform: scaleY(0); } }
+
+/* Sakerna på stranden och i skogen: fyren, parasollet, hinken, snäckorna, svamparna och stubben */
+.edge .tapit { pointer-events: visiblePainted; cursor: pointer; transform-box: fill-box; transform-origin: 50% 100%; }
+.shore .lighthouse.blink .beam { animation: lh-blink .3s ease-in-out 7 alternate; }
+@keyframes lh-blink { from { opacity: .1; transform: scale(.6); } to { opacity: 1; transform: scale(1.7); } }
+.shore .parasol.spin { animation: ps-spin .9s ease-in-out; }
+@keyframes ps-spin { 25% { transform: scaleX(.2); } 50% { transform: scaleX(1.08); } 70% { transform: scaleX(.55); } }
+.tapit.hop { animation: ti-hop .6s ease-out; }
+@keyframes ti-hop { 30% { transform: translateY(-34px) rotate(-14deg); } 60% { transform: translateY(0); } 78% { transform: translateY(-8px); } }
+.tapit.squash { animation: ti-squash .6s ease-out; }
+@keyframes ti-squash { 20% { transform: scale(1.2, .6); } 45% { transform: scale(.88, 1.2); } 70% { transform: scale(1.06, .93); } }

@@ -56,10 +56,16 @@ body.night .spot::after { filter: drop-shadow(0 0 1vh #ffd93d); }
 
 /* ---- Tittut i skogen ---- */
 .peek-game { background: linear-gradient(#bfe6ff, #e6f6e0 55%, #7cc95f 56%, #5aa844); }
-.peek-game .pk-back { position: absolute; left: 0; right: 0; top: 18%; height: 40%;
-  background: radial-gradient(ellipse 12vh 26vh at 8% 100%, #3b7f3a 98%, transparent), radial-gradient(ellipse 14vh 32vh at 26% 100%, #2f6e33 98%, transparent),
-  radial-gradient(ellipse 12vh 24vh at 50% 100%, #3b7f3a 98%, transparent), radial-gradient(ellipse 15vh 34vh at 74% 100%, #2f6e33 98%, transparent), radial-gradient(ellipse 12vh 26vh at 94% 100%, #3b7f3a 98%, transparent); opacity: .55; }
+.peek-game .pk-back { position: absolute; left: 0; right: 0; top: 0; height: 59%; pointer-events: none; isolation: isolate; }
+.peek-game .pk-back i { position: absolute; bottom: 0; translate: -50% 0; aspect-ratio: 120 / 200; z-index: 1; }
+.peek-game .pk-back i:nth-child(even) { bottom: 1.5vh; z-index: 0; filter: saturate(.7) brightness(1.22); } /* granarna står längre bort */
+.peek-game .pk-back svg { display: block; width: 100%; height: 100%; }
+.peek-game .pk-flowers { position: absolute; left: 3%; bottom: 2%; height: 8vh; aspect-ratio: 2; pointer-events: none; }
+.peek-game .pk-flowers.r { left: auto; right: 6%; bottom: 3%; }
+.peek-game .pk-flowers svg { display: block; height: 100%; }
 .peek-game .pk-row { position: absolute; left: 0; right: 0; bottom: 12%; height: 52%; display: flex; align-items: flex-end; justify-content: center; gap: 2vw; padding: 0 3vw; }
+.peek-game .pk-row.two { flex-wrap: wrap; align-content: flex-end; row-gap: 6vh; }
+.peek-game .pk-row.two .pk-bush { max-width: 24vh; }
 .peek-game .pk-bush { position: relative; flex: 0 1 auto; width: min(40vh, calc((100vw - 6vw - (var(--n) - 1) * 2vw) / var(--n))); aspect-ratio: 200 / 150; padding: 0; border: 0; background: none; touch-action: manipulation; cursor: pointer; animation: cardin .5s cubic-bezier(.3,1.5,.5,1) both; }
 .peek-game .pk-bush svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
 .peek-game .pk-bush .pk-leaves { transform-box: fill-box; transform-origin: 50% 100%; }
@@ -163,6 +169,8 @@ body.night .spot::after { filter: drop-shadow(0 0 1vh #ffd93d); }
 .memory-game .mm-face { position: absolute; inset: 0; border-radius: 2.4vh; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 .8vh 0 rgba(0,0,0,.14); }
 .memory-game .mm-back { background: var(--back); border: .7vh solid #fff; }
 .memory-game .mm-back i { font: 900 7vh/1 ui-rounded, system-ui, sans-serif; color: rgba(255,255,255,.85); font-style: normal; }
+.memory-game .mm-front svg { display: block; width: 88%; height: 88%; overflow: visible; }
+.memory-game .face .mm-front { background: var(--bg); overflow: hidden; } /* som ett foto: djurens kroppar slutar vid kortets kant */
 .memory-game .mm-front { background: #fff; transform: rotateY(180deg); line-height: 1; }
 .memory-game .mm-card.got .mm-front { background: #eaffdf; animation: mmgot .5s ease-out; }
 @keyframes mmgot { 50% { scale: 1.12; } }

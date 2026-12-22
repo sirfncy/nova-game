@@ -33,6 +33,8 @@ Lägg även nya filer i `FILES` i `sw.js` och höj `CACHE`-versionen, så de fun
 ## Struktur
 - `js/main.js` gata, knackning, rum, spelstart · `js/art.js` + `js/art2.js` all SVG-grafik (husen efter foton, fordon, möbler) · `js/audio.js` syntade ljud
 - `js/edges.js` + `css/edges.css` gatans ändar: havet längst till vänster (båt, fiskar, krabba; figurer kan bada) och skogen längst till höger (rådjur, igelkott, fåglar)
+- `js/toys.js` + `css/toys.css` sakerna i rummen som svarar på tryck: en egen leksak i varje hus (tåget hos Victor, stjärnlampan hos Nova, klossarna i Göteborg, gökuret hos mormor, akvariet hos farmor, garnnystanet och tuggummiautomaten i Tyringe, spindeln och tavlan hos spökena) och tavlor, blommor, böcker, fönster, sängar och hyllor. Regel: *saker* svarar på tryck, aldrig ytor som väggar, golv och mattor.
+- `js/street.js` husen på gatan svarar utanför dörren: i fönstren tittar någon i familjen ut och hejar, och skorstenen puffar.
 - `css/responsive.css` anpassningar för olika skärmar. Stående läge fungerar på surfplatta; mobil i stående visar vrid-skylten.
 - Appikonen ritas i `design/icon.html` och renderas till `icons/nova-*.png`. Byter du ikon: nytt filnamn eller ny `?v=`, och ta bort + lägg till appen på hemskärmen igen (iPad uppdaterar inte ikonen själv).
 - `js/wardrobe.js` garderoben: utklädnader i tre delar (huvud, tröja, byxor+skor). Lägg till fler i `COSTUMES`. I garderoben visas ett plagg per del (huvud, tröja, ben); plaggen är slumpade, och man drar plagget till personen i spegeln för att ta på det, och då dyker nästa plagg upp. Kläderna sitter kvar tills spelet startar om
@@ -48,9 +50,10 @@ Lägg även nya filer i `FILES` i `sw.js` och höj `CACHE`-versionen, så de fun
 - Ett spel per hus (leksaken i rummet). "Stora och små" (`js/games/sizes.js`) och räknespelet (`js/games/count.js`) finns i spelmenyn.
 - Spelmenyn: knappen nere till höger ute på gatan visar alla spel som bilder (ingen text). Spel som hör till ett hus startas med husets saker (pusslet får Novas bilder).
 - Lägga ved (`js/games/wood.js`): vedboden i skogen – dra vedträna till boden så travas de, rösten räknar.
-- Bara i spelmenyn: memory (`js/games/memory.js`, hitta par), måla (`js/games/paint.js`, välj färg och tryck på bildens delar; två bilder per nivå, och man går själv vidare med pilen) och skuggspel (`js/games/shadows.js`, dra djuret till sin skugga).
+- Xylofonen (`js/games/xylophone.js`) spelar riktiga barnvisor: staven som lyser är nästa ton, och prickarna överst visar melodin. Visorna står i `SONGS`.
+- Bara i spelmenyn: memory (`js/games/memory.js`, hitta par – varannan nivå familjens ansikten, varannan djur), måla (`js/games/paint.js`, välj färg och tryck på bildens delar; två bilder per nivå, och man går själv vidare med pilen) och skuggspel (`js/games/shadows.js`, dra djuret till sin skugga).
 - Biltvätten: den rena bilen kör iväg åt höger och nästa smutsiga bil rullar in från vänster.
-- Kortare paus mellan nivåerna (cirka 1 sekund). När det snöar lägger sig snö på kullar, träd och buskar.
+- Kortare paus mellan nivåerna (cirka 1 sekund). När det snöar lägger sig snö på hustak, kullar, träd, buskar och i skogen (`roofSnow`/`edgeSnow` i `js/art.js`).
 - Rösten (`say` i `js/extras.js`) väljer den bästa svenska rösten (förbättrad/premium först) och väcks av första trycket på iPad.
 - Lekplatser ute i byn (knappar med en stjärna på gatan, `spot()` i `js/main.js`), tillbaka-knappen går ut på gatan igen:
   - Vid stranden: fiska (`js/games/fish.js`) – tryck på fiskarna så hoppar de i hinken, rösten räknar

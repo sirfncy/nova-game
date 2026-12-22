@@ -16,16 +16,16 @@ export default function start(root, ctx) {
   root.style.background = 'linear-gradient(#e7f6ff, #fff5d9)';
   const vw = innerWidth, vh = innerHeight;
   const n = [3, 4, 5, 6, 7, 8][Math.min(ctx.level || 0, 5)];
-  const rows = n > 5 ? 2 : 1, per = Math.ceil(n / rows);
-  const s = Math.min(vw / (per * 1.45 + 0.6), vh * (rows > 1 ? 0.15 : 0.2));
-  const gap = s * 1.45;
+  // en eller två rader – det som ger störst bitar på just den här skärmen
+  const G = 1.24, fit = rows => { const per = Math.ceil(n / rows); return { rows, per, s: Math.min(vw * .96 / (per * G), vh * (rows > 1 ? .165 : .24)) }; };
+  const { rows, per, s } = [fit(1), fit(2)].sort((a, b) => b.s - a.s)[0];
+  const gap = s * G, wide = Math.min(s * 1.6, vw * .96 / per), tall = s * (1 + (rows - 1) * G); // avstånd i höjdled och i sidled
   const pick = [...KINDS].sort(() => Math.random() - 0.5).slice(0, n);
   const order = [...pick].sort(() => Math.random() - 0.5);
-  const land = vw > vh;
-  const slotY = vh * (rows > 1 ? 0.13 : land ? 0.27 : 0.25), pieceY = vh * (rows > 1 ? 0.56 : land ? 0.62 : 0.6);
+  const slotY = vh * .325 - tall / 2, pieceY = vh * .765 - tall / 2;
   const pos = (i, baseY) => {
     const r = Math.floor(i / per), c = i % per, cnt = Math.min(per, n - r * per);
-    return [vw / 2 + (c - (cnt - 1) / 2) * gap - s / 2, baseY + r * s * 1.3];
+    return [vw / 2 + (c - (cnt - 1) / 2) * wide - s / 2, baseY + r * gap];
   };
   const svg = (k, fill) => `<svg viewBox="0 0 100 100"><g fill="${fill || 'none'}">${shapePath(k)}</g></svg>`;
   const slots = {};

@@ -4,6 +4,7 @@
 //  (28vh gräs, väg 3–14vh från botten) möts exakt.
 // ============================================================
 import { sfx } from './audio.js';
+import { birdSVG } from './art.js';
 import { burst } from './fx.js';
 
 export const SHORE_VH = 150;   // havets bredd
@@ -19,11 +20,15 @@ const restart = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el
 const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 
 // ---------- Vägslut (rundad ände på vägen) ----------
-// ytterkant ljus, asfalt mörk – samma färger som .road
+// Samma yta som .road i style.css (10 enheter = 1vh), så att skarven inte syns. Änden täcker 8,5vh av vägen;
+// de vita strecken (.road::after) börjar och slutar utanför den.
 const roadEnd = (x, top, side) => {
-  const s = side === 'left' ? 0 : 1, f = side === 'left' ? -1 : 1;
-  return `<path d="M${x - f * 70} ${top} H${x} A55 55 0 0 ${s} ${x} ${top + 110} H${x - f * 70}Z" fill="#c9d1e0"/>
-    <path d="M${x - f * 70} ${top + 10} H${x} A50 50 0 0 ${s} ${x} ${top + 110} H${x - f * 70}Z" fill="#8f9bb3"/>`;
+  const s = side === 'left' ? 0 : 1, f = side === 'left' ? -1 : 1, b = top + 140, e = x - f * 85;
+  const shape = (y, r) => `M${e} ${y} H${x} A${r} ${r} 0 0 ${s} ${x} ${b} H${e}Z`;
+  const vert = (id, y1, y2, a, b2) => `<linearGradient id="${id}-${side}" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}"><stop offset="0" ${a}/><stop offset="1" ${b2}/></linearGradient>`;
+  return `<defs>${vert('road-g', top + 10, b, 'stop-color="#98a4ba"', 'stop-color="#86909f"')}${vert('road-s', top + 10, top + 24, 'stop-color="#000" stop-opacity=".2"', 'stop-color="#000" stop-opacity="0"')}
+      <pattern id="road-p-${side}" y="${top + 10}" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="2.1" fill="#fff" opacity=".07"/>${[[0, 0], [16, 0], [0, 16], [16, 16]].map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="2.1" opacity=".06"/>`).join('')}</pattern></defs>
+    <path d="${shape(top, 70)}" fill="#c9d1e0"/>${['road-g', 'road-p', 'road-s'].map(id => `<path d="${shape(top + 10, 65)}" fill="url(#${id}-${side})"/>`).join('')}`;
 };
 
 // ============================================================
@@ -34,14 +39,14 @@ function shoreSVG() {
     .map(([x, y], i) => `<path class="wv" style="animation-delay:${-i * .7}s" d="M${x} ${y} q16 -11 32 0 t32 0 t32 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".75"/>`).join('');
   const coast = 'M822 212 C800 300 690 380 640 470 C610 530 600 590 590 640';
   const shells = [[700, 560, '#ffb3c7'], [760, 610, '#fff1d6'], [980, 600, '#ffb3c7'], [870, 420, '#fff1d6'], [1010, 470, '#ffd6a5']]
-    .map(([x, y, c]) => `<path d="M${x - 10} ${y} Q${x} ${y - 16} ${x + 10} ${y}Z" fill="${c}" stroke="#e8a3a3" stroke-width="2"/>`).join('');
+    .map(([x, y, c]) => `<g class="tapit shell"><circle cx="${x}" cy="${y - 5}" r="24" fill="transparent"/><path d="M${x - 10} ${y} Q${x} ${y - 16} ${x + 10} ${y}Z" fill="${c}" stroke="#e8a3a3" stroke-width="2"/></g>`).join('');
   return `<svg viewBox="0 0 1500 640" preserveAspectRatio="xMinYMax meet" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="sea-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6e3fb"/><stop offset=".2" stop-color="#5cc4f0"/><stop offset="1" stop-color="#2f97d6"/></linearGradient>
       <linearGradient id="sand-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7ad"/><stop offset="1" stop-color="#f3cc80"/></linearGradient>
     </defs>
     <!-- fyren på en liten ö -->
-    <g class="lighthouse">
+    <g class="tapit lighthouse">
       <path d="M58 218 Q86 182 136 188 Q190 178 226 218Z" fill="#8c95a6"/><path d="M90 200 Q120 186 150 196" stroke="#a9b1c0" stroke-width="6" fill="none" stroke-linecap="round"/>
       <path d="M124 196 L132 92 H160 L168 196Z" fill="#fff"/>
       <path d="M126 170 L128 146 H164 L166 170Z M129 128 L130 110 H162 L163 128Z" fill="#ff6b6b"/>
@@ -62,7 +67,7 @@ function shoreSVG() {
     <g><rect x="430" y="432" width="290" height="18" rx="6" fill="#c08a5c"/><path d="M460 441 H700" stroke="#a6714a" stroke-width="3" stroke-dasharray="24 8"/>
       ${[452, 532, 612, 692].map(x => `<rect x="${x - 7}" y="446" width="14" height="${x > 650 ? 40 : 64}" rx="5" fill="#8a6142"/>`).join('')}</g>
     <!-- parasoll, sandslott, hink -->
-    <g><rect x="955" y="330" width="9" height="190" rx="4" fill="#fff"/>
+    <g class="tapit parasol"><rect x="955" y="330" width="9" height="190" rx="4" fill="#fff"/>
       <path d="M870 352 Q960 268 1050 352Z" fill="#ff6b8b"/><path d="M916 352 Q930 296 960 289 Q990 296 1004 352Z" fill="#fff"/><path d="M944 352 Q948 300 960 289 Q972 300 976 352Z" fill="#ff6b8b"/>
       <path d="M870 352 q15 10 30 0 t30 0 t30 0 t30 0 t30 0 t30 0" fill="#ff6b8b"/></g>
     <g class="castle" transform="translate(760 450)"><rect x="-20" y="-40" width="150" height="130" fill="transparent"/>
@@ -71,8 +76,8 @@ function shoreSVG() {
       <rect x="6" y="6" width="30" height="50" rx="5" fill="#ebbd62"/><rect x="74" y="6" width="30" height="50" rx="5" fill="#ebbd62"/><rect x="40" y="18" width="30" height="40" rx="5" fill="#f2c977"/>
       <path d="M6 6 h8 v-8 h7 v8 h8 v-8 h7 v8 M74 6 h8 v-8 h7 v8 h8 v-8 h7 v8" fill="none" stroke="#ebbd62" stroke-width="7" stroke-linejoin="round"/>
       <rect x="45" y="58" width="20" height="26" rx="10" fill="#d9a34c"/><path d="M55 18 V-16" stroke="#8a6142" stroke-width="3"/><path d="M55 -16 l22 7 -22 7Z" fill="#4d96ff"/></g></g>
-    <g transform="translate(905 540)"><path d="M0 0 H44 L38 46 H6Z" fill="#4d96ff"/><path d="M2 2 Q22 -30 42 2" stroke="#2f6fd0" stroke-width="4" fill="none"/><rect x="-2" y="-2" width="48" height="8" rx="4" fill="#77b0ff"/>
-      <path d="M58 46 L80 -6" stroke="#ffd23f" stroke-width="6" stroke-linecap="round"/><path d="M72 -6 Q80 -30 92 -6Z" fill="#ffd23f"/></g>
+    <g transform="translate(905 540)"><g class="tapit pail"><rect x="-8" y="-34" width="112" height="86" fill="transparent"/><path d="M0 0 H44 L38 46 H6Z" fill="#4d96ff"/><path d="M2 2 Q22 -30 42 2" stroke="#2f6fd0" stroke-width="4" fill="none"/><rect x="-2" y="-2" width="48" height="8" rx="4" fill="#77b0ff"/>
+      <path d="M58 46 L80 -6" stroke="#ffd23f" stroke-width="6" stroke-linecap="round"/><path d="M72 -6 Q80 -30 92 -6Z" fill="#ffd23f"/></g></g>
     ${shells}
     <!-- vägen tar slut vid stranden -->
     ${roadEnd(SHORE_LAND * 10 - 5, 500, 'left')}
@@ -111,6 +116,8 @@ function fir(x, by, h, c, light) {
     const w = h * (.62 - i * .14), yb = by - h * (.14 + i * .24), yt = yb - h * (.42 - i * .06);
     tiers += `<path d="M${x - w / 2} ${yb} Q${x} ${yb + h * .05} ${x + w / 2} ${yb} L${x} ${yt}Z" fill="${c}" stroke="${c}" stroke-width="${h * .04}" stroke-linejoin="round"/>`;
     tiers += `<path d="M${x - w / 2 + h * .03} ${yb - h * .01} L${x} ${yt + h * .03} L${x - w * .08} ${yb}Z" fill="${light}" opacity=".55"/>`;
+    const k = i === 2 ? .5 : .62, hw = w / 2 * k, y = yt + (yb - yt) * k, u = h * .022; // snön ligger på övre delen av varje våning
+    tiers += `<path class="snowcap" d="M${x} ${yt} L${x + hw} ${y} Q${x + hw * .72} ${y - u * 1.6} ${x + hw * .45} ${y + u} Q${x + hw * .12} ${y - u * 2} ${x - hw * .2} ${y + u} Q${x - hw * .6} ${y - u * 2} ${x - hw} ${y}Z" fill="#fff" stroke="#fff" stroke-width="${h * .04}" stroke-linejoin="round"/>`;
   }
   return tr + tiers;
 }
@@ -118,10 +125,11 @@ function leafy(x, by, h, c1, c2) {
   const r = h * .3;
   return `<rect x="${x - h * .05}" y="${by - h * .5}" width="${h * .1}" height="${h * .5}" rx="${h * .04}" fill="#9b6b4a"/>
     <circle cx="${x}" cy="${by - h * .66}" r="${r}" fill="${c1}"/><circle cx="${x - r * .62}" cy="${by - h * .52}" r="${r * .62}" fill="${c2}"/><circle cx="${x + r * .66}" cy="${by - h * .55}" r="${r * .64}" fill="${c2}"/>
-    <circle cx="${x - r * .3}" cy="${by - h * .78}" r="${r * .32}" fill="#fff" opacity=".12"/>`;
+    <circle cx="${x - r * .3}" cy="${by - h * .78}" r="${r * .32}" fill="#fff" opacity=".12"/>
+    <path class="snowcap" transform="translate(${x} ${by - h * .66}) scale(${r})" d="M-.9 -.436 A1 1 0 0 1 .9 -.436 Q.62 -.62 .4 -.36 Q.12 -.72 -.16 -.4 Q-.5 -.74 -.9 -.436Z" fill="#fff"/>`;
 }
-const shroom = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-7" y="-30" width="14" height="30" rx="6" fill="#fff6e6"/><path d="M-26 -26 Q0 -60 26 -26Z" fill="#ff5e5e"/>
-  <circle cx="-11" cy="-36" r="4" fill="#fff"/><circle cx="6" cy="-42" r="4.6" fill="#fff"/><circle cx="15" cy="-31" r="3.4" fill="#fff"/></g>`;
+const shroom = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="tapit shroom"><circle cx="0" cy="-28" r="42" fill="transparent"/><rect x="-7" y="-30" width="14" height="30" rx="6" fill="#fff6e6"/><path d="M-26 -26 Q0 -60 26 -26Z" fill="#ff5e5e"/>
+  <circle cx="-11" cy="-36" r="4" fill="#fff"/><circle cx="6" cy="-42" r="4.6" fill="#fff"/><circle cx="15" cy="-31" r="3.4" fill="#fff"/></g></g>`;
 
 function woodsSVG() {
   const R = seeded(7);
@@ -147,12 +155,13 @@ function woodsSVG() {
     <path d="M${F - 120} 440 C${F - 70} 470 ${F - 20} 520 ${F + 10} 580 L${F + 12} 700 C${F + 8} 710 ${F + 4} 716 ${F} 720 H1700 V440Z" fill="#5fc16f"/>
     <path d="M${F - 120} 440 C${F - 80} 444 ${F} 442 1700 440 V452 H${F - 100}Z" fill="#7ccf8a"/>
     <g fill="#52b062">${[[F + 200, 600, 110, 18], [F + 520, 690, 140, 16], [F + 820, 560, 120, 14], [F + 1100, 650, 150, 18]].map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`).join('')}</g>
+    <path class="snowcap" d="M${F - 120} 440 C${F - 70} 470 ${F - 20} 520 ${F + 10} 580 L${F + 12} 700 C${F + 8} 710 ${F + 4} 716 ${F} 720 H1700 V440Z" fill="#f4f8fd"/>
     <g class="trees">${mid}</g>
     <!-- stigen in i skogen -->
     <path d="M${F + 30} 596 C${F + 130} 560 ${F + 170} 530 ${F + 250} 510 C${F + 320} 494 ${F + 380} 486 ${F + 440} 478 L${F + 448} 488 C${F + 390} 500 ${F + 330} 512 ${F + 280} 528 C${F + 200} 556 ${F + 150} 620 ${F + 50} 676Z" fill="#dcb987"/>
     ${roadEnd(F, 580, 'right')}
     <g class="trees">${front}</g>
-    <g><path d="M1150 700 v-46 q30 -10 60 0 v46Z" fill="#a8744c"/><ellipse cx="1180" cy="654" rx="30" ry="9" fill="#e6c08f"/><ellipse cx="1180" cy="654" rx="18" ry="5" fill="none" stroke="#c99467" stroke-width="3"/></g>
+    <g class="tapit stump"><path d="M1150 700 v-46 q30 -10 60 0 v46Z" fill="#a8744c"/><ellipse cx="1180" cy="654" rx="30" ry="9" fill="#e6c08f"/><ellipse cx="1180" cy="654" rx="18" ry="5" fill="none" stroke="#c99467" stroke-width="3"/></g>
     ${shroom(F + 170, 704, 1.1)}${shroom(F + 215, 712, .8)}${shroom(1062, 640)}${shroom(1430, 706, 1.2)}${shroom(980, 560, .7)}
     <g fill="#4aa85a">${[[F + 330, 700], [1110, 712], [1500, 690]].map(([x, y]) => `<path d="M${x} ${y} q-30 -40 -48 -36 q26 6 40 36Z M${x} ${y} q30 -44 50 -40 q-28 8 -42 40Z M${x} ${y} q-4 -50 6 -60 q2 30 0 60Z"/>`).join('')}</g>
   </svg>`;
@@ -236,6 +245,31 @@ function jumpFish(shore, x, y, big) {
   a.onfinish = () => { splash(x + dx); sfx.splash(); f.remove(); };
 }
 
+// Sakerna på stranden och i skogen svarar på tryck
+let shroomNote = 0;
+const REACT = {
+  lighthouse(g) { sfx.toot(); restart(g, 'blink'); },
+  parasol(g) { sfx.boing(4); restart(g, 'spin'); },
+  pail(g, x, y) { sfx.rustle(); sfx.pop(2); restart(g, 'hop'); burst(x, y, { n: 12, r: 60, colors: ['#ffe7ad', '#f3cc80', '#ebbd62'] }); },
+  shell(g) { sfx.pling((Math.random() * 8) | 0); restart(g, 'hop'); },
+  shroom(g) { sfx.boing(shroomNote++ % 6); restart(g, 'squash'); },
+  stump(g, x, y, emoji) { sfx.knock(); restart(g, 'squash'); emoji('🐿️', x, y - vh(6)); }
+};
+function reactTo(edge, emoji) {
+  edge.addEventListener('tap', e => {
+    const g = e.target.closest('.tapit'), { x, y } = e.detail || {};
+    if (g && x != null) REACT[g.classList[1]](g, x, y, emoji);
+  });
+}
+// en emoji som hoppar upp och ner igen bakom saken
+function popUp(emoji, x, y) {
+  const d = document.createElement('div');
+  d.className = 'flyer'; d.textContent = emoji;
+  d.style.cssText = `left:${x}px;top:${y}px;font-size:6vh`;
+  document.getElementById('fx').append(d);
+  d.animate([{ transform: 'translate(-50%, 40%) scale(.4)', opacity: 0 }, { transform: 'translate(-50%, -70%) scale(1.1)', opacity: 1, offset: .25 }, { transform: 'translate(-50%, -50%) scale(1)', opacity: 1, offset: .75 }, { transform: 'translate(-50%, 40%) scale(.4)', opacity: 0 }], { duration: 1500, easing: 'ease-in-out' }).onfinish = () => d.remove();
+}
+
 export function buildShore(street) {
   const shore = document.createElement('div');
   shore.className = 'shore edge';
@@ -257,6 +291,7 @@ export function buildShore(street) {
   sp.style.width = `calc(${SHORE_LAND + 2}vh - 12vh)`;
   street.append(sp);
 
+  reactTo(shore, popUp);
   boat.addEventListener('tap', () => {
     if (boat._busy) { sfx.toot(); return; }
     boat._busy = true;
@@ -318,6 +353,7 @@ export function buildWoods(street) {
   woods.append(deer, hog);
   street.append(woods);
 
+  reactTo(woods, popUp);
   deer.addEventListener('tap', () => { sfx.bleat(); restart(deer.firstChild, 'leap'); });
   hog.addEventListener('tap', () => {
     if (hog.classList.contains('curl')) return;
@@ -332,7 +368,7 @@ export function buildWoods(street) {
     sfx.rustle(); setTimeout(() => sfx.tweet(), 200);
     const b = document.createElement('div');
     b.className = 'flyer bird';
-    b.textContent = '🐦';
+    b.innerHTML = birdSVG();
     b.style.cssText = `left:${x}px;top:${y}px`;
     document.getElementById('fx').append(b);
     const dx = (Math.random() < .5 ? -1 : 1) * vh(rnd(25, 45));
