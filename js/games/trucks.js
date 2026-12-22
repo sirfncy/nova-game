@@ -4,8 +4,9 @@ import { truckSVG } from '../art2.js';
 import { HOUSES } from '../data.js';
 import { sfx } from '../audio.js';
 import { burst } from '../fx.js';
+import { say } from '../extras.js';
 
-const CARGO = ['📦', '🍎', '🥕', '🧸', '⚽', '🍌', '🎁', '🪵', '🍓', '🐟', '🧃', '🥔'];
+const CARGO = { '📦': 'Låda', '🍎': 'Äpple', '🥕': 'Morot', '🧸': 'Nalle', '⚽': 'Boll', '🍌': 'Banan', '🎁': 'Paket', '🪵': 'Ved', '🍓': 'Jordgubbe', '🐟': 'Fisk', '🧃': 'Saft', '🥔': 'Potatis' };
 const morfar = HOUSES.flatMap(h => h.family).find(p => p.name === 'Morfar');
 
 export default function start(root, ctx) {
@@ -37,7 +38,7 @@ export default function start(root, ctx) {
 
   // Saker att lasta
   const s = Math.min(Math.max(vh * 0.15, 64), vw / (n + 1.5)); // minst 64px för små fingrar
-  const pick = [...CARGO].sort(() => Math.random() - 0.5).slice(0, n);
+  const pick = Object.keys(CARGO).sort(() => Math.random() - 0.5).slice(0, n);
   let loaded = 0;
   pick.forEach((emo, i) => {
     const x0 = vw / 2 + (i - (n - 1) / 2) * s * 1.35 - s / 2;
@@ -48,6 +49,7 @@ export default function start(root, ctx) {
     d.textContent = emo;
     root.append(d);
     makeDrag(d, {
+      start() { say(CARGO[emo], null, true); },
       end(el, x, y) {
         const cx = x + s / 2, cy = y + s / 2;
         if (cx > box.x && cx < box.x + box.w && cy > box.y - s * 0.5 && cy < box.y + box.h) {
@@ -69,6 +71,7 @@ export default function start(root, ctx) {
   });
 
   function drive() {
+    say('Nu kör morfar!', null, true);
     later(() => sfx.honk(), 300);
     later(() => {
       sfx.vroom();

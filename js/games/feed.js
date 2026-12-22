@@ -2,6 +2,11 @@
 import { makeDrag } from '../drag.js';
 import { sfx, tone } from '../audio.js';
 import { burst, hearts } from '../fx.js';
+import { say } from '../extras.js';
+
+// Vad rösten säger: maten när man tar den, och djuret när det är mätt
+const FOOD_SV = { bone: 'Ett ben', fish: 'En fisk', carrot: 'En morot', apple: 'Ett äpple', grass: 'Gräs', corn: 'Majs', wheat: 'Vete', flower: 'En blomma' };
+const FULL_SV = { dog: 'Hunden är mätt!', cat: 'Katten är mätt!', cow: 'Kon är mätt!', rabbit: 'Kaninen är mätt!', horse: 'Hästen är mätt!', hen: 'Hönan är mätt!', pig: 'Grisen är mätt!', sheep: 'Fåret är mätt!' };
 
 // Ladda spelets egen CSS en gång (index.html länkar bara style.css)
 function ensureCSS() {
@@ -194,6 +199,7 @@ export default function start(root, ctx) {
     const cx = cellW * (i + 0.5);
     const el = document.createElement('div');
     el.className = 'feed-animal';
+    el.dataset.k = k;
     el.style.cssText = `left:${cx - S / 2}px;top:${animalTop}px;width:${S}px;height:${S}px;--d:${-Math.random() * 3}s`;
     el.innerHTML = animalSVG(k);
     root.append(el);
@@ -240,11 +246,12 @@ export default function start(root, ctx) {
     const [hx, hy] = homeOf(slot);
     const d = document.createElement('div');
     d.className = 'feed-food' + (pop ? ' feed-in' : '');
+    d.dataset.k = a.k;
     d.style.cssText = `left:${hx}px;top:${hy}px;width:${F}px;height:${F}px;`;
     d.innerHTML = foodSVG(ANIMALS[a.k].food);
     root.append(d);
     makeDrag(d, {
-      start: el => el.classList.remove('feed-in'),
+      start(el) { el.classList.remove('feed-in'); say(FOOD_SV[ANIMALS[a.k].food], null, true); },
       end(el, x, y) {
         const fx = x + F / 2, fy = y + F / 2;
         // Generös träffyta: hela djurets kolumn ovanför matraden
@@ -304,6 +311,7 @@ export default function start(root, ctx) {
 
   function full(a) {
     a.el.classList.add('feed-full');
+    later(() => say(FULL_SV[a.k], null, true), 350); // efter djurets eget läte
     later(() => a.el.classList.add('feed-sleep'), 650);
     const z = document.createElement('div');
     z.className = 'feed-zzz';

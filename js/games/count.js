@@ -182,7 +182,7 @@ export default function start(root, ctx) {
       c.style.cssText = `left:${vw / 2 + (i - (vals.length - 1) / 2) * cg - cs / 2}px;top:${cy}px;width:${cs}px;height:${cs * 1.12}px;animation-delay:${300 + i * 110}ms;`;
       c.innerHTML = `<div class="cnt-dice">${diceSVG(v, DOT_COLORS[(v - 1) % DOT_COLORS.length])}</div><div class="cnt-digit">${v}</div>`;
       st.append(c);
-      if (v === n) correctCard = c;
+      if (v === n) { correctCard = c; c.dataset.right = 1; }
       c.addEventListener('pointerdown', e => {
         e.preventDefault();
         if (solved) return;

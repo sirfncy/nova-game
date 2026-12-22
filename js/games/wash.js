@@ -50,6 +50,7 @@ export default function start(root, ctx) {
       const r = m.getBoundingClientRect(), pad = r.width * .25;
       if (x < r.left - pad || x > r.right + pad || y < r.top - pad || y > r.bottom + pad) continue;
       m._dirt -= power;
+      if (m._dirt < .15) m._dirt = 0; // knappt synlig = ren, annars fastnar man på en fläck man inte ser
       m.style.opacity = Math.max(0, m._dirt);
       m.style.scale = .6 + .4 * Math.max(0, m._dirt);
       const now = performance.now();

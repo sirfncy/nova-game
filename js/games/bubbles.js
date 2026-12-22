@@ -13,7 +13,7 @@ export default function start(root, ctx) {
   count.textContent = `0/${goal}`;
   root.append(count);
   const spawn = () => {
-    if (root.querySelectorAll('.bubble').length >= 9) return;
+    if (root.querySelectorAll('.bubble:not([data-popped])').length >= 9) return;
     const b = document.createElement('div');
     b.className = 'bubble';
     const size = Math.max(70, Math.min(innerWidth, innerHeight) * (0.14 + Math.random() * 0.1) * sizeK);
@@ -30,7 +30,8 @@ export default function start(root, ctx) {
       burst(cx, cy, { n: 12, r: r.width * 0.7, colors: [`hsl(${hue},90%,70%)`, '#fff', `hsl(${hue + 40},90%,75%)`] });
       sfx.pop();
       say(colorName(hue), null, true); // rösten säger färgen
-      b.animate([{ transform: getComputedStyle(b).transform + ' scale(1)', opacity: 1 }, { transform: getComputedStyle(b).transform + ' scale(1.5)', opacity: 0 }], { duration: 160 }).onfinish = () => b.remove();
+      b.animate([{ transform: getComputedStyle(b).transform + ' scale(1)', opacity: 1 }, { transform: getComputedStyle(b).transform + ' scale(1.5)', opacity: 0 }], { duration: 160, fill: 'forwards' });
+      setTimeout(() => b.remove(), 170);
       pops++;
       count.textContent = `${pops}/${goal}`;
       count.classList.remove('bump'); void count.offsetWidth; count.classList.add('bump');

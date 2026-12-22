@@ -1,5 +1,6 @@
 import { sfx } from '../audio.js';
 import { burst } from '../fx.js';
+import { say } from '../extras.js';
 
 const COLORS = ['#ff6b6b', '#ff9f1c', '#ffd93d', '#6bcb77', '#4dc9c9', '#4d96ff', '#9b6bff', '#ff7ab8'];
 
@@ -37,7 +38,7 @@ export default function start(root, ctx) {
     b.classList.add('hit');
     setTimeout(() => b.classList.remove('hit'), 140);
     burst(x, y, { n: 6, r: 50, colors: [COLORS[IDX[i]], '#fff'] });
-    if (i === target) { if (++notes >= goal) { bars.forEach(b => b.classList.remove('target')); target = -1; ctx.win({ exit: true }); } else nextTarget(); }
+    if (i === target) { if (++notes >= goal) { bars.forEach(b => b.classList.remove('target')); target = -1; say('Vad fint du spelar!', null, true); ctx.win({ exit: true }); } else nextTarget(); }
   }
   function at(e) {
     const el = document.elementFromPoint(e.clientX, e.clientY);

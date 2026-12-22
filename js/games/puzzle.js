@@ -1,6 +1,7 @@
 import { makeDrag } from '../drag.js';
 import { pictureURI } from '../art.js';
 import { sfx } from '../audio.js';
+import { say } from '../extras.js';
 
 let lastSrc = null;
 
@@ -91,7 +92,8 @@ export default function start(root, ctx) {
             el.style.zIndex = 1;
             s.el.style.display = 'none';
             sfx.pling(placed++);
-            if (placed === rows * cols) setTimeout(() => ctx.win({ exit: true }), 350);
+            if (placed === rows * cols) { say('Pusslet är klart!', null, true); setTimeout(() => ctx.win({ exit: true }), 350); }
+            else say(pick(['Bra!', 'Där ja!', 'Rätt!']), null, true);
           } else {
             // Fel plats: tillbaka till startplatsen
             sfx.bonk();

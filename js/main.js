@@ -24,6 +24,7 @@ import paint from './games/paint.js';
 import shadows from './games/shadows.js';
 import { choicesFor, partsFor, wear, garmentFor, wardrobeSVG, PARTS } from './wardrobe.js';
 import * as edges from './edges.js';
+import { startHelp } from './help.js';
 import { initExtras, isRaining, dropGift, colorName, say } from './extras.js';
 
 const GAMES = { puzzle, bubbles, xylophone, shapes, digger, feed, count, trucks, ghosts, sizes, fish, apples, peek, wash, wood, memory, paint, shadows };
@@ -1000,13 +1001,15 @@ scroller.addEventListener('scroll', onScroll, { passive: true });
 }
 
 // ---------- Övergång (iris) ----------
+// Väntar på att animationen blir klar, men aldrig mycket längre än den ska ta (hackar skärmen startar spelet ändå)
+const ended = (anim, ms) => Promise.race([anim.finished.catch(() => {}), new Promise(r => setTimeout(r, ms + 300))]);
 async function iris(x, y, mid) {
   irisEl.getAnimations().forEach(a => a.cancel());
   irisEl.style.pointerEvents = 'auto';
   const none = `circle(0px at ${x}px ${y}px)`, full = `circle(${Math.hypot(innerWidth, innerHeight)}px at ${x}px ${y}px)`;
-  await irisEl.animate({ clipPath: [none, full] }, { duration: 420, easing: 'ease-in', fill: 'forwards' }).finished;
+  await ended(irisEl.animate({ clipPath: [none, full] }, { duration: 420, easing: 'ease-in', fill: 'forwards' }), 420);
   mid();
-  await irisEl.animate({ clipPath: [full, none] }, { duration: 420, easing: 'ease-out', fill: 'forwards' }).finished;
+  await ended(irisEl.animate({ clipPath: [full, none] }, { duration: 420, easing: 'ease-out', fill: 'forwards' }), 420);
   irisEl.style.pointerEvents = 'none';
 }
 
@@ -1822,6 +1825,7 @@ function startGame(level = 0, game) {
     win({ exit }) {
       confetti(); sfx.win();
       if (!exit) return;
+      stopHelp();
       if (level + 1 < total) exitTimer = setTimeout(() => startGame(level + 1), 1000);
       else { if (gid === current.game) addStar(current.id); exitTimer = setTimeout(() => leaveGame(true), 1800); }
     }
@@ -1831,8 +1835,11 @@ function startGame(level = 0, game) {
   badge.innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i <= level ? 'on' : ''}">⭐</i>`).join('');
   gameEl.append(badge);
   cleanup = GAMES[gid](root, ctx) || null;
+  stopHelp = startHelp(gid, root, level);
 }
+let stopHelp = () => {};
 function stopGame() {
+  stopHelp(); stopHelp = () => {};
   clearTimeout(exitTimer);
   if (typeof cleanup === 'function') cleanup();
   cleanup = null;

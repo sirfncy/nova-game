@@ -1,8 +1,9 @@
 // Gräv med grävmaskinen: dra fingret över jorden, skopan gräver bort jorden och skatter dyker upp.
 import { sfx, tone } from '../audio.js';
 import { burst } from '../fx.js';
+import { say } from '../extras.js';
 
-const TREASURES = ['🦴', '💎', '⭐', '🐛', '🥕', '🪙', '🐚', '👑', '🍄', '🐞', '🧸', '🦕'];
+const TREASURES = { '🦴': 'Ett ben', '💎': 'En diamant', '⭐': 'En stjärna', '🐛': 'En larv', '🥕': 'En morot', '🪙': 'En peng', '🐚': 'En snäcka', '👑': 'En krona', '🍄': 'En svamp', '🐞': 'En nyckelpiga', '🧸': 'En nalle', '🦕': 'En dinosaurie' };
 const NS = 'http://www.w3.org/2000/svg';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -51,7 +52,7 @@ export default function start(root, ctx) {
   Object.assign(hole.style, { top: groundY + 'px', width: vw + 'px', height: vh - groundY + 'px' });
 
   // --- Skatter under jorden ---
-  const pick = [...TREASURES].sort(() => Math.random() - 0.5).slice(0, goal);
+  const pick = Object.keys(TREASURES).sort(() => Math.random() - 0.5).slice(0, goal);
   const items = [];
   const minX = vw * 0.05 + tSize / 2, maxX = vw * 0.95 - tSize / 2;
   const minY = groundY + 4 * u + tSize / 2, maxY = vh - tSize * 0.6;
@@ -323,6 +324,7 @@ export default function start(root, ctx) {
     el.style.zIndex = 6;
     burst(t.x, t.y, { n: 12, r: tSize * 0.9 });
     sfx.pling(found + 2);
+    say(TREASURES[el.textContent] + '!', null, true);
     const s = 0.62;
     const ex = bedL + (bedR - bedL) * (0.18 + (found % 4) * 0.21) + (Math.random() - 0.5) * 2 * u;
     const ey = bedTop - (3 + heap * 0.5) * u - Math.floor(found / 4) * 3 * u;

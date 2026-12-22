@@ -26,7 +26,8 @@ export default function start(root, ctx) {
   let base = 1; while (base * (base + 1) / 2 < n) base++;
   const rows = []; let left = n;
   for (let c = base; left > 0; c--) { const k = Math.min(c, left); rows.push(k); left -= k; }
-  const groundY = vh * (land ? .84 : .8);
+  // horizon: där gräset börjar. groundY: där vedboden står. Vedträna ligger på gräset, aldrig i luften.
+  const horizon = vh * .46, groundY = vh * (land ? .84 : .62);
   const s = Math.min(vh * (land ? .15 : .1), (land ? vw * .4 : vw * .7) / (base + .4));
   const shedCx = land ? vw * .72 : vw * .5;
   const slots = [];
@@ -38,8 +39,8 @@ export default function start(root, ctx) {
   // bakgrund: skog, mark och vedbod med tak
   const shedW = base * s * 1.02 + s * 1.2, roofY = pileTop - s * .9;
   root.innerHTML = `<div class="wd-sky"></div>
-    <div class="wd-trees">${[8, 22, 40, 58, 80, 94].map((x, i) => `<i style="left:${x}%;height:${[38, 46, 34, 50, 40, 44][i]}vh">${treeSVG()}</i>`).join('')}</div>
-    <div class="wd-ground" style="top:${groundY}px"></div>
+    <div class="wd-trees" style="top:0;height:${horizon + vh * .03}px">${[8, 22, 40, 58, 80, 94].map((x, i) => `<i style="left:${x}%;height:${[38, 46, 34, 50, 40, 44][i]}vh">${treeSVG()}</i>`).join('')}</div>
+    <div class="wd-ground" style="top:${horizon}px"></div>
     <div class="wd-shed" style="left:${shedCx - shedW / 2}px;width:${shedW}px;top:${roofY}px;height:${groundY - roofY}px"><b class="wd-roof"></b><i class="wd-post l"></i><i class="wd-post r"></i></div>`;
   const shed = root.querySelector('.wd-shed');
   slots.forEach(p => {
@@ -56,16 +57,18 @@ export default function start(root, ctx) {
   const nextSlot = () => { slots.forEach((p, i) => p.el.classList.toggle('next', i === placed)); };
   nextSlot();
 
-  // vedträn utspridda på marken (vänster sida, eller nedtill i stående läge)
-  const area = land ? { x0: vw * .04, x1: shedCx - shedW / 2 - s * 1.1, y0: vh * .5, y1: vh * .92 - s } : { x0: vw * .04, x1: vw * .96 - s, y0: groundY + s * .1, y1: vh * .97 - s };
+  // vedträn utspridda på gräset (till vänster, eller nedtill i stående läge), var och en i sin ruta så de inte täcker varandra
+  const area = land ? { x0: vw * .03, x1: shedCx - shedW / 2 - s * .3, y0: horizon + s * .15, y1: vh * .97 } : { x0: vw * .03, x1: vw * .97, y0: groundY + s * .3, y1: vh * .98 };
+  const aw = area.x1 - area.x0, ah = area.y1 - area.y0;
+  let cols = Math.max(1, Math.floor(aw / (s * 1.08))), nr = Math.max(1, Math.floor(ah / (s * 1.02)));
+  while (cols * nr < n) { if (aw / (cols + 1) > ah / (nr + 1)) cols++; else nr++; }
+  const cw = aw / cols, ch = ah / nr;
+  const cells = Array.from({ length: cols * nr }, (_, i) => i).sort(() => Math.random() - .5);
   const spots = [];
   for (let i = 0; i < n; i++) {
-    let x, y, t = 0;
-    do {
-      x = area.x0 + Math.random() * Math.max(1, area.x1 - area.x0);
-      y = area.y0 + Math.random() * Math.max(1, area.y1 - area.y0);
-      t++;
-    } while (t < 120 && spots.some(p => Math.hypot(p.x - x, p.y - y) < s * 1.1));
+    const c = cells[i];
+    const x = area.x0 + (c % cols + .5) * cw - s / 2 + (Math.random() - .5) * Math.max(0, cw - s) * .8;
+    const y = area.y0 + (Math.floor(c / cols) + .5) * ch - s / 2 + (Math.random() - .5) * Math.max(0, ch - s) * .8;
     spots.push({ x, y });
     const d = document.createElement('div');
     d.className = 'wd-log';

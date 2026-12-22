@@ -1,5 +1,6 @@
 import { sfx } from '../audio.js';
 import { burst } from '../fx.js';
+import { say } from '../extras.js';
 import { personSVG } from '../art.js';
 
 // Spökspelet: spöken gömmer sig under lakan. Tryck på ett lakan så åker det av och spöket säger "Bu!"
@@ -55,7 +56,8 @@ export default function start(root, ctx) {
       cell.append(bu);
       setTimeout(() => bu.remove(), 1100);
       found++;
-      if (found === n) setTimeout(() => { sfx.giggle(); ctx.win({ exit: true }); }, 700);
+      say('Bu!', null, true);
+      if (found === n) setTimeout(() => { say('Du hittade alla spöken!', null, true); sfx.giggle(); ctx.win({ exit: true }); }, 700);
     });
   }
 }
