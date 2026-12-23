@@ -3,9 +3,14 @@
 import { treeSVG, bushSVG, cloudSVG, houseSVG } from './art.js';
 import * as art2 from './art2.js';
 import { HOUSES } from './data.js';
+import { upp } from './drag.js';
 
 let n = 0;
+// iPad: iPadOS lägger en egen hinna över skärmens överkant (js/top.js). Där ska bakgrunden vara slät, annars syns en kant tvärs över
+// det som är ritat. top är hur långt ner den går: sol, moln och träd håller sig nedanför, och väggar får en taklist (ceiling). 0 på andra skärmar.
+export let top = 0;
 export function scene(root, draw) {
+  top = upp();
   const W = innerWidth, H = innerHeight, el = document.createElement('div');
   el.className = 'scene';
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">${draw(W, H)}</svg>`;
@@ -29,7 +34,7 @@ export function hill(W, H, y, amp, waves, phase, colors) {
   const [fill, def] = tone(colors);
   return { at: f, svg: `${def}<path d="${d} L${W + 20} ${H}Z" fill="${fill}"/>` };
 }
-export const tree = (x, foot, h, v = 0) => oval(x, foot - h * .015, h * .16, h * .025, '#1d4a24', .22) + at(treeSVG(v), x - h * .3, foot - h * .98, h * .6, h);
+export const tree = (x, foot, h, v = 0) => (h = top ? Math.min(h, (foot - top) / .98) : h, oval(x, foot - h * .015, h * .16, h * .025, '#1d4a24', .22) + at(treeSVG(v), x - h * .3, foot - h * .98, h * .6, h));
 // Huset där spelet finns (samma teckning som på gatan). x = mitten, foot = marken, h = höjden
 export function house(id, x, foot, h) {
   const d = HOUSES.find(k => k.id === id), svg = (['redhouse', 'bungalow', 'gambrel', 'gbg', 'brick', 'haunted'].includes(d.style) ? art2.houseSVG(d) : houseSVG(d)).replace('class="house-svg" ', '');
@@ -37,8 +42,11 @@ export function house(id, x, foot, h) {
   return at(svg, x - w / 2, foot - h * .975, w, h);
 }
 export const bush = (x, foot, w) => at(bushSVG(), x - w / 2, foot - w * .56, w, w * 7 / 12);
-export const cloud = (x, y, w, o = .95) => at(cloudSVG(), x - w / 2, y - w / 4, w, w / 2, `opacity="${o}"`);
-export const sun = (x, y, r) => oval(x, y, r * 1.5, r * 1.5, '#ffe98a', .3) + oval(x, y, r * 1.22, r * 1.22, '#ffe98a', .4) + oval(x, y, r, r, '#ffe066');
+const below = (y, r) => top ? Math.max(y, top + r) : y; // r = från mitten och upp
+export const cloud = (x, y, w, o = .95) => at(cloudSVG(), x - w / 2, below(y, w / 4) - w / 4, w, w / 2, `opacity="${o}"`);
+// Taklist för spelen inomhus: en slät kant i färgen c (samma som spelets färg i TOP, js/top.js) med en list under
+export const ceiling = (W, u, c, list = '#fff') => !top ? '' : box(0, 0, W, top + u, c) + toned(0, top + 1.4 * u, W, 1.6 * u, ['rgba(60,30,50,.16)', 'rgba(60,30,50,0)']) + box(0, top + .3 * u, W, 1.3 * u, list) + box(0, top + 1.25 * u, W, .35 * u, '#5a3a20', 0, 'opacity=".14"');
+export const sun = (x, y, r) => (y = below(y, r * 1.5), oval(x, y, r * 1.5, r * 1.5, '#ffe98a', .3) + oval(x, y, r * 1.22, r * 1.22, '#ffe98a', .4) + oval(x, y, r, r, '#ffe066'));
 // Vitt staket från x0 till x1. foot = marken, h = höjden
 export function fence(x0, x1, foot, h, c = '#fffaf0', d = '#dccfb8') {
   const w = h * .24, step = h * .46, n = Math.round((x1 - x0) / step);

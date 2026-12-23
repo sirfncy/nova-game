@@ -1,18 +1,18 @@
-import { makeDrag, insets } from '../drag.js';
+import { makeDrag, insets, upp } from '../drag.js';
 import { pictureURI } from '../art.js';
 import { sfx } from '../audio.js';
 import { say } from '../extras.js';
-import { scene, box, toned, planks } from '../scenes.js';
+import { scene, box, toned, planks, ceiling } from '../scenes.js';
 import { peep, cheer } from '../crew.js';
 
 let lastSrc = null;
 
 // Köksbordet: familjen sitter på andra sidan. edge = bordets bortre kant
 const FAMILY = ['Mamma', 'Kåda', 'Nova', 'Echo', 'Pappa'];
-const tableEdge = () => innerHeight * (innerWidth > innerHeight ? .14 : .17);
+const tableEdge = () => innerHeight * (innerWidth > innerHeight ? .14 : .17) + upp() * .35;
 function kitchen(W, H) {
   const u = H / 100, e = tableEdge(), stripe = Math.max(26, W / 26);
-  return toned(0, 0, W, e, ['#ffe9ec', '#ffdbe2']) + Array.from({ length: Math.ceil(W / stripe / 2) }, (_, i) => box(i * stripe * 2, 0, stripe, e, '#fff', 0, 'opacity=".45"')).join('')
+  return toned(0, 0, W, e, ['#ffe9ec', '#ffdbe2']) + Array.from({ length: Math.ceil(W / stripe / 2) }, (_, i) => box(i * stripe * 2, 0, stripe, e, '#fff', 0, 'opacity=".45"')).join('') + ceiling(W, u, '#ffeaee')
     + planks(W, e, H, 6, '#e9bd8c', '#d9a673', u, true) + box(0, e, W, 1.1 * u, '#f6d3a8') + box(0, e + 1.1 * u, W, .5 * u, '#7a4a24', 0, 'opacity=".16"');
 }
 
@@ -36,7 +36,7 @@ export default function start(root, ctx) {
     const vw = innerWidth, vh = innerHeight, land = vw > vh;
     // familjen: på rad mellan hemknappen och stjärnorna (stående: under dem)
     const rim = tableEdge(), px0 = land ? Math.max(vh * .15, 92) : Math.max(vh * .135, 96), px1 = land ? vw - Math.max(vh * .3, 150) : vw * .96;
-    const step = Math.min((px1 - px0) / FAMILY.length, vh * .2), ph0 = Math.min(land ? vh * .115 : vh * .08, step * .7);
+    const step = Math.min((px1 - px0) / FAMILY.length, vh * .2), ph0 = Math.min(land ? vh * .115 : vh * .08, step * .7, rim - upp());
     FAMILY.forEach((name, i) => peep(root, name, { x: (px0 + px1) / 2 + (i - 2) * step, edge: rim + vh * .006, h: ph0 * (name === 'Nova' ? .9 : name === 'Echo' ? .82 : 1) }));
     // Stort pussel: brädet till vänster och bitarna till höger, i stående läge brädet överst och bitarna under.
     // Allt ligger en bra bit från skärmkanten: där tar surfplattans egna svep över och det är svårt att få tag i bitarna.

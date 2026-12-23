@@ -2,7 +2,7 @@ import { HOUSES } from './data.js';
 
 import * as art from './art.js';
 import * as art2 from './art2.js';
-import { unlock, sfx } from './audio.js';
+import { unlock, sfx, call } from './audio.js';
 import { confetti, hearts, burst } from './fx.js';
 import puzzle from './games/puzzle.js';
 import bubbles from './games/bubbles.js';
@@ -29,8 +29,9 @@ import { startHelp } from './help.js';
 import { initExtras, isRaining, dropGift, colorName, say } from './extras.js';
 import { addToy, lullaby, react } from './toys.js';
 import { tapHouse } from './street.js';
-import { setDress } from './crew.js';
+import { setDress, BUST } from './crew.js';
 import { face, pic } from './pics.js';
+import { TOP, veil, setTop } from './top.js';
 
 const GAMES = { puzzle, bubbles, xylophone, shapes, digger, feed, count, trucks, ghosts, sizes, fish, apples, peek, wash, wood, memory, paint, shadows };
 const LEVELS = { puzzle: 4, bubbles: 6, xylophone: 6, shapes: 6, digger: 6, feed: 6, count: 6, trucks: 6, ghosts: 6, sizes: 6, fish: 6, apples: 6, peek: 6, wash: 6, wood: 6, memory: 6, paint: 6, shadows: 6 };
@@ -124,8 +125,10 @@ function critter(cls, html, h, label) {
 }
 // Alla figurer står framför hus, spel och parkerade bilar, och små framför stora, så att man alltid kan ta upp dem (se #street i CSS)
 const layer = a => { a.style.setProperty('--z', clamp(Math.round(26 - Math.sqrt(a.offsetWidth * a.offsetHeight) / vhPx(1)), 5, 24)); return a; };
+// Spökkatten tonar bort och kommer tillbaka när man trycker på honom
+const vanish = f => { restart(f, 'vanish'); clearTimeout(f._van); f._van = setTimeout(() => f.classList.remove('vanish'), 1200); };
 function critterSound(c) {
-  if (c._snd) { c._snd(); restart(c, 'bark'); return; }
+  if (c._snd) { c._snd(); restart(c, 'bark'); if (c._ghost) vanish(c); return; }
   if (c.classList.contains('dragon')) dragonRoar();
   else if (c.classList.contains('runner')) { sfx.giggle(); restart(c.firstChild, 'flipjump'); }
   else if (c.classList.contains('pet')) { sfx.bark(); restart(c, 'bark'); }
@@ -459,19 +462,21 @@ function tryBathe(a) {
   if (!pool) return trySea(a);
   const pr = pool.getBoundingClientRect(), r = a.getBoundingClientRect();
   if (a._cat) return catLeap(a, pr.top + pr.height * .62, pr.right + vhPx(3));
-  const bottom = pr.top + pr.height * .95, water = pr.top + pr.height * .62;
+  const water = pr.top + pr.height * .62, bottom = a._ghost ? water : pr.top + pr.height * .95;
   const cx = clamp(r.left + r.width / 2, pr.left + pr.width * .22, pr.right - pr.width * .2);
   const p = { x: a._p.x + cx - (r.left + r.width / 2), y: a._p.y + bottom - r.bottom };
   const from = { ...a._p };
   a._p = p; setT(a, p);
-  a.style.clipPath = `inset(0 0 ${Math.max(0, bottom - water)}px 0)`;
+  if (!a._ghost) a.style.clipPath = `inset(0 0 ${Math.max(0, bottom - water)}px 0)`;
   a.classList.add('swim');
-  a.animate([{ translate: `${from.x}px ${from.y}px` }, { translate: `${p.x}px ${p.y}px` }], { duration: 300, easing: 'ease-in' }).onfinish = () => {
-    sfx.splash();
-    burst(cx, water, { n: 16, r: r.width * .8, colors: ['#7fd9f3', '#fff', '#46bfe8'] });
-    setTimeout(() => critterSound(a), 500);
-  };
+  a.animate([{ translate: `${from.x}px ${from.y}px` }, { translate: `${p.x}px ${p.y}px` }], { duration: 300, easing: 'ease-in' }).onfinish = () => plask(a, cx, water, r.width);
   return true;
+}
+// I vattnet: plask! Spökkatten blir inte blöt, han svävar strax ovanför ytan.
+function plask(a, x, water, w) {
+  if (a._ghost) sfx.poof();
+  else { sfx.splash(); burst(x, water, { n: 16, r: w * .8, colors: ['#7fd9f3', '#fff', '#46bfe8'] }); }
+  setTimeout(() => critterSound(a), 500);
 }
 // Katter vill inte bada: plask, skrik, ett högt skutt upp ur vattnet och landning på marken.
 // water = vattenytans y (skärmen), landX = där katten landar (skärmen, vänsterkant)
@@ -501,19 +506,15 @@ function trySea(a) {
   const sh = shore.getBoundingClientRect(), r = a.getBoundingClientRect(), cx = r.left + r.width / 2;
   if (cx > sh.left + vhPx(edges.SEA_EDGE) || r.bottom < sh.bottom - vhPx(46)) return false;
   if (a._cat) return catLeap(a, r.bottom, sh.left + vhPx(edges.SEA_EDGE) + vhPx(5));
-  const sink = r.height * .42, y0 = clamp(a._p.y, -vhPx(18), 0);
+  const sink = a._ghost ? 0 : r.height * .42, y0 = clamp(a._p.y, -vhPx(18), 0);
   const tx = clamp(cx, sh.left + freeL() + r.width / 2, sh.left + vhPx(edges.SEA_EDGE) - r.width / 2);
   const p = { x: a._p.x + tx - cx, y: y0 + sink };
   const from = { ...a._p };
   a._p = p; setT(a, p);
-  a.style.clipPath = `inset(0 0 ${sink}px 0)`;
+  if (sink) a.style.clipPath = `inset(0 0 ${sink}px 0)`;
   a.classList.add('swim', 'sea');
   const water = r.bottom - (from.y - y0);
-  a.animate([{ translate: `${from.x}px ${from.y}px` }, { translate: `${p.x}px ${p.y}px` }], { duration: 300, easing: 'ease-in' }).onfinish = () => {
-    sfx.splash();
-    burst(tx, water, { n: 16, r: r.width * .8, colors: ['#7fd9f3', '#fff', '#46bfe8'] });
-    setTimeout(() => critterSound(a), 500);
-  };
+  a.animate([{ translate: `${from.x}px ${from.y}px` }, { translate: `${p.x}px ${p.y}px` }], { duration: 300, easing: 'ease-in' }).onfinish = () => plask(a, tx, water, r.width);
   return true;
 }
 
@@ -536,12 +537,12 @@ function spawnFigure(p, cx) {
     a = document.createElement('button');
     a.className = 'spawn critter';
     a.setAttribute('aria-label', p.name);
-    a.style.height = (pet ? (p.kind === 'cat' ? 9 : 14) : 17 * (p.size || 1)) + 'vh';
+    a.style.height = (pet ? (p.kind === 'dog' ? 14 : p.ghost ? 11 : 9) : 17 * (p.size || 1)) + 'vh';
     a.innerHTML = art.personSVG(dressed(p));
     street.append(a);
     layer(a);
-    a._cat = p.kind === 'cat';
-    a._snd = p.kind === 'cat' ? sfx.meow : p.kind === 'dog' ? sfx.bark : p.kind === 'ghost' ? sfx.boo : sfx.giggle;
+    a._cat = p.kind === 'cat' && !p.ghost; a._ghost = p.ghost;
+    a._snd = call(p) || sfx.giggle;
     a.addEventListener('tap', () => critterSound(a));
     spawned[p.name] = a;
   }
@@ -623,13 +624,14 @@ MENU_GAMES.forEach((g, i) => {
 });
 gameMenu.addEventListener('tap', e => { if (e.target === gameMenu || e.target.classList.contains('gm-grid')) closeGameMenu(); });
 document.body.append(gamesBtn, gameMenu);
-function closeGameMenu() { gameMenu.hidden = true; gamesBtn.classList.remove('on'); }
+function closeGameMenu() { gameMenu.hidden = true; gamesBtn.classList.remove('on'); if (state === 'world') paintTop(0); }
 gamesBtn.addEventListener('tap', () => {
   if (busy || state !== 'world') return;
   sfx.pop(2);
   if (!gameMenu.hidden) { closeGameMenu(); return; }
   figMenu.hidden = true;
   gameMenu.hidden = false; gamesBtn.classList.add('on');
+  paintTop(200);
 });
 function menuGame(g, b) {
   if (busy) return;
@@ -1046,16 +1048,23 @@ scroller.addEventListener('scroll', onScroll, { passive: true });
 // ---------- Övergång (iris) ----------
 // Väntar på att animationen blir klar, men aldrig mycket längre än den ska ta (hackar skärmen startar spelet ändå)
 const ended = (anim, ms) => Promise.race([anim.finished.catch(() => {}), new Promise(r => setTimeout(r, ms + 300))]);
+let irisOn = false;
 async function iris(x, y, mid) {
   irisEl.getAnimations().forEach(a => a.cancel());
   irisEl.style.pointerEvents = 'auto';
-  const none = `circle(0px at ${x}px ${y}px)`, full = `circle(${Math.hypot(innerWidth, innerHeight)}px at ${x}px ${y}px)`;
+  const R = Math.hypot(innerWidth, innerHeight), none = `circle(0px at ${x}px ${y}px)`, full = `circle(${R}px at ${x}px ${y}px)`;
+  // iPad: färgen under hinnan (js/top.js) byts precis när rundan går förbi skärmens överkant. half = när den täcker halva kanten
+  const half = 420 * (Math.hypot(innerWidth / 4 + Math.abs(x - innerWidth / 2) / 2, y) / R) ** .57;
+  irisOn = true;
+  setTop(TOP.iris, 120, Math.max(0, half - 60));
   const close = irisEl.animate({ clipPath: [none, full] }, { duration: 420, easing: 'ease-in', fill: 'forwards' });
   await ended(close, 420);
   mid();
+  paintTop(120, Math.max(1, 360 - half));
   const open = irisEl.animate({ clipPath: [full, none] }, { duration: 420, easing: 'ease-out', fill: 'forwards' });
   await ended(open, 420);
   close.cancel(); open.cancel(); // stod skärmen still en stund ska inget ligga kvar över spelet
+  irisOn = false; paintTop(120);
   irisEl.style.pointerEvents = 'none';
 }
 
@@ -1086,6 +1095,19 @@ async function knock(h, lot, btn) {
   greet();
 }
 
+// Färgen under iPadens statusrad följer det som är överst på skärmen (js/top.js)
+function paintTop(ms, wait) {
+  if (irisOn && !wait) return; // rundan sköter färgen själv
+  const day = document.body.classList;
+  if (state === 'game') return setTop(TOP[curGame || current.game] || TOP.day, ms, wait);
+  if (state === 'world') { const t = TOP[day.contains('rainy') ? 'rain' : day.contains('night') ? 'night' : 'day']; return setTop(gameMenu.hidden ? t : veil(t, '#28466e', .35), ms, wait); }
+  const room = roomEl.querySelector('.room');
+  if (!room) return;
+  const t = TOP[room.dataset.top + (room.classList.contains('dark') ? '-dark' : '')] || TOP.day;
+  setTop(wardrobe ? veil(t, '#3c2214', .45) : t, ms, wait);
+}
+new MutationObserver(() => state === 'world' && paintTop(2500)).observe(document.body, { attributes: true, attributeFilter: ['class'] }); // natt och regn
+
 function setState(s) {
   state = s;
   world.hidden = s !== 'world';
@@ -1095,6 +1117,7 @@ function setState(s) {
   gameEl.hidden = s !== 'game';
   back.hidden = s === 'world';
   syncFigUI();
+  paintTop(0);
 }
 
 // ---------- Rummet: flytta människorna, säng, lampa, korv och napp ----------
@@ -1124,6 +1147,8 @@ function openRoom(h, up) {
   roomEl.classList.toggle('wide', wide);
   roomEl.scrollLeft = 0;
   const room = el('room t-' + theme + (wide ? ' wide' : ''));
+  room.dataset.top = theme;
+  new MutationObserver(() => state === 'room' && paintTop(400)).observe(room, { attributes: true, attributeFilter: ['class'] }); // lampan tänds och släcks
   room.style.setProperty('--wall', cellar ? '#d9d3e6' : lounge ? '#b9b3c9' : up ? '#efe2c9' : h.room.wall);
   room.style.setProperty('--floor', cellar ? '#9d97ab' : lounge ? '#8f6a4c' : up ? '#c9a27a' : h.room.floor);
   room.innerHTML = `<div class="floor"></div><div class="rug"></div>${up || theme === 'ghost' ? '' : '<div class="sunray"></div>'}${cellar ? art2.cellarHTML() + nookHTML() : lounge ? art2.loungeHTML() : up ? art2.atticHTML() : art.roomHTML(theme)}`;
@@ -1135,6 +1160,9 @@ function openRoom(h, up) {
   room.append(lamp);
   const night = el('night');
   room.append(night);
+  const tak = el('tak'); // taklisten under iPadens statusrad, i samma färg som hinnan räknas fram för (js/top.js)
+  tak.style.setProperty('--tak', TOP[theme]); tak.style.setProperty('--mork', TOP[theme + '-dark']);
+  room.append(tak);
   const toggleLight = () => {
     const dark = !lamp.classList.toggle('on');
     room.classList.toggle('dark', dark);
@@ -1188,6 +1216,7 @@ function openRoom(h, up) {
     f.style.setProperty('--s', p.size || 1);
     f.style.setProperty('--d', i * 0.4 + 's');
     f._p = { x: 0, y: 0 }; f._person = p;
+    if (p.ghost) f.classList.add('glows');
     if (up && p.name === 'Farfar') f.classList.add('hammering');
     else makeFigDrag(f, room, () => bed);
     renderFig(f);
@@ -1195,8 +1224,8 @@ function openRoom(h, up) {
       if (f._sit) return f._spin(); // Jonatan snurrar runt i gamingstolen
       const r = f.getBoundingClientRect();
       if (f.classList.contains('sleep')) { sfx.snore(); floatUp('💤', r.left + r.width * .3, r.top); return; }
-      if (p.kind === 'dog') { sfx.bark(); restart(f, 'bark'); }
-      else { restart(f, 'jump'); p.kind === 'cat' ? sfx.meow() : p.kind === 'ghost' ? sfx.boo() : sfx.boing(i * 2); }
+      p.ghost ? vanish(f) : restart(f, p.kind === 'dog' ? 'bark' : 'jump');
+      (call(p) || (() => sfx.boing(i * 2)))();
       if (f.classList.contains('hammering')) hammer(f, 4);
       hearts(r.left + r.width / 2, r.top + r.height * 0.2);
     });
@@ -1443,7 +1472,7 @@ function openWardrobe(wd, people, theme) {
       b.addEventListener('tap', () => {
         if (p === who) return;
         who = p; for (const k in offers) delete offers[k];
-        p.kind === 'dog' ? sfx.bark() : p.kind === 'cat' ? sfx.meow() : p.kind === 'ghost' ? sfx.boo() : sfx.boing(i * 2);
+        (call(p) || (() => sfx.boing(i * 2)))();
         drawAll(true);
       });
       whoEl.append(b);
@@ -1535,6 +1564,7 @@ function openWardrobe(wd, people, theme) {
   back.hidden = true; // ✔ stänger garderoben
   roomEl.append(box);
   drawAll(false);
+  paintTop(300);
 }
 function closeWardrobe() {
   if (!wardrobe) return false;
@@ -1542,6 +1572,7 @@ function closeWardrobe() {
   removeEventListener('resize', onResize);
   wardrobe = null;
   back.hidden = state === 'world';
+  paintTop(250);
   box.classList.add('out');
   setTimeout(() => box.remove(), 250);
   wd.classList.remove('open');
@@ -1609,7 +1640,8 @@ function sleep(f, bed) {
   const base = { x: r.left + r.width / 2 - f._p.x, y: r.top + r.height / 2 - f._p.y }; // mittpunkt utan förflyttning
   const s = (bedW * .62) / f.offsetHeight;
   const len = f.offsetHeight * s;
-  const target = { x: br.left + bedW * .1 + len / 2 + n * bedW * .04, y: br.top + br.height * .5 - n * br.height * .07 };
+  const head = (BUST(f._person)[0] - .04) * len; // på djur och små barn sitter huvudet längre ner i bilden: det ska också ligga på kudden
+  const target = { x: br.left + bedW * .1 + len / 2 - head + n * bedW * .04, y: br.top + br.height * .5 - n * br.height * .07 };
   f.classList.add('sleep');
   f.style.transformOrigin = '50% 50%';
   f.style.rotate = '-90deg'; f.style.scale = s;
@@ -1673,7 +1705,7 @@ function eat(f) {
   sfx.munch();
   const r = f.getBoundingClientRect();
   if (f.classList.contains('sleep')) { setTimeout(sfx.yum, 420); hearts(r.left + r.width / 2, r.top + r.height * .1); return; }
-  setTimeout(() => { f._person.kind === 'dog' ? sfx.bark() : f._person.kind === 'cat' ? sfx.meow() : sfx.yum(); restart(f, f._person.kind === 'dog' ? 'bark' : 'jump'); }, 420);
+  setTimeout(() => { (call(f._person) || sfx.yum)(); restart(f, f._person.kind === 'dog' ? 'bark' : 'jump'); }, 420);
   hearts(r.left + r.width / 2, r.top + r.height * .15);
 }
 function putNapp(f) {
@@ -1976,7 +2008,7 @@ addEventListener('load', sizeLayers);
 
 // ---------- Uppstart & automatisk uppdatering ----------
 const splash = $('#splash');
-const hideSplash = () => { if (!splash.isConnected) return; splash.classList.add('out'); setTimeout(() => splash.remove(), 450); };
+const hideSplash = () => { if (!splash.isConnected) return; splash.classList.add('out'); paintTop(400); setTimeout(() => splash.remove(), 450); };
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const had = !!navigator.serviceWorker.controller;
   let reloading = false;

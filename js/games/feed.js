@@ -7,12 +7,30 @@ import { ANIMALS as FARM, eyes, happy, cheeks } from '../pics.js';
 import { scene, toned, hill, tree, bush, meadow } from '../scenes.js';
 import { stand, cheer } from '../crew.js';
 
-// Hunden är Edie och katten är Bamse, så de har samma färger som i huset
+// Hunden är Edie och katten är spökkatten Bamse, så de ser ut som i huset
 const swap = (a, map) => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, typeof v === 'string' ? v.replace(/#[0-9a-f]{6}/g, c => map[c] || c) : v]));
+// Bamse i det här spelets stil: ett vitt, genomskinligt kattspöke med orange ränder och vågig kant i stället för fötter (jfr ghostCatSVG i art.js)
+function spook() {
+  const L = '#7893dc', O = '#e8913a', line = `stroke="${L}" stroke-width="1.8" stroke-linejoin="round"`, tail = 'M90.6 99 Q110 98 105 72', ears = 'M33 40 L34 12 L56 28Z M87 40 L86 12 L64 28Z';
+  const str = (d, c, w, cap = 'round') => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="${cap}" stroke-linejoin="round"/>`;
+  const end = (c, w) => str(tail, c, w, 'butt') + str('M105.2 73 L105 72', c, w); // rakt avskuren vid kroppen (den skulle synas igenom), rund i toppen
+  return {
+    ghost: true,
+    tail: end(L, 11) + end('#eef4ff', 8.2) + `<g opacity=".85">${str('M98.9 92.5 L104.2 98 M101.7 87.3 L109.1 89', O, 3) + str('M105.6 75 L105 72', O, 8.2)}</g>`,
+    body: `<defs><linearGradient id="fd-fur" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#eef4ff"/><stop offset="1" stop-color="#d3dfff" stop-opacity=".55"/></linearGradient><radialGradient id="fd-glow"><stop offset=".25" stop-color="#82a6ff" stop-opacity=".5"/><stop offset="1" stop-color="#82a6ff" stop-opacity="0"/></radialGradient></defs>
+      <path d="M43 76 Q27 92 28 111 Q36 100 44 111 Q52 100 60 111 Q68 100 76 111 Q84 100 92 111 Q93 92 77 76Z" fill="url(#fd-fur)" ${line}/>
+      <g opacity=".8">${str('M33.4 90.5 Q38 91 40.8 95.5 M86.6 90.5 Q82 91 79.2 95.5', O, 3)}</g>
+      <path d="M46 82 Q41 93 46.5 98 Q52.5 99.5 54.5 94 Q55.5 87 54 82Z M74 82 Q79 93 73.5 98 Q67.5 99.5 65.5 94 Q64.5 87 66 82Z" fill="#fff" ${line}/>`,
+    back: `<path d="${ears}" fill="#fff" stroke="${L}" stroke-width="5.6" stroke-linejoin="round"/><path d="${ears}" fill="#fff" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M34 12.5 L45.5 20.8 L33.5 27Z M86 12.5 L74.5 20.8 L86.5 27Z" fill="${O}" stroke="${O}" stroke-width="2.2" stroke-linejoin="round" opacity=".85"/><path d="M38 35 L38.5 24.5 L49 29Z M82 35 L81.5 24.5 L71 29Z" fill="#ffb7c5"/>`,
+    head: `<circle cx="60" cy="54" r="29" fill="#fbfdff" ${line}/><g opacity=".85">${str('M51.5 28.5 L54 37.5 M60 26.5 V37 M68.5 28.5 L66 37.5 M32.5 49 Q37.5 50 40 54.5 M87.5 49 Q82.5 50 80 54.5', O, 3.4)}</g>`,
+    front: `<path d="M56 59 H64 L60 63Z" fill="#ff8fa6" stroke="#ff8fa6" stroke-width="1" stroke-linejoin="round"/>${str('M43 62 H27 M43 66 L28 70 M77 62 H93 M77 66 L92 70', '#fff', 1.8)}`
+  };
+}
 const ANIMALS = {
   ...FARM,
   dog: (d => ({ ...d, head: `<circle cx="60" cy="52" r="30" fill="#9a4f2c"/><path d="M53 23 Q60 20 67 23 Q65 42 72 58 H48 Q55 42 53 23Z" fill="#fff"/>` }))(swap(FARM.dog, { '#d9a066': '#9a4f2c', '#8a5a3b': '#7a3a1e', '#f5dcc0': '#ffffff', '#c48a52': '#ffffff', '#3a2a22': '#5a3424' })),
-  cat: swap(FARM.cat, { '#f4a259': '#e8913a', '#d9772f': '#c0661f', '#fff1e0': '#fbe9d2' })
+  cat: { ...FARM.cat, ...spook() }
 };
 
 // Vad rösten säger: maten när man tar den, och djuret när det är mätt
@@ -32,7 +50,7 @@ function ensureCSS() {
 // ---------- Ljud per djur ----------
 const SOUNDS = {
   dog: () => sfx.bark(),
-  cat: () => sfx.meow(),
+  cat: () => sfx.boomeow(),
   cow: () => sfx.moo(),
   rabbit: () => { [0, 0.12, 0.24].forEach((t, i) => tone(1300 + i * 150, { at: t, dur: 0.07, vol: 0.14, to: 1900 })); },
   horse: () => {
@@ -78,7 +96,7 @@ const foodSVG = k => `<svg viewBox="0 0 100 100">${FOOD[k]}</svg>`;
 function animalSVG(k) {
   const A = ANIMALS[k], [mx, my] = A.mouth;
   const closed = A.smile === false ? '' : `<path d="M${mx - 6} ${my} Q${mx} ${my + 5} ${mx + 6} ${my}" stroke="${A.mouthC || '#5a3a2a'}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-  return `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="117" rx="40" ry="4" fill="rgba(0,0,0,.15)"/>
+  return `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="117" rx="${A.ghost ? 26 : 40}" ry="4" fill="rgba(0,0,0,.15)"/><g class="feed-all">${A.ghost ? '<ellipse cx="60" cy="68" rx="62" ry="58" fill="url(#fd-glow)"/>' : ''}
     <g class="feed-tail" style="transform-origin:${A.tailO}">${A.tail}</g>
     <g class="feed-body">${A.body}</g>
     ${A.back || ''}${A.head}${A.front || ''}
@@ -86,7 +104,7 @@ function animalSVG(k) {
     <g class="feed-eyes">${eyes(A.eyeY, 11, A.white)}</g>
     <g class="feed-happy">${happy(A.eyeY, 11, A.happyC)}</g>
     <g class="feed-mc">${closed}</g>
-    <ellipse class="feed-mo" cx="${mx}" cy="${my + 1}" rx="6" ry="5" fill="#c2405a"/></svg>`;
+    <ellipse class="feed-mo" cx="${mx}" cy="${my + 1}" rx="6" ry="5" fill="#c2405a"/></g></svg>`;
 }
 
 // ---------- Bakgrund ----------
@@ -144,7 +162,7 @@ export default function start(root, ctx) {
   const animals = kinds.map((k, i) => {
     const cx = cellW * (i + 0.5);
     const el = document.createElement('div');
-    el.className = 'feed-animal';
+    el.className = 'feed-animal' + (ANIMALS[k].ghost ? ' ghost' : '');
     el.dataset.k = k;
     el.style.cssText = `left:${cx - S / 2}px;top:${animalTop}px;width:${S}px;height:${S}px;--d:${-Math.random() * 3}s`;
     el.innerHTML = animalSVG(k);

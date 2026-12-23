@@ -12,7 +12,7 @@ const THINGS = [['dog', 'Hund'], ['cat', 'Katt'], ['cow', 'Ko'], ['pig', 'Gris']
 // alla i husen, en gång var
 const PEOPLE = [...new Map(HOUSES.flatMap(h => [...h.family, ...(h.upstairs || []), ...(h.basement || [])]).map(p => [p.name, p])).values()];
 // de här liknar varandra: bara en ur varje grupp får vara med samtidigt, annars går paren inte att skilja åt
-const ALIKE = [['Mamma', 'Nova'], ['Oscar', 'Max', 'Evelin'], ['Bamse', 'Chiba', 'Wasabi'], ['Elsie', 'Spöket'], ['Morfar', 'Jonatan']];
+const ALIKE = [['Mamma', 'Nova'], ['Oscar', 'Max', 'Evelin'], ['Chiba', 'Wasabi'], ['Elsie', 'Spöket'], ['Morfar', 'Jonatan']];
 function faces(n) {
   const out = [], near = PEOPLE.filter(p => ['Mamma', 'Nova', 'Pappa', 'Kåda', 'Echo'].includes(p.name));
   // några av de närmaste är alltid med, resten slumpas

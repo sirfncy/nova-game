@@ -4,7 +4,8 @@
 //    house.image   -> bild på huset (ersätter ritat hus), t.ex. 'assets/houses/mormor.png'
 //    person.image  -> bild på personen (genomskinlig PNG), t.ex. 'assets/people/mormor.png'
 //    house.photo   -> foto till pusslet, t.ex. 'assets/photos/mormor.jpg' (house.photos = lista, slumpas)
-//    kind: 'dog' ger hundkropp; house.pictures = ritade pussel ('family','echo','kada','meadow','cat','fish')
+//    kind: 'dog' | 'cat' | 'ghost' ger hundkropp, kattkropp eller spöke. En katt med ghost: true är en spökkatt (Bamse)
+//    house.pictures = ritade pussel ('family','echo','kada','meadow','cat','fish')
 //  game: 'puzzle' | 'bubbles' | 'xylophone' | 'shapes' | 'digger' | 'feed' | 'count' | 'trucks'
 //  style: 'cottage' | 'tall' | 'flat' | 'barn' | 'villa' | 'redhouse' | 'bungalow' | 'gambrel' | 'gbg'
 //  place: ortsnamn som visas på en skylt före huset · upstairs: personer på övervåningen
@@ -102,7 +103,7 @@ export const HOUSES = [
         pants: '#574738', cargo: true, shoes: '#2b2622', size: 1.06, image: null }
     ]
   },
-  // ---------- Tyringe: My, Dennis, hunden Edie (röd/vit) och två orange katter – efter foto ----------
+  // ---------- Tyringe: My, Dennis, hunden Edie (röd/vit) och två orange katter – efter foto. Bamse är död och är med som en snäll spökkatt ----------
   {
     id: 'tyringe', street: 'tyringe', place: 'Tyringe', style: 'gambrel', pet: { name: 'Edie', kind: 'dog', coat: '#9a4f2c', ear: '#7a3a1e', blaze: '#ffffff', chest: '#ffffff', cheek: '#b56a3e', brow: null, nose: '#5a3424', eyeColor: '#6a3b1f', size: 0.7 },
     poop: true, wall: '#f1e6b4', roof: '#3d2c27', door: '#fbfbf8',
@@ -112,7 +113,7 @@ export const HOUSES = [
       { name: 'My', skin: '#f2c9ad', hair: '#5a3a26', hairStyle: 'long', wavy: true, eyes: '#6a7f6a', lashes: true, shirt: '#3d6f96', collar: true, sleeves: 'long', print: 'flowers', legs: 'pants', pants: '#1f1f24', shoes: '#26262c', size: 1, image: null },
       { name: 'Dennis', skin: '#f0c2a4', hair: '#c0703a', hairStyle: 'bald', beard: true, eyes: '#5f7f9a', glasses: true, glassesStyle: 'square', glassesColor: '#1d1a1a', glassesWidth: 2, shirt: '#24242a', puffy: true, zip: '#c43b3b', sleeves: 'long', pants: '#7fa3c8', shoes: '#26262c', tattoo: 'right', size: 1.06, image: null },
       { name: 'Edie', kind: 'dog', coat: '#9a4f2c', ear: '#7a3a1e', blaze: '#ffffff', chest: '#ffffff', cheek: '#b56a3e', brow: null, nose: '#5a3424', eyeColor: '#6a3b1f', size: 0.6, image: null },
-      { name: 'Bamse', kind: 'cat', coat: '#e8913a', stripe: '#c0661f', chest: '#fbe9d2', eyeColor: '#d9c24a', size: 0.46, image: null },
+      { name: 'Bamse', kind: 'cat', ghost: true, coat: '#e8913a', stripe: '#c0661f', chest: '#fbe9d2', eyeColor: '#d9c24a', size: 0.46, image: null },
       { name: 'Chiba', kind: 'cat', coat: '#f0a654', stripe: '#cf7a2c', chest: '#fff3e0', eyeColor: '#8fbf4a', size: 0.42, image: null }
     ]
   },

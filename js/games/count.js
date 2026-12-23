@@ -8,7 +8,7 @@ import { makeDrag } from '../drag.js';
 import { sfx, tone } from '../audio.js';
 import { burst, hearts } from '../fx.js';
 import { say } from '../extras.js';
-import { scene, box, toned, shelf } from '../scenes.js';
+import { scene, box, toned, shelf, ceiling } from '../scenes.js';
 import { behind, fits, cheer } from '../crew.js';
 import { pic, face } from '../pics.js';
 // Rösten räknar högt
@@ -57,7 +57,7 @@ const SHELF = .4, TABLE = .645;
 function kitchen(W, H) {
   const u = H / 100, y = H * SHELF;
   const strip = Array.from({ length: Math.ceil(W / (7 * u)) }, (_, i) => box(i * 7 * u, 0, 3.5 * u, H * TABLE, '#fff', 0, 'opacity=".34"')).join('');
-  return toned(0, 0, W, H * TABLE + 2 * u, ['#d8f1ea', '#bfe5dc']) + strip + shelf(W * .03, W * .97, y, u);
+  return toned(0, 0, W, H * TABLE + 2 * u, ['#d8f1ea', '#bfe5dc']) + strip + ceiling(W, u, '#def3ed') + shelf(W * .03, W * .97, y, u);
 }
 // Bordet med rutig duk (ligger framför personerna och monstret)
 function table(W, H) {

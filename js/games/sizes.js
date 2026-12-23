@@ -4,7 +4,7 @@ import { makeDrag } from '../drag.js';
 import { sfx } from '../audio.js';
 import { burst } from '../fx.js';
 import { say, sayNext } from '../extras.js';
-import { scene, box, oval, toned, planks, shelf, bunting } from '../scenes.js';
+import { scene, box, oval, toned, planks, shelf, bunting, ceiling, top } from '../scenes.js';
 import { stand, cheer } from '../crew.js';
 import { pic } from '../pics.js';
 
@@ -22,7 +22,7 @@ const playroom = shelves => (W, H) => {
   const u = H / 100, land = W > H, floor = H * .86;
   let dots = '';
   for (let r = 0, y = 5 * u; y < floor; r++, y += 9 * u) for (let x = (r % 2 ? 4.5 : 0) * u; x < W + 5 * u; x += 9 * u) dots += oval(x, y, 1 * u, 1 * u, ['#ffd9a8', '#ffc9d6', '#c9e6f7'][(r + Math.round(x / 9 / u)) % 3]);
-  return toned(0, 0, W, floor, ['#fff6e2', '#ffeccb']) + dots + bunting(W * (land ? .13 : .2), W * (land ? .715 : .97), H * (land ? .015 : .105), 4 * u, u) + shelves.map(y => shelf(W * .025, W * .975, y, u)).join('')
+  return toned(0, 0, W, floor, ['#fff6e2', '#ffeccb']) + dots + bunting(W * (land ? .13 : .2), W * (land ? .715 : .97), Math.max(H * (land ? .015 : .105), top + u), (top ? 3 : 4) * u, u) + ceiling(W, u, '#fff4de') + shelves.map(y => shelf(W * .025, W * .975, y, u)).join('')
     + planks(W, floor, H, 3, '#e3b57f', '#c8935a', u) + box(0, floor - 2.4 * u, W, 2.8 * u, '#fff') + box(0, floor + .2 * u, W, .5 * u, '#8a5a30', 0, 'opacity=".25"') + oval(W / 2, H * .955, Math.min(W * .47, 70 * u), 5 * u, '#8ec7f2') + oval(W / 2, H * .952, Math.min(W * .43, 64 * u), 4 * u, '#b9defa');
 };
 

@@ -2,7 +2,8 @@ import { sfx } from '../audio.js';
 import { burst } from '../fx.js';
 import { say, sayNext } from '../extras.js';
 import { personSVG } from '../art.js';
-import { scene, box, oval, hill, toned, tone } from '../scenes.js';
+import { scene, box, oval, hill, toned, tone, top } from '../scenes.js';
+import { sunk } from '../drag.js';
 import { who } from '../crew.js';
 
 // Spökspelet: spöken gömmer sig under lakan. Tryck på ett lakan så åker det av och spöket säger "Bu!"
@@ -18,7 +19,7 @@ export default function start(root, ctx) {
   const tall = vh > vw, size = r => Math.min(vw / (Math.ceil(n / r) * 1.2 + 0.3), vh * 0.84 / (1.06 + (r - 1) * 1.12) / 1.24);
   const rows = tall ? [1, 2, 3, 4].sort((a, b) => size(b) - size(a))[0] : n > 4 ? 2 : 1, per = Math.ceil(n / rows);
   const w = tall ? size(rows) : Math.min(vw / (per * 1.2 + 0.3), vh * (rows > 1 ? 0.3 : 0.42)), h = w * 1.24;
-  const baseY = tall ? vh * (0.13 + (0.84 - (1.06 + (rows - 1) * 1.12) * h / vh) * .6) : rows > 1 ? vh * 0.1 : vh * 0.3;
+  const baseY = tall ? vh * (0.13 + (0.84 - (1.06 + (rows - 1) * 1.12) * h / vh) * .6) + sunk() * .7 : rows > 1 ? vh * 0.1 + sunk() : vh * 0.3;
   const feet = r => baseY + r * h * 1.12 + h * .93;
   const spot = i => { const r = Math.floor(i / per), c = i % per, cnt = Math.min(per, n - r * per); return [vw / 2 + (c - (cnt - 1) / 2) * w * 1.2 - w / 2, baseY + r * h * 1.12 + (c % 2) * h * 0.06]; };
   // stjärnorna blinkar på himlen, ovanför den bortersta kullen
@@ -32,7 +33,7 @@ export default function start(root, ctx) {
   }
   // Kullar i månsken: varje rad spöken står på sin egen kulle
   scene(root, (W, H) => {
-    const u = H / 100, land = W > H, mx = W * (land ? .3 : .34), my = H * (land ? .17 : .078), mr = (land ? 7.5 : 6) * u, back = hill(W, H, feet(0) - 4 * u, 1.6 * u, 1.5, .6, ['#5a4590', '#41316d']);
+    const u = H / 100, land = W > H, mx = W * (land ? .3 : .34), mr = (land ? 7.5 : 6) * u, my = Math.max(H * (land ? .17 : .078), top && top + mr * 1.6), back = hill(W, H, feet(0) - 4 * u, 1.6 * u, 1.5, .6, ['#5a4590', '#41316d']);
     const mids = Array.from({ length: Math.max(0, rows - 2) }, (_, i) => hill(W, H, feet(i + 1) - 3.6 * u, 1.4 * u, 1.35, 4.2 + i * 2, ['#4e3c80', '#372860']).svg).join('');
     const front = hill(W, H, (rows > 1 ? feet(rows - 1) : Math.min(H * .9, feet(0) + 13 * u)) - 3.4 * u, 1.3 * u, 1.2, 2.4, ['#43326f', '#2c2050']);
     const far = hill(W, H, feet(0) - 15 * u, 4 * u, 1.3, 3.6, ['#4a3a80', '#3b2d68']), hx = W - 8.5 * u, hy = far.at(hx) + 6 * u;

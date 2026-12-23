@@ -1,6 +1,6 @@
 // Tittut i skogen: djur och några ur familjen gömmer sig bakom buskarna. Tryck på en buske – tittut! Rösten säger vem det är.
 // Högre nivåer: fler buskar, och bakom några finns bara en fjäril.
-import { sfx } from '../audio.js';
+import { sfx, call } from '../audio.js';
 import { burst, hearts } from '../fx.js';
 import { say, sayNext } from '../extras.js';
 import { personSVG } from '../art.js';
@@ -16,7 +16,7 @@ const ANIMALS = [
 ];
 // de i familjen som gömmer sig ibland (hundarna och katterna också)
 const FAMILY = ['Pappa', 'Mamma', 'Nova', 'Mormor', 'Morfar', 'Farmor', 'Farfar', 'Kåda', 'Echo', 'Evelin', 'Hoho', 'Bamse'];
-const person = name => ({ who: name, a: name, snd: () => ['Kåda', 'Echo'].includes(name) ? sfx.bark() : name === 'Bamse' ? sfx.meow() : sfx.giggle() });
+const person = name => ({ who: name, a: name, snd: () => (call(who(name)) || sfx.giggle)() });
 const bushSVG = ([d, m, l], k) => `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" overflow="visible">
   <ellipse cx="100" cy="146" rx="96" ry="7" fill="#143a1c" opacity=".25"/>
   <g class="pk-leaves"><circle cx="46" cy="98" r="46" fill="${d}"/><circle cx="154" cy="98" r="46" fill="${d}"/><circle cx="100" cy="74" r="58" fill="${d}"/><path d="M40 110 H160 V146 H40Z" fill="${d}"/>

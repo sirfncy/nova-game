@@ -21,6 +21,7 @@ Tips: **Guidad åtkomst** (Inställningar → Hjälpmedel) låser iPaden i appen
 |---|---|---|
 | `house.image` | foto/illustration av huset | `assets/houses/mormor.png` |
 | `person.image` | person, genomskinlig PNG (stående, ca 100×168-proportion) | `assets/people/mormor.png` |
+| `person.kind`, `person.ghost` | `'dog'`, `'cat'` eller `'ghost'` ger hund, katt eller spöke; `ghost: true` på en katt ger en genomskinlig spökkatt som svävar | Bamse |
 | `house.photo` | foto till pusslet | `assets/photos/mormor.jpg` |
 | `game` | `puzzle`, `bubbles`, `xylophone`, `shapes`, `digger` (grävmaskin), `feed` (mata djuren), `count` (räkna), `trucks` (lasta lastbilen) | |
 | `place` | ortsnamn på en skylt före huset | `'Tyringe'` |
@@ -39,6 +40,9 @@ Lägger du till en person eller byter namn: spela in namnet också (se *Rösten*
 - `js/gamer.js` spelhörnan i källaren: Jonatan sitter vid datorn med ryggen mot oss och spelar. Trycker man på honom snurrar stolen så att man ser honom, och drar man i honom reser han sig. Spelen på skärmen ligger i `GAMES`.
 - `js/street.js` husen på gatan svarar utanför dörren: i fönstren tittar någon i familjen ut och hejar, och skorstenen puffar.
 - `css/responsive.css` anpassningar för olika skärmar. Stående läge fungerar på surfplatta; mobil i stående visar vrid-skylten.
+- `js/top.js` skärmens överkant på iPad: iPadOS lägger en egen hinna under statusraden, färgad efter sidans bakgrund. `setTop` ger sidan den bakgrund som gör att hinnan inte syns. Färgen högst upp på varje skärm står i `TOP`: gör man ett nytt rum eller spel, eller byter färg högst upp, ska raden där följa med. Under hinnan ska det dessutom vara slätt: rummen har en taklist (`.tak`), spelen inomhus likaså (`ceiling` i `js/scenes.js`) och ute är det bara himmel där. Listen finns bara där skärmen har en statusrad.
+- iPad nertill: i hemskärmsläge är sidan en statusrad för kort. Därför har `html` i `css/style.css` höjden 100 % plus statusraden. Sätt inte `position: fixed` på `html`, då kommer listen nertill tillbaka. `--upp` är hur långt ner knappar, lampor och sol ska börja för att gå fria från statusraden och hinnan (samma mått i js: `upp()` i `js/drag.js`; `sunk()` är hur mycket längre ner hemknappen då sitter).
+- `js/drag.js` allt man drar i spelen: ligger alltid överst, hoppar inte till när man tar i det och bryr sig bara om ett finger åt gången. `lift` sköter ordningen, så sätt inte `z-index` på det man drar.
 - Appikonen ritas i `design/icon.html` och renderas till `icons/nova-*.png`. Byter du ikon: nytt filnamn eller ny `?v=`, och ta bort + lägg till appen på hemskärmen igen (iPad uppdaterar inte ikonen själv).
 - `js/wardrobe.js` garderoben: utklädnader i tre delar (huvud, tröja, byxor+skor). Lägg till fler i `COSTUMES`. I garderoben visas ett plagg per del (huvud, tröja, ben); plaggen är slumpade, och man drar plagget till personen i spegeln för att ta på det, och då dyker nästa plagg upp. Kläderna sitter kvar tills spelet startar om. Möbeln har varje rums färger (`LOOKS`): ett målat skåp på golvet där det finns plats, annars en klädhylla på väggen (`liftWardrobe` i `js/main.js` letar upp en ledig plats)
 - Ibland snöar det och snön lägger sig på gräset. Då kommer jultomten i sin släde med renar och landar på Novas hus; trycker man på honom flyger han iväg.

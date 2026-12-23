@@ -3,7 +3,7 @@
 .feed-front { z-index: 1; }
 .feed-bg svg { position: absolute; display: block; }
 .feed-barn { left: 1.5%; top: 17%; height: 27%; }
-.feed-sun { right: 28%; top: 3%; height: 15vh; animation: feed-spin 30s linear infinite; } /* mellan räknaren och stjärnraden */
+.feed-sun { right: 28%; top: max(3%, var(--upp)); height: 15vh; animation: feed-spin 30s linear infinite; } /* mellan räknaren och stjärnraden */
 @media (max-aspect-ratio: 1/1) { .feed-sun { right: 5%; top: 12%; } }
 .feed-cloud { top: 6%; height: 9vh; animation: feed-drift 60s linear infinite; }
 .feed-fence { left: 0; width: 100%; top: 36%; height: 8%; }
@@ -25,6 +25,9 @@
 .feed-animal.feed-full .feed-eyes { display: none; }
 .feed-animal.feed-full .feed-happy { display: inline; }
 .feed-animal.feed-full .feed-tail { animation-duration: 1.6s; }
+/* spökkatten Bamse svävar, och svansen vajar lugnt (gcat-float finns i style.css) */
+.feed-animal.ghost .feed-all { --up: -5px; animation: gcat-float 3.6s ease-in-out infinite; }
+.feed-animal.ghost .feed-tail { animation-duration: 1.8s; }
 .feed-animal.feed-jump { animation: feed-jump .6s ease-out; }
 .feed-animal.feed-no { animation: feed-no .55s ease-in-out; }
 .feed-animal.feed-full.feed-sleep { animation: feed-sleep 3s ease-in-out infinite; }

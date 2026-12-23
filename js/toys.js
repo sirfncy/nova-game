@@ -3,7 +3,7 @@
 //   tyringe: garnnystanet som katten jagar · tyringe2: godisautomaten · ghost: spindeln och tavlan som tittar
 // openRoom i main.js anropar addToy. api = { el, restart, later, flyer, setT, carry, eat, inRoom }
 // Saker på väggen har klassen rt-wall: då håller sig garderoben och hyllan undan (se liftWardrobe och placeShelf).
-import { sfx } from './audio.js';
+import { sfx, call } from './audio.js';
 import { burst, hearts } from './fx.js';
 import { say, colorName } from './extras.js';
 import { personSVG, birdSVG } from './art.js';
@@ -212,7 +212,7 @@ function aquarium(room, fam, api) {
     api.later(() => { sfx.munch(); hearts(...mid(a, .1)); }, 1300);
     // katten är också sugen på fisk
     const cat = [...fam.querySelectorAll('.fig:not(.sleep)')].find(f => f._person.kind === 'cat');
-    if (cat) api.later(() => { api.restart(cat, 'jump'); sfx.meow(); }, 1900);
+    if (cat) api.later(() => { api.restart(cat, 'jump'); call(cat._person)(); }, 1900);
     api.later(() => { a.classList.remove('eat'); busy = false; }, 2600);
   });
 }
@@ -247,12 +247,13 @@ function yarn(room, fam, api) {
     const p = { x: o.x + goal - cr.left, y: Math.min(room.clientHeight * .1, o.y + (rr.bottom - y.offsetHeight * .3 - cr.bottom) * .55) };
     api.later(() => {
       if (cat._drag || cat.classList.contains('sleep')) return;
-      sfx.meow();
+      call(cat._person)();
       cat._p = p;
       api.setT(cat, p);
       cat.style.zIndex = 30;
-      const hop = (k, up) => `${o.x + (p.x - o.x) * k}px ${o.y + (p.y - o.y) * k - up}px`, H = room.clientHeight * .035;
-      cat.animate([{ translate: hop(0, 0) }, { translate: hop(.2, H) }, { translate: hop(.4, 0) }, { translate: hop(.6, H) }, { translate: hop(.8, 0) }, { translate: hop(.9, H) }, { translate: hop(1, 0) }], { duration: 800, easing: 'linear' });
+      const H = room.clientHeight * .035, ghost = cat._person.ghost; // spökkatten skuttar inte, han svävar dit i en båge
+      const way = ghost ? Array.from({ length: 9 }, (_, i) => [i / 8, Math.sin(Math.PI * i / 8) * H * 2]) : [[0, 0], [.2, H], [.4, 0], [.6, H], [.8, 0], [.9, H], [1, 0]];
+      cat.animate(way.map(([k, up]) => ({ translate: `${o.x + (p.x - o.x) * k}px ${o.y + (p.y - o.y) * k - up}px` })), { duration: 800, easing: ghost ? 'ease-in-out' : 'linear' });
     }, 250);
     api.later(() => { api.restart(cat, 'jump'); hearts(...mid(cat, 0)); say(cat._person.name + ' leker med garnet!', null, true); }, 1150);
     api.later(() => { busy = false; }, 1500);

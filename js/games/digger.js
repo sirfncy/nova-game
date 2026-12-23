@@ -2,6 +2,7 @@
 import { sfx, tone } from '../audio.js';
 import { burst } from '../fx.js';
 import { say } from '../extras.js';
+import { upp, sunk } from '../drag.js';
 import { scene as backdrop, toned, hill, tree, bush, cloud, sun, house } from '../scenes.js';
 import { stand, seat, ride, cheer } from '../crew.js';
 import { pic } from '../pics.js';
@@ -146,7 +147,7 @@ export default function start(root, ctx) {
   const exY = groundY + 2 * u;
   const exMin = vw * 0.01, exMax = truckX - 118 * ke;
   // grävmaskinen vilar till höger om hemknappen när den annars skulle skymma farfar (på telefon)
-  const btn = Math.max(vh * .11, 70) + 2 * u, exHome = clamp(exY - 115 * ke < btn ? btn + 1.5 * u : vw * .02, exMin, exMax);
+  const btn = Math.max(vh * .11, 70) + 2 * u, exHome = clamp(exY - 115 * ke < btn + sunk() ? btn + 1.5 * u : vw * .02, exMin, exMax);
   let exX = exHome;
   scene.insertAdjacentHTML('beforeend', `<g class="dig-ex"><g transform="scale(${ke})">
     <rect x="0" y="-24" width="112" height="24" rx="12" fill="#4a4a52"/>
@@ -170,7 +171,7 @@ export default function start(root, ctx) {
   const BOFF = 5.5 * u;   // skopans mitt under handleden
   // Armlängder: kort bom, lång sticka. Maskinen kör i sidled så armen når.
   // (bommen är inte längre än att armbågen ryms under skärmens överkant)
-  const L1 = 26 * u, L2 = Math.max(52 * u, (vh - P.y) * 1.05 - L1);
+  const L1 = Math.min(26 * u, P.y - upp() - 3 * u), L2 = Math.max(52 * u, (vh - P.y) * 1.05 - L1);
   const R = (L1 + L2) * 0.85;   // armen är som snyggast lagom utsträckt
   const offX = ty => Math.max(15 * u, Math.sqrt(Math.max(0, R * R - (ty - BOFF - P.y) ** 2)));
   const armW = 4.2 * u;

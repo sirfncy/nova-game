@@ -46,9 +46,9 @@ function dogSVG(p, head, attrs = '') {
     <path d="M46.5 46.5 Q50 45 53.5 46.5 L55 63 Q65 72 64 86 Q62 101 50 102 Q38 101 36 86 Q35 72 45 63Z" fill="${bl}"/>
     ${freck}
     ${br ? `<ellipse cx="39" cy="63" rx="4.6" ry="3" fill="${br}"/><ellipse cx="61" cy="63" rx="4.6" ry="3" fill="${br}"/>` : ''}
-    <circle cx="39.5" cy="71" r="4.2" fill="${iris}"/><circle cx="60.5" cy="71" r="4.2" fill="${iris}"/>
+    <g class="eyes"><circle cx="39.5" cy="71" r="4.2" fill="${iris}"/><circle cx="60.5" cy="71" r="4.2" fill="${iris}"/>
     <circle cx="39.5" cy="71.4" r="2.4" fill="#1a1514"/><circle cx="60.5" cy="71.4" r="2.4" fill="#1a1514"/>
-    <circle cx="40.9" cy="69.6" r="1.3" fill="#fff"/><circle cx="61.9" cy="69.6" r="1.3" fill="#fff"/>
+    <circle cx="40.9" cy="69.6" r="1.3" fill="#fff"/><circle cx="61.9" cy="69.6" r="1.3" fill="#fff"/></g>
     <path d="M44 83 Q50 80.5 56 83 Q56 88.5 50 90 Q44 88.5 44 83Z" fill="${nose}"/><ellipse cx="48" cy="83.2" rx="2" ry="1" fill="#fff" opacity=".45"/>
     ${mouth}
   </svg>`;
@@ -358,13 +358,43 @@ function ghostSVG(p, head, attrs = '') {
     </g></svg>`;
 }
 
+// ---------- Spökkatt (en katt med ghost: true): genomskinlig, lysande och svävande, med kattens egna färger i ränderna ----------
+// Huvudet sitter på samma ställe som på en vanlig katt, så att mat, hattar och fönster passar. Rör sig i style.css (.gcat).
+// Bara kroppen är genomskinlig, och inget ligger bakom den: svansen börjar vid kanten. (Ingen mask: Safari lägger den på varje del för sig, så att det som ligger bakom lyser igenom.)
+let spooks = 0;
+function ghostCatSVG(p, head, attrs = '') {
+  const id = 'gcat' + spooks++, st = p.coat || '#8e949d', iris = darken(p.eyeColor || '#d9c24a', 1.25), nose = p.nose || '#ff8fa6', L = '#7893dc';
+  const line = `stroke="${L}" stroke-width="1.7" stroke-linejoin="round"`, fur = `url(#${id})`, tail = 'M82 141 Q94.5 141 92 122 Q88.5 107 97 96', ears = 'M27 88 L23 59 Q37 60 45 75Z M73 88 L77 59 Q63 60 55 75Z';
+  const fade = (k, a, b, o) => `<linearGradient id="${id}${k}" gradientUnits="userSpaceOnUse" x1="0" y1="106" x2="0" y2="152"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}" stop-opacity="${o}"/></linearGradient>`;
+  const eye = x => `<ellipse cx="${x}" cy="95" rx="6.6" ry="7.2" fill="${iris}"/><ellipse cx="${x}" cy="95.4" rx="4" ry="5.8" fill="#2a2038"/><circle cx="${x + 1.8}" cy="92.3" r="2" fill="#fff"/><circle cx="${x - 1.5}" cy="98" r="1" fill="#fff" opacity=".85"/>`;
+  return `<svg class="fig-svg gcat${head ? ' bust' : ''}" ${attrs} viewBox="${head ? '12 54 76 66' : '0 0 100 168'}" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="70" x2="0" y2="120"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#eaf1ff"/></linearGradient>
+      ${fade('f', '#eaf1ff', '#cfdcff', .5)}${fade('l', L, L, .55)}
+      <radialGradient id="${id}g"><stop offset=".25" stop-color="#82a6ff" stop-opacity=".5"/><stop offset="1" stop-color="#82a6ff" stop-opacity="0"/></radialGradient></defs>
+    <g class="gbody">${head ? '' : `<ellipse class="gglow" cx="50" cy="110" rx="58" ry="62" fill="url(#${id}g)"/>`}
+      <g class="tail" opacity=".9"><path d="${tail}" stroke="${L}" stroke-width="12.8" fill="none"/><circle cx="97" cy="96" r="6.4" fill="${L}"/><path d="${tail}" stroke="#eef4ff" stroke-width="9.6" fill="none"/><circle cx="97" cy="96" r="4.8" fill="#eef4ff"/><path d="M88 127 L95.8 126.5 M87.6 119 L95.2 117 M87.8 110.5 L94.6 107.5" stroke="${st}" stroke-width="3.2" stroke-linecap="round" opacity=".8"/><path d="M94.8 99.6 L97 96" stroke="${st}" stroke-width="9.6" stroke-linecap="round" opacity=".85"/></g>
+      <path d="M29 103 Q16 124 18 152 Q26 139 34 152 Q42 139 50 152 Q58 139 66 152 Q74 139 82 152 Q84 124 71 103Z" class="gfade" fill="url(#${id}f)" stroke="url(#${id}l)" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M22 122 Q27.5 123 31 128.5 M20 132 Q26 133 30 139 M78 122 Q72.5 123 69 128.5 M80 132 Q74 133 70 139" stroke="${st}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+      <path d="M35.5 116 Q30.5 129 36 134.5 Q42 136.5 44.8 130 Q45.8 122 44 116Z M64.5 116 Q69.5 129 64 134.5 Q58 136.5 55.2 130 Q54.2 122 56 116Z" fill="#fff" ${line}/><path d="M37.4 130.8 V134 M41 131.2 V134.3 M59 131.2 V134.3 M62.6 130.8 V134" stroke="${L}" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="${ears}" fill="#fff" stroke="${L}" stroke-width="6.2" stroke-linejoin="round"/><path d="${ears}" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M23.2 60.5 Q31 61 36.5 65.5 L25.3 74Z M76.8 60.5 Q69 61 63.5 65.5 L74.7 74Z" fill="${st}" stroke="${st}" stroke-width="2.6" stroke-linejoin="round" opacity=".8"/><path d="M29.5 80 L28 68.5 Q35.5 69.5 40.5 76Z M70.5 80 L72 68.5 Q64.5 69.5 59.5 76Z" fill="#ffb7c5"/>
+      <ellipse cx="50" cy="96" rx="28" ry="22.5" fill="${fur}" ${line}/>
+      <path d="M50 75.5 V85 M42.6 76.8 L44.4 85 M57.4 76.8 L55.6 85 M23.8 91 Q29 92 31.8 97 M76.2 91 Q71 92 68.2 97" stroke="${st}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".85"/>
+      <ellipse cx="50" cy="106" rx="12" ry="8.5" fill="#fff"/><ellipse cx="31.5" cy="105" rx="5" ry="3.2" fill="#ff9db4" opacity=".7"/><ellipse cx="68.5" cy="105" rx="5" ry="3.2" fill="#ff9db4" opacity=".7"/>
+      <g class="eyes">${eye(38.5)}${eye(61.5)}</g>
+      <path d="M46.2 100 Q50 98.4 53.8 100 Q52.4 104 50 105 Q47.6 104 46.2 100Z" fill="${nose}"/>
+      <path d="M50 105 V107 M50 107 Q46.4 111 42.8 107.6 M50 107 Q53.6 111 57.2 107.6" stroke="#5a4a6a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M29 103.5 L12 100 M29 107 L12 108.5 M71 103.5 L88 100 M71 107 L88 108.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+    </g></svg>`;
+}
+
 // Hattar från garderoben på djur och spöken: huvudet hos en människa (topp y 14, bredd 46)
 // flyttas och skalas till djurets huvud.
 const PET_HEAD = { dog: [46, 1.15], cat: [72, 1.2], ghost: [44, 1.3] };
 const petHat = (p, svg) => {
   const [top, k] = PET_HEAD[p.kind] || [14, 1];
   const g = `<g class="pet-hat" transform="translate(50 ${top}) scale(${k}) translate(-50 -14)">${p.wear.hat}</g>`;
-  if (p.kind === 'ghost') return svg.replace(/<\/g>\s*<\/svg>\s*$/, g + '</g></svg>'); // följer med när spöket svävar
+  if (p.kind === 'ghost' || p.ghost) return svg.replace(/<\/g>\s*<\/svg>\s*$/, g + '</g></svg>'); // följer med när spöket svävar
   return svg.replace(/<\/svg>\s*$/, g + '</svg>');
 };
 // Ett plagg för sig (garderoben): part = 'top' | 'legs' för människor
@@ -386,7 +416,8 @@ export function personSVG(p, { head = false, attrs = '' } = {}) {
   const hat = p.wear && p.wear.hat;
   if (p.kind === 'ghost') return hat ? petHat(p, ghostSVG(p, head, attrs)) : ghostSVG(p, head, attrs);
   if (p.kind === 'dog') return hat ? petHat(p, dogSVG(p, head, attrs)) : dogSVG(p, head, attrs);
-  if (p.kind === 'cat') return hat ? petHat(p, catSVG(p, head, attrs)) : catSVG(p, head, attrs);
+  const cat = p.ghost ? ghostCatSVG : catSVG;
+  if (p.kind === 'cat') return hat ? petHat(p, cat(p, head, attrs)) : cat(p, head, attrs);
   return softPersonSVG(p, head, attrs);
 }
 

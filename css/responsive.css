@@ -22,7 +22,7 @@
 
 /* Smal skärm: räknaren ("0/5") hamnar under stjärnorna i stället för bakom dem */
 @media (max-aspect-ratio: 1/1) {
-  .count { top: calc(max(2vh, env(safe-area-inset-top)) + 8.5vh); }
+  .count { top: calc(max(2vh, var(--upp)) + 8.5vh); }
 }
 
 /* Låga skärmar (mobil liggande): stjärnraden och räknaren blir annars pyttesmå */

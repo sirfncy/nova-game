@@ -4,7 +4,7 @@ import { sfx } from '../audio.js';
 import { burst, hearts } from '../fx.js';
 import { say, sayNext, colorName } from '../extras.js';
 import * as art from '../art.js';
-import { scene, box, oval, toned, cloud, sun } from '../scenes.js';
+import { scene, box, oval, toned, cloud, sun, ceiling, top } from '../scenes.js';
 import { seat, ride, cheer } from '../crew.js';
 import { pic } from '../pics.js';
 
@@ -17,14 +17,14 @@ const BRUSH = (a, b, c) => { let e = 'M12 0'; for (let y = 0; y < 400; y += 20) 
 
 // Tvätthallen: kakel, fönster, hylla med flaskor, vattenrör i taket och ett blött golv med brunn
 function hall(W, H) {
-  const u = H / 100, land = W > H, floor = H * .72, t = 9 * u, wx = W * (land ? .19 : .2), ww = land ? 30 * u : W * .27, wy = H * (land ? .125 : .22), wh = 19 * u;
+  const u = H / 100, land = W > H, floor = H * .72, t = 9 * u, wx = W * (land ? .19 : .2), ww = land ? 30 * u : W * .27, lift = top ? top - 1.2 * u : 0, wy = H * (land ? .125 : .22) + lift, wh = 19 * u; // lift: på iPad hänger röret under taklisten
   const lines = Array.from({ length: Math.ceil(W / t) + 1 }, (_, i) => `M${i * t} 0 V${floor}`).join('') + Array.from({ length: Math.ceil(floor / t) }, (_, i) => `M0 ${floor - i * t} H${W}`).join('');
   const bottle = (x, y, h, c, d) => box(x - h * .19, y - h * .7, h * .38, h * .7, c, h * .08) + box(x - h * .08, y - h * .84, h * .16, h * .16, d) + box(x - h * .12, y - h, h * .3, h * .17, d, h * .05) + box(x - h * .19, y - h * .5, h * .38, h * .26, '#fff', 0, 'opacity=".85"');
   const sx = W * (land ? .58 : .53), sy = H * (land ? .315 : .4), sw = land ? 34 * u : W * .3;
-  const pipe = 3.4 * u, n0 = Math.max(H * .145, 88) + 2 * u, n1 = W - Math.max(H * .355, 165) - 3 * u, nn = Math.max(2, Math.round((n1 - n0) / (W * .15))); // munstycken mellan hemknappen och stjärnorna
+  const pipe = 3.4 * u + lift, n0 = Math.max(H * .145, 88) + 2 * u, n1 = W - Math.max(H * .355, 165) - 3 * u, nn = Math.max(2, Math.round((n1 - n0) / (W * .15))); // munstycken mellan hemknappen och stjärnorna
   const noz = Array.from({ length: nn + 1 }, (_, i) => n0 + (n1 - n0) * i / nn).map(x => box(x - 1.3 * u, pipe + 1.6 * u, 2.6 * u, 2.6 * u, '#7e8b9c', .6 * u) + `<path d="M${x - .8 * u} ${pipe + 5 * u} l${-.8 * u} ${2.6 * u} M${x} ${pipe + 5 * u} v${2.8 * u} M${x + .8 * u} ${pipe + 5 * u} l${.8 * u} ${2.6 * u}" stroke="#7cc8f4" stroke-width="${.5 * u}" stroke-linecap="round"/>`).join('');
   const grate = Array.from({ length: 9 }, (_, i) => box(W / 2 - 13 * u + i * 3 * u, H * .945, 1.7 * u, 2.4 * u, '#5b6878', .5 * u)).join('');
-  return toned(0, 0, W, floor, ['#e4f6fd', '#c2e4f3']) + `<path d="${lines}" stroke="#fff" stroke-width="${.4 * u}" opacity=".85"/>` + box(0, floor - 3 * t, W, t * .5, '#4d96ff') + box(0, floor - 2.5 * t, W, t * .22, '#ffd23f')
+  return toned(0, 0, W, floor, ['#e4f6fd', '#c2e4f3']) + `<path d="${lines}" stroke="#fff" stroke-width="${.4 * u}" opacity=".85"/>` + ceiling(W, u, '#e4f5fc') + box(0, floor - 3 * t, W, t * .5, '#4d96ff') + box(0, floor - 2.5 * t, W, t * .22, '#ffd23f')
     + box(wx - 1.4 * u, wy - 1.4 * u, ww + 2.8 * u, wh + 2.8 * u, '#fff', 1.6 * u) + toned(wx, wy, ww, wh, ['#9fdcff', '#dff4ff']) + `<path d="M${wx} ${wy + wh} V${wy + wh * .72} Q${wx + ww * .3} ${wy + wh * .42} ${wx + ww * .62} ${wy + wh * .74} T${wx + ww} ${wy + wh * .66} V${wy + wh}Z" fill="#8fd18a"/>` + sun(wx + ww * .72, wy + wh * .3, 2.4 * u) + cloud(wx + ww * .28, wy + wh * .32, 9 * u) + box(wx + ww / 2 - .5 * u, wy, u, wh, '#fff') + box(wx - 2.2 * u, wy + wh + .8 * u, ww + 4.4 * u, 1.8 * u, '#e6eef4', .8 * u)
     + bottle(sx + sw * .13, sy, 11 * u, '#ff8fab', '#d9577a') + bottle(sx + sw * .3, sy, 13 * u, '#6bcb77', '#3f9a50') + bottle(sx + sw * .46, sy, 9.6 * u, '#ffc93c', '#d99a17') + `<path d="M${sx + sw * .6} ${sy - 7 * u} h${sw * .27} l${-sw * .04} ${7 * u} h${-sw * .19}Z" fill="#4d96ff"/>` + [[.62, 0, 2.2], [.68, -1.2, 2.8], [.75, -.4, 2.5], [.82, -1, 2.4]].map(([a, b, r]) => oval(sx + sw * a, sy - 7 * u + b * u, r * u, r * u, '#fff')).join('') + box(sx, sy, sw, 1.7 * u, '#c9a27c', .6 * u) + box(sx + sw * .1, sy + 1.6 * u, 1.4 * u, 2.6 * u, '#a5794f') + box(sx + sw * .86, sy + 1.6 * u, 1.4 * u, 2.6 * u, '#a5794f')
     + box(0, pipe - 1.3 * u, W, 2.8 * u, '#9aa7b8') + box(0, pipe - 1 * u, W, .8 * u, '#fff', 0, 'opacity=".5"') + noz

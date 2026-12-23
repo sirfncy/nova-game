@@ -57,6 +57,8 @@ export const sfx = {
   snore() { tone(110, { dur: 0.8, type: 'sawtooth', vol: 0.05, to: 150 }); tone(220, { at: 0.9, dur: 0.6, type: 'triangle', vol: 0.05, to: 140 }); },
   neigh() { tone(900, { dur: 0.25, type: 'sawtooth', vol: 0.08, to: 1300 }); [0.22, 0.32, 0.42, 0.52].forEach((t, i) => tone(1100 - i * 120, { at: t, dur: 0.1, type: 'sawtooth', vol: 0.07, to: 700 - i * 60 })); },
   giggle() { [0, 0.11, 0.22, 0.33].forEach((t, i) => tone(880 + i * 90, { at: t, dur: 0.09, type: 'triangle', vol: 0.14, to: 1100 + i * 90 })); },
+  // spökkatten: ett långt, svajigt mjau som ekar bort
+  boomeow() { [[0, 1], [.45, .4], [.9, .16]].forEach(([t, k]) => [0, 7].forEach(d => { tone(430 + d, { at: t, dur: .5, type: 'triangle', vol: .12 * k, to: 700 + d }); tone(700 + d, { at: t + .28, dur: .85, type: 'triangle', vol: .13 * k, to: 290 + d }); })); },
   boo() { tone(330, { dur: 0.55, type: 'triangle', vol: 0.2, to: 200 }); tone(165, { dur: 0.55, vol: 0.14, to: 100 }); tone(900, { at: 0.38, dur: 0.25, type: 'triangle', vol: 0.1, to: 1500 }); },
   click() { tone(1800, { dur: 0.03, type: 'square', vol: 0.08 }); tone(900, { at: 0.04, dur: 0.03, type: 'square', vol: 0.06 }); },
   plane() { tone(220, { dur: 2.2, type: 'sawtooth', vol: 0.025, to: 180 }); tone(330, { dur: 2.2, type: 'triangle', vol: 0.03, to: 270 }); },
@@ -81,3 +83,5 @@ export const sfx = {
   cuckoo() { tone(784, { dur: 0.22, vol: 0.2 }); tone(784, { dur: 0.2, type: 'triangle', vol: 0.06 }); tone(622, { at: 0.26, dur: 0.34, vol: 0.2 }); tone(622, { at: 0.26, dur: 0.3, type: 'triangle', vol: 0.06 }); },
   win() { [0, 2, 4, 7, 4, 7].forEach((n, i) => tone(MAJ[n], { at: i * 0.13, dur: 0.45, vol: 0.25 })); tone(1318.5, { at: 0.85, dur: 0.8, vol: 0.2 }); }
 };
+// Djurens och spökenas egna läten (människor har inget: då väljer varje ställe själv, t.ex. (call(p) || sfx.giggle)())
+export const call = p => p.ghost ? sfx.boomeow : { dog: sfx.bark, cat: sfx.meow, ghost: sfx.boo }[p.kind];

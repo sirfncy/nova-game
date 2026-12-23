@@ -3,7 +3,7 @@
 import { sfx } from '../audio.js';
 import { burst, hearts } from '../fx.js';
 import { say, sayNext } from '../extras.js';
-import { scene, box, oval, toned, planks } from '../scenes.js';
+import { scene, box, oval, toned, planks, ceiling } from '../scenes.js';
 import { stand, cheer } from '../crew.js';
 
 const COLORS = [['#ff5a5a', 'Röd'], ['#ffa63d', 'Orange'], ['#ffd93d', 'Gul'], ['#5ccf6a', 'Grön'], ['#4d96ff', 'Blå'], ['#b57bff', 'Lila'], ['#ff8fc8', 'Rosa']];
@@ -53,6 +53,7 @@ const studio = (c, p) => (W, H) => {
   const leg = (x0, y0, x1, y1, w, f) => `<path d="M${x0} ${y0} L${x1} ${y1}" stroke="${f}" stroke-width="${w}" stroke-linecap="round"/>`;
   let svg = toned(0, 0, W, floor, ['#fff4e4', '#ffe3cb']);
   for (let x = 4 * u; x < W; x += 9 * u) svg += box(x, 0, 1 * u, floor, '#fff', 0, 'opacity=".4"');
+  svg += ceiling(W, u, '#fff4e5');
   if (land && c.x > 34 * u) { // fönstret på väggen till vänster
     const w = Math.min(30 * u, c.x - 9 * u), x = (c.x - 2.5 * u - w) / 2, y = Math.max(17 * u, 88), h = 42 * u - y; // under hemknappen
     svg += box(x - 1.4 * u, y - 1.4 * u, w + 2.8 * u, h + 2.8 * u, '#fff', 2 * u) + toned(x, y, w, h, ['#a4daff', '#eaf7ff'], u) + `<path d="M${x} ${y + h} V${y + h * .74} Q${x + w * .3} ${y + h * .5} ${x + w * .58} ${y + h * .76} Q${x + w * .8} ${y + h * .6} ${x + w} ${y + h * .72} V${y + h}Z" fill="#8bd181"/>`

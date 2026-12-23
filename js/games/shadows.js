@@ -1,10 +1,10 @@
 // Skuggteatern: djuren och någon ur familjen står på scenen, deras skuggor syns på den upplysta duken. Dra var och en till sin skugga.
-import { makeDrag } from '../drag.js';
+import { makeDrag, sunk } from '../drag.js';
 import { sfx } from '../audio.js';
 import { burst, hearts } from '../fx.js';
 import { say, sayNext } from '../extras.js';
 import { personSVG } from '../art.js';
-import { scene, box, oval, toned, planks } from '../scenes.js';
+import { scene, box, oval, toned, planks, ceiling, top } from '../scenes.js';
 import { stand, who, cheer } from '../crew.js';
 import { pic } from '../pics.js';
 
@@ -20,7 +20,7 @@ const theatre = (d, lines, floor) => (W, H) => {
   const u = H / 100, R = '#e9546b', M = '#cf3d56', D = '#a52a44';
   const folds = (x0, w) => { const id = 'fold' + k++; return [`url(#${id})`, `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x0}" y1="0" x2="${x0 + w / 2}" y2="0" spreadMethod="reflect"><stop offset="0" stop-color="${D}"/><stop offset=".4" stop-color="${M}"/><stop offset="1" stop-color="${R}"/></linearGradient>`]; };
   const drape = (x0, x1, y1) => { const n = Math.max(1, Math.round((x1 - x0) / (6 * u))), w = (x1 - x0) / n, [f, def] = folds(x0, w); return `${def}<path d="M${x0} 0 H${x1} V${y1} ${`q${-w / 2} ${1.8 * u} ${-w} 0 `.repeat(n)}Z" fill="${f}"/>`; };
-  const side = Math.max(d.x + 2 * u, 7 * u), n = Math.round(W / (13 * u)), w = W / n, [vf, vdef] = folds(0, w / 3), y = 7 * u, dip = `q${w / 2} ${9 * u} ${w} 0 `.repeat(n);
+  const side = Math.max(d.x + 2 * u, 7 * u), n = Math.round(W / (13 * u)), w = W / n, [vf, vdef] = folds(0, w / 3), y = 7 * u + top * .45, dip = `q${w / 2} ${9 * u} ${w} 0 `.repeat(n);
   return toned(0, 0, W, floor, ['#5d3a78', '#8a5a9e']) + planks(W, floor, H, 4, '#e0ab70', '#b87d46', u, true) + toned(0, floor, W, 5 * u, ['rgba(60,25,50,.4)', 'rgba(60,25,50,0)'])
     + drape(0, side, floor + 5 * u) + drape(W - side, W, floor + 5 * u)
     // duken lyser
@@ -28,7 +28,7 @@ const theatre = (d, lines, floor) => (W, H) => {
     + `<radialGradient id="shlight" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#fffdf0"/><stop offset=".55" stop-color="#fff1bd"/><stop offset="1" stop-color="#ffd987"/></radialGradient>` + box(d.x, d.y, d.w, d.h, 'url(#shlight)', 1.4 * u)
     + lines.map((ly, i) => { let g = `M${d.x + 1 * u} ${ly + 1.8 * u} Q${d.x + 1 * u} ${ly} ${d.x + 3 * u} ${ly}`; for (let x = d.x + 3 * u; x < d.x + d.w - 5 * u; x += 2 * u) g += ` l${.5 * u} ${-1.3 * u} l${.5 * u} ${1.3 * u} h${1 * u}`; return `<path d="${g} H${d.x + d.w - 3 * u} Q${d.x + d.w - 1 * u} ${ly} ${d.x + d.w - 1 * u} ${ly + 1.8 * u}${i === lines.length - 1 ? ` V${d.y + d.h - 1.4 * u} Q${d.x + d.w - 1 * u} ${d.y + d.h - .4 * u} ${d.x + d.w - 2 * u} ${d.y + d.h - .4 * u} H${d.x + 2 * u} Q${d.x + 1 * u} ${d.y + d.h - .4 * u} ${d.x + 1 * u} ${d.y + d.h - 1.4 * u}` : ''}Z" fill="#4a3444" opacity=".8"/>`; }).join('')
     // kappan högst upp med guldkant
-    + vdef + `<path d="M0 0 H${W} V${y} ${`q${-w / 2} ${9 * u} ${-w} 0 `.repeat(n)}Z" fill="${vf}"/><path d="M0 ${y} ${dip}" stroke="#ffcf5a" stroke-width="${1.1 * u}" fill="none"/>`;
+    + vdef + `<path d="M0 0 H${W} V${y} ${`q${-w / 2} ${9 * u} ${-w} 0 `.repeat(n)}Z" fill="${vf}"/><path d="M0 ${y} ${dip}" stroke="#ffcf5a" stroke-width="${1.1 * u}" fill="none"/>` + ceiling(W, u, '#b93049', '#ffcf5a');
 };
 
 export default function start(root, ctx) {
@@ -44,7 +44,7 @@ export default function start(root, ctx) {
   const xs = i => { const r = (i / cols) | 0, inRow = Math.min(cols, n - r * cols); return vw / 2 + (i % cols - (inRow - 1) / 2) * gap - s / 2; };
   const d = { w: Math.min(vw * .965, cols * gap + s * .3), h: rows * line + vh * .035 }, btn = Math.max(vh * .135, 80); // btn = hemknappens hörn
   d.x = (vw - d.w) / 2;
-  const topY = Math.max(vh * .165, d.x - vh * .03 < btn ? btn + vh * .058 : 0);
+  const topY = Math.max(vh * .165, d.x - vh * .03 < btn ? btn + sunk() + vh * .058 : 0);
   d.y = topY - vh * .03;
   const floor = Math.max(d.y + d.h + vh * .035, vh * (land ? .6 : .58)), botY = vh * (rows > 1 ? .965 : land ? .93 : .9) - s - (rows - 1) * line;
   scene(root, theatre(d, Array.from({ length: rows }, (_, r) => topY + r * line + s * .95), floor));

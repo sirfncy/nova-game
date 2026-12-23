@@ -1,9 +1,9 @@
-import { makeDrag } from '../drag.js';
+import { makeDrag, upp, sunk } from '../drag.js';
 import { shapePath } from '../art.js';
 import { sfx } from '../audio.js';
 import { burst } from '../fx.js';
 import { say, colorName } from '../extras.js';
-import { scene, box, toned, planks } from '../scenes.js';
+import { scene, box, toned, planks, ceiling } from '../scenes.js';
 import { peep, cheer } from '../crew.js';
 
 // Rösten säger färg och form när man lägger en bit rätt ("Röd cirkel!", "Rosa hjärta!")
@@ -29,7 +29,7 @@ export default function start(root, ctx) {
   // tavlan med hål: familjen kikar fram över kanten
   // (två rader på stående skärm: lite längre ner, så att de får plats ovanför)
   const m = Math.min(s * .24, vh * .045), bw = Math.min(vw * .98, per * wide - (wide - s) + m * 3), btn = Math.max(vh * .145, 84); // btn = hemknappens hörn
-  const slotY = Math.max(vh * (rows < 2 ? .345 : vw > vh ? .355 : .39) - tall / 2, (vw - bw) / 2 < btn ? btn + m : 0), top = slotY - m, bottom = slotY + tall + m;
+  const slotY = Math.max(vh * (rows < 2 ? .345 : vw > vh ? .355 : .39) - tall / 2, (vw - bw) / 2 < btn ? btn + sunk() + m : 0), top = slotY - m, bottom = slotY + tall + m;
   const pieceY = Math.max(vh * (rows < 2 ? .77 : vw > vh ? .79 : .795) - tall / 2, bottom + vh * .055);
   // mattan som bitarna ligger på: fransar på kortsidorna och en ljusare ruta i mitten
   const rug = (W, H, u) => {
@@ -40,7 +40,7 @@ export default function start(root, ctx) {
   };
   scene(root, (W, H) => {
     const u = H / 100, floor = Math.min(bottom - 2 * u, H * .56), x = (W - bw) / 2;
-    return toned(0, 0, W, floor, ['#e6f4ff', '#d2e9fb']) + Array.from({ length: 14 }, (_, i) => `<path d="${shapeDot(i, W * ((i * .618 + .08) % 1), floor * ((i * .377 + .12) % 1), 2.6 * u)}" fill="#fff" opacity=".55"/>`).join('')
+    return toned(0, 0, W, floor, ['#e6f4ff', '#d2e9fb']) + Array.from({ length: 14 }, (_, i) => `<path d="${shapeDot(i, W * ((i * .618 + .08) % 1), floor * ((i * .377 + .12) % 1), 2.6 * u)}" fill="#fff" opacity=".55"/>`).join('') + ceiling(W, u, '#e6f4ff')
       + planks(W, floor, H, 4, '#ecc79c', '#dbaf7d', u, true) + box(0, floor - 1.6 * u, W, 2.2 * u, '#fff')
       + rug(W, H, u)
       + box(x + bw * .12, bottom - u, 5 * u, 4.4 * u, '#a96f3e', u) + box(x + bw * .88 - 5 * u, bottom - u, 5 * u, 4.4 * u, '#a96f3e', u)
@@ -49,7 +49,7 @@ export default function start(root, ctx) {
   });
   {
     const land = vw > vh, x0 = land ? Math.max(vh * .17, 96) : Math.max(vh * .135, 96), x1 = land ? vw - Math.max(vh * .4, 190) : vw * .96, F = ['Josefin', 'Yuumi', 'Wasabi', 'Jonatan'];
-    const a = Math.max(x0, (vw - bw) / 2 + vh * .02), z = Math.min(x1, (vw + bw) / 2 - vh * .02), step = Math.min((z - a) / F.length, vh * .2), h = Math.min(top - vh * (land ? .025 : .09), step * .72, vh * .14);
+    const a = Math.max(x0, (vw - bw) / 2 + vh * .02), z = Math.min(x1, (vw + bw) / 2 - vh * .02), step = Math.min((z - a) / F.length, vh * .2), h = Math.min(top - Math.max(vh * (land ? .025 : .09), upp() * 1.1), step * .72, vh * .14);
     F.forEach((name, i) => peep(root, name, { x: (a + z) / 2 + (i - 1.5) * step, edge: top + vh * .006, h: h * (i === 1 || i === 2 ? .8 : 1) }));
   }
   const pos = (i, baseY) => {

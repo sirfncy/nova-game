@@ -72,6 +72,7 @@
   background: linear-gradient(rgba(255,247,205,0) 4%, rgba(255,244,190,.32) 72%, rgba(255,244,190,.26) 86%, rgba(255,244,190,0)); clip-path: polygon(0 0, 38% 0, 100% 100%, 42% 100%); }
 .room.dark .sunray, body.night .sunray, body.rainy .sunray { opacity: 0; }
 .room.t-nova { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%23ff8fab' opacity='.2'%3E%3Cpath id='h' d='M25 33 C17 27 14 22 18 18 C21 15 24 17 25 20 C26 17 29 15 32 18 C36 22 33 27 25 33Z'/%3E%3Cuse href='%23h' x='50' y='50'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 13vh 13vh, var(--wall); }
+.t-nova .frame { top: calc(12% + var(--upp) * .5); } /* under vimplarna */
 .t-nova .rug { background: radial-gradient(closest-side, #fbe9dc 0 42%, #f2aeb6 43% 77%, #f4d28e 78%); }
 .room .window:not(.w-mormor):not(.w-farmor):not(.w-cellar) { top: 15.5%; } /* gardinstången får plats under hem-knappen */
 .room.t-gbg { --wx: 33%; } .room.t-mormor { --wx: 34%; }
@@ -99,7 +100,7 @@
 
 /* ---- Stjärnlampan ---- */
 .room.t-nova { --lx: 27%; }
-.room .star-l { left: 37%; top: 0; width: min(8.6vh, 8vw); z-index: 6; transform-origin: 50% 0; animation: sway 5s ease-in-out infinite; }
+.room .star-l { left: 37%; top: var(--upp); width: min(8.6vh, 8vw); z-index: 6; transform-origin: 50% 0; animation: sway 5s ease-in-out infinite; }
 .star-l .sl-glow { opacity: 0; transition: opacity .5s; }
 .star-l .sl-asleep { opacity: 0; }
 .starry-on .star-l { z-index: 22; filter: drop-shadow(0 0 2vh #ffe98a); }
@@ -123,7 +124,7 @@
 .t-gbg .bed, .t-gbg .blanket { bottom: 7%; }
 
 /* ---- Gökuret ---- */
-.room .cuckoo { right: 9%; top: 5%; width: min(19vh, 16vw); z-index: 2; }
+.room .cuckoo { right: 9%; top: calc(5% + var(--upp) * .7); width: min(19vh, 16vw); z-index: 2; }
 .ck-pend { transform-box: view-box; transform-origin: 60px 112px; animation: ck-pend 1s ease-in-out infinite alternate; }
 @keyframes ck-pend { from { rotate: 16deg; } to { rotate: -16deg; } }
 .ck-hour { transform-box: view-box; transform-origin: 60px 84px; transition: rotate .4s cubic-bezier(.3,1.6,.5,1); }
@@ -169,7 +170,7 @@
 .candy[data-slot="0"] { left: 55%; bottom: 8%; } .candy[data-slot="1"] { left: 64%; bottom: 4%; } .candy[data-slot="2"] { left: 71%; bottom: 9%; } .candy[data-slot="3"] { left: 76%; bottom: 3%; }
 
 /* ---- Spökhuset ---- */
-.room .spider { left: 30%; top: 0; width: min(9.5vh, 8.5vw); z-index: 6; transform-origin: 50% 0; animation: sway 5s ease-in-out infinite; }
+.room .spider { left: 30%; top: var(--upp); width: min(9.5vh, 8.5vw); z-index: 6; transform-origin: 50% 0; animation: sway 5s ease-in-out infinite; }
 .sp-l, .sp-r { transform-box: view-box; transform-origin: 45px 216px; animation: sp-legs 1.6s ease-in-out infinite alternate; }
 .spider.climb .sp-l, .spider.climb .sp-r { animation-duration: .12s; }
 @keyframes sp-legs { from { rotate: -3deg; } to { rotate: 4deg; } }
@@ -178,7 +179,7 @@
 @keyframes g-look { 0%, 20%, 100% { transform: translate(0, 0); } 30%, 45% { transform: translate(-3.4px, 1px); } 55%, 72% { transform: translate(3.4px, 1px); } 82% { transform: translate(0, -2.5px); } }
 .g-pic.boo { animation: g-boo .7s cubic-bezier(.3,1.6,.5,1); }
 @keyframes g-boo { 25% { transform: scale(1.35) rotate(-4deg); } 55% { transform: scale(1.3) rotate(4deg); } }
-.cobweb { position: absolute; right: 0; top: 0; width: min(17vh, 14vw); opacity: .85; }
+.cobweb { position: absolute; right: 0; top: var(--upp); width: min(17vh, 14vw); opacity: .85; }
 .g-bat { animation: g-bat 7s ease-in-out infinite; }
 @keyframes g-bat { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(26px, -16px); } 60% { transform: translate(38px, 4px); } }
 

@@ -2,7 +2,7 @@
 import { sfx } from '../audio.js';
 import { burst } from '../fx.js';
 import { say, colorName } from '../extras.js';
-import { scene, box, oval, toned } from '../scenes.js';
+import { scene, box, oval, toned, ceiling } from '../scenes.js';
 import { stand, thing, cheer } from '../crew.js';
 import { pic } from '../pics.js';
 
@@ -21,7 +21,7 @@ function bathroom(W, H) {
   const by = floor - 5 * t, band = Array.from({ length: Math.ceil(W / t * 2) }, (_, i) => box(i * t / 2 + t * .03, by + t * .03, t * .44, t * .44, ['#8fd6e8', '#ffb9cf', '#fff', '#ffe08a'][i % 4], t * .06)).join('');
   const wx = W * (land ? .3 : .27), wy = H * (land ? .3 : .285), wr = Math.min(12 * u, W * .13), rx = W * (land ? .6 : .56), ry = H * (land ? .24 : .225), rw = Math.min(26 * u, W * .3);
   const towel = (x, w, h, c, d) => box(x, ry, w, h, c, w * .1) + box(x, ry + h * .72, w, h * .1, d) + box(x + w * .8, ry, w * .2, h, '#000', w * .08, 'opacity=".07"');
-  return toned(0, 0, W, floor, ['#e9f8fd', '#cdebf5']) + `<path d="${lines}" stroke="#fff" stroke-width="${.45 * u}" opacity=".8"/>` + band
+  return toned(0, 0, W, floor, ['#e9f8fd', '#cdebf5']) + `<path d="${lines}" stroke="#fff" stroke-width="${.45 * u}" opacity=".8"/>` + ceiling(W, u, '#ecf9fd') + band
     + oval(wx, wy, wr * 1.14, wr * 1.14, '#fff') + oval(wx, wy, wr, wr, '#9fdcff') + `<path d="M${wx - wr * .97} ${wy + wr * .25} Q${wx - wr * .3} ${wy - wr * .25} ${wx + wr * .97} ${wy + wr * .25} A${wr} ${wr} 0 0 1 ${wx - wr * .97} ${wy + wr * .25}Z" fill="#8fd18a"/>` + oval(wx + wr * .35, wy - wr * .42, wr * .22, wr * .22, '#ffe066') + `<path d="M${wx} ${wy - wr} V${wy + wr} M${wx - wr} ${wy} H${wx + wr}" stroke="#fff" stroke-width="${.9 * u}"/>`
     + towel(rx + rw * .08, rw * .36, 19 * u, '#ffb3c8', '#fff') + towel(rx + rw * .54, rw * .36, 15 * u, '#ffe08a', '#fff') + box(rx, ry - .9 * u, rw, 1.8 * u, '#c9a27c', .9 * u)
     + toned(0, floor, W, H - floor, ['#bcd6e4', '#a3c3d5']) + box(0, floor - 1.2 * u, W, 2.2 * u, '#fff') + oval(W / 2, H * .965, Math.min(W * .46, 62 * u), 3.6 * u, '#ff9db8') + oval(W / 2, H * .962, Math.min(W * .43, 58 * u), 2.8 * u, '#ffc4d5');

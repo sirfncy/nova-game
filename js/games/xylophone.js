@@ -1,7 +1,7 @@
 import { sfx } from '../audio.js';
 import { burst } from '../fx.js';
 import { say } from '../extras.js';
-import { scene, box, oval, tone, toned, planks } from '../scenes.js';
+import { scene, box, oval, tone, toned, planks, ceiling, top } from '../scenes.js';
 import { behind, stand, who, fits, bop, cheer } from '../crew.js';
 
 const COLORS = ['#ff6b6b', '#ff9f1c', '#ffd93d', '#6bcb77', '#4dc9c9', '#4d96ff', '#9b6bff', '#ff7ab8'];
@@ -26,9 +26,9 @@ const MALLET = '<svg viewBox="0 0 60 90" xmlns="http://www.w3.org/2000/svg"><pat
 function stage(W, H) {
   const u = H / 100, floor = H * .84, side = Math.max(W * .075, 7 * u), [glow, gd] = tone(['#fff6df', '#ffe2cf']);
   const folds = (x, w, n) => Array.from({ length: n }, (_, i) => { const a = x + w * i / n, b = w / n; return toned(a, 0, b + 1, floor + 2 * u, ['#ff9c8f', '#e9685f']) + box(a, 0, b * .35, floor + 2 * u, '#fff', 0, 'opacity=".16"') + box(a + b * .78, 0, b * .22, floor + 2 * u, '#7a1f2a', 0, 'opacity=".16"'); }).join('');
-  const n = Math.round(W / (13 * u)), s = W / n;
+  const n = Math.round(W / (13 * u)), s = W / n, v = 5 * u + top * .4;
   return gd + box(0, 0, W, floor, glow) + oval(W / 2, floor * .62, W * .42, H * .42, '#fffdf2', .75) + folds(0, side, 3) + folds(W - side, side, 3)
-    + Array.from({ length: n }, (_, i) => `<path d="M${i * s} 0 H${(i + 1) * s} V${5 * u} A${s / 2} ${4 * u} 0 0 1 ${i * s} ${5 * u}Z" fill="${i % 2 ? '#e9685f' : '#f27d72'}"/><path d="M${i * s + s * .08} ${5.4 * u} A${s * .42} ${3 * u} 0 0 0 ${i * s + s * .92} ${5.4 * u}" stroke="#ffd98a" stroke-width="${.7 * u}" fill="none"/>`).join('')
+    + Array.from({ length: n }, (_, i) => `<path d="M${i * s} 0 H${(i + 1) * s} V${v} A${s / 2} ${4 * u} 0 0 1 ${i * s} ${v}Z" fill="${i % 2 ? '#e9685f' : '#f27d72'}"/><path d="M${i * s + s * .08} ${v + .4 * u} A${s * .42} ${3 * u} 0 0 0 ${i * s + s * .92} ${v + .4 * u}" stroke="#ffd98a" stroke-width="${.7 * u}" fill="none"/>`).join('') + ceiling(W, u, '#ee7369', '#ffd98a')
     + planks(W, floor, H, 3, '#d99a62', '#bd7c47', u) + box(0, floor, W, .8 * u, '#f0bd87');
 }
 

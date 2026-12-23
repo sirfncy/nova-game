@@ -1,14 +1,13 @@
 // Husen på gatan svarar på tryck även utanför dörren: i fönstren tittar någon i familjen ut och hejar,
 // och skorstenen puffar. (Väggar och tak gör ingenting.) main.js anropar tapHouse när trycket inte träffade dörren.
 // api = { restart, floatUp, isOut(namn) }
-import { sfx } from './audio.js';
+import { sfx, call } from './audio.js';
 import { say, litTwin } from './extras.js';
 import { personSVG } from './art.js';
 import { who as dressed } from './crew.js';
 
 const vh = n => innerHeight * n / 100;
 const turn = {}; // husets id -> vems tur det är att titta ut
-const VOICE = { dog: 'bark', cat: 'meow', ghost: 'boo' };
 
 // fönstrets ruta på skärmen (data-w är mått i husbilden)
 function boxOf(g) {
@@ -44,6 +43,6 @@ function lookOut(h, g, btn, api) {
   const who = `<svg x="${x}" y="${y}" width="${w}" height="${hh}" viewBox="0 0 ${w} ${hh}"><g class="hw-who">${personSVG(dressed(p.name), { head: true, attrs: `x="${(w - s) / 2}" y="${hh - s * .94}" width="${s}" height="${s}"` })}</g></svg>`;
   [g, twin].forEach(e => { if (e) e.innerHTML = who; });
   sfx.pop(4);
-  setTimeout(() => { (sfx[VOICE[p.kind]] || sfx.hello)(); say(`Hej, ${p.name}!`, null, true); hi(p.kind ? '❤️' : '👋', .85); }, 330);
+  setTimeout(() => { (call(p) || sfx.hello)(); say(`Hej, ${p.name}!`, null, true); hi(p.ghost ? '👻' : p.kind ? '❤️' : '👋', .85); }, 330);
   setTimeout(() => { [g, twin].forEach(e => { if (e) e.innerHTML = ''; }); g._busy = false; }, 2500);
 }

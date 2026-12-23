@@ -2,7 +2,7 @@
 // Kläderna från garderoben följer med (setDress anropas i main.js).
 import { HOUSES } from './data.js';
 import { personSVG } from './art.js';
-import { sfx } from './audio.js';
+import { sfx, call } from './audio.js';
 import { say } from './extras.js';
 
 const ALL = new Map(HOUSES.flatMap(h => [...h.family, ...(h.upstairs || []), ...(h.basement || [])]).map(p => [p.name, p]));
@@ -16,8 +16,7 @@ const again = (el, cls, ms) => {
   clearTimeout(el['_' + cls]);
   el['_' + cls] = setTimeout(() => el.classList.remove(cls), ms);
 };
-const voice = p => p.kind === 'dog' ? sfx.bark() : p.kind === 'cat' ? sfx.meow() : p.kind === 'ghost' ? sfx.boo() : sfx.giggle();
-export function hello(name) { voice(ALL.get(name)); say(name, null, true); }
+export function hello(name) { (call(ALL.get(name)) || sfx.giggle)(); say(name, null, true); }
 
 function make(root, name, cls, css, svg) {
   const el = document.createElement('button');
@@ -45,7 +44,7 @@ export function stand(root, name, { x, foot, h, z = 1, more = null, prop = '', f
 }
 
 // Var huvudet börjar och var axlarna tar slut i figuren (andel av höjden)
-const BUST = p => p.kind === 'cat' ? [.33, .72] : p.kind === 'dog' ? [.22, .7] : p.kind === 'ghost' ? [.2, .72] : p.kid ? [.12, .57] : [.04, .47];
+export const BUST = p => p.kind === 'cat' ? [.33, .72] : p.kind === 'dog' ? [.22, .7] : p.kind === 'ghost' ? [.2, .72] : p.kid ? [.12, .57] : [.04, .47];
 // Hur hög "en vuxen" får vara för att huvud och axlar ska rymmas på v pixlar ovanför kanten och resten av kroppen på below pixlar under den
 export const fits = (name, v, below = 1e4) => { const p = ALL.get(name), [a, b] = BUST(p); return Math.min(v / (b - a), below / (.97 - b)) / (p.size || 1); };
 // Någon som står bakom något: huvudet och axlarna syns ovanför kanten. x = mitten, edge = kantens höjd, h = vuxenhöjd

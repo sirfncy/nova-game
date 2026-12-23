@@ -29,6 +29,11 @@ function shedSVG(w, h) {
     <rect width="${w}" height="${h}" fill="#7a5238"/>${wall}<rect width="${w}" height="${h * .3}" fill="#2a1a12" opacity=".22"/><rect width="${w}" height="${h * .14}" fill="#2a1a12" opacity=".25"/>
     ${post(-3)}${post(w - w * .045 - 3)}<rect x="-6" y="${h - 9}" width="${w + 12}" height="15" rx="6" fill="#8f6242"/><rect x="-6" y="${h - 9}" width="${w + 12}" height="5" rx="2.5" fill="#c08c60"/>${tiles}<path d="M${w * .07} ${-r} H${w * .93}" stroke="#a5382d" stroke-width="${r * .14}" stroke-linecap="round"/></svg>`;
 }
+// Bodens form i en enda färg: skenet runt den när man håller i ett vedträ
+function glowSVG(w, h) {
+  const r = Math.max(h * .16, w * .13);
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" overflow="visible" xmlns="http://www.w3.org/2000/svg"><path d="M${w * .07} ${-r} H${w * .93} L${w * 1.1} ${r * .06} H${w + 6} V${h + 6} H-6 V${r * .06} H${-w * .1}Z" fill="#fff6a8"/></svg>`;
+}
 
 // Gläntan i skogen: granar, kullar och en huggkubbe med yxa. hz = där gräset börjar, stump = [x, y, storlek]
 const glade = (hz, stump) => (W, H) => {
@@ -67,7 +72,7 @@ export default function start(root, ctx) {
 
   // bakgrund: skog, mark och vedbod med tak
   const shedW = base * s * 1.02 + s * 1.2, roofY = pileTop - s * .9;
-  root.innerHTML = `<div class="wd-shed" style="left:${shedCx - shedW / 2}px;width:${shedW}px;top:${roofY}px;height:${groundY - roofY}px">${shedSVG(shedW, groundY - roofY)}</div>`;
+  root.innerHTML = `<div class="wd-shed" style="left:${shedCx - shedW / 2}px;width:${shedW}px;top:${roofY}px;height:${groundY - roofY}px"><div class="wd-glow">${glowSVG(shedW, groundY - roofY)}</div>${shedSVG(shedW, groundY - roofY)}</div>`;
   scene(root, glade(horizon, land ? [vw * .245, vh * .6, vh * .13] : [vw * .86, vh * .965, vh * .078]));
   const shed = root.querySelector('.wd-shed');
   // Pappa har huggit veden och hunden Echo tittar på
@@ -83,7 +88,7 @@ export default function start(root, ctx) {
   });
 
   const timers = new Set();
-  const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
+  const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
   let placed = 0, done = false;
   const nextSlot = () => { slots.forEach((p, i) => p.el.classList.toggle('next', i === placed)); };
   nextSlot();
@@ -97,23 +102,21 @@ export default function start(root, ctx) {
   while (cols * nr < n) { if (aw / (cols + 1) > ah / (nr + 1)) cols++; else nr++; }
   const cw = aw / cols, ch = ah / nr;
   const cells = Array.from({ length: cols * nr }, (_, i) => i).sort(() => Math.random() - .5);
-  const spots = [];
   for (let i = 0; i < n; i++) {
     const c = cells[i];
     const x = area.x0 + (c % cols + .5) * cw - s / 2 + (Math.random() - .5) * Math.max(0, cw - s) * .8;
     const y = area.y0 + (Math.floor(c / cols) + .5) * ch - s / 2 + (Math.random() - .5) * Math.max(0, ch - s) * .8;
-    spots.push({ x, y });
     const d = document.createElement('div');
     d.className = 'wd-log';
     d.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px;rotate:${(Math.random() - .5) * 40}deg;animation-delay:${i * 60}ms`;
     d.innerHTML = logSVG(i);
     root.append(d);
     makeDrag(d, {
-      start() { sfx.pop(2); shed.classList.add('want'); },
+      start(el) { el.classList.remove('fall'); clearTimeout(el._land); sfx.pop(2); shed.classList.add('want'); },
       end(el, ex, ey) {
-        shed.classList.remove('want');
+        if (!root.querySelector('.wd-log.drag')) shed.classList.remove('want'); // ett annat finger kan hålla i ett till
         const cx = ex + s / 2, cy = ey + s / 2, r = shed.getBoundingClientRect(), m = s * .6;
-        if (!done && cx > r.left - m && cx < r.right + m && cy > r.top - m && cy < r.bottom + m) {
+        if (!done && cx > r.left - m && cx < r.right + m && cy < r.bottom + m) { // ovanför taket räknas också: det ramlar ner i boden
           const p = slots[placed];
           el.dataset.locked = '1';
           el.classList.add('snap', 'stacked');
@@ -132,13 +135,21 @@ export default function start(root, ctx) {
             later(() => { hearts(shedCx, pileTop); sayNext('Vilken fin vedtrave!'); }, 450);
             later(() => ctx.win({ exit: true }), 1300);
           }
-        } else {
-          // tillbaka till marken
-          el.classList.add('snap');
-          el.style.left = spots[i].x + 'px'; el.style.top = spots[i].y + 'px';
-        }
+        } else drop(el, ex, ey);
       }
     });
+  }
+  // Släppt bredvid boden: vedträet ligger kvar där. I luften ramlar det först ner på gräset.
+  const lowest = land ? vh * .66 - s : area.y0; // nedanför fötterna på pappa och hunden
+  function drop(el, ex, ey) {
+    const x = Math.max(vw * .03, Math.min(vw * .97 - s, ex)), y = Math.max(lowest, Math.min(area.y1 - s, ey)), t = ey < y ? 160 + 330 * Math.sqrt((y - ey) / vh) : 0;
+    el.style.setProperty('--t', Math.max(t, 200) + 'ms');
+    if (t || x !== ex || y !== ey) el.classList.add('fall');
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    el._land = later(() => {
+      sfx.knock();
+      if (t) el.animate([{ translate: '0 0' }, { translate: `0 ${-s * .16}px`, easing: 'ease-in' }, { translate: '0 0' }], { duration: 220, easing: 'ease-out' });
+    }, t);
   }
   later(() => sayNext('Lägg veden i vedboden!'), 500);
   return () => timers.forEach(clearTimeout);

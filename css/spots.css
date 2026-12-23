@@ -74,7 +74,7 @@ body.night .spot::after { filter: drop-shadow(0 0 1vh #ffd93d); }
 /* ---- Tvätta bilen ---- */
 .wash-game { background: #e6f2fb; }
 /* borstarna snurrar bakom bilen */
-.wash-game .wg-brush { position: absolute; top: 4.6vh; height: 71vh; width: min(15vh, 13vw); animation: wgbrush 4s ease-in-out infinite alternate; }
+.wash-game .wg-brush { position: absolute; top: calc(4.6vh + var(--upp) * .8); height: calc(71vh - var(--upp) * .8); width: min(15vh, 13vw); animation: wgbrush 4s ease-in-out infinite alternate; }
 .wash-game .wg-brush.l { left: .5vw; } .wash-game .wg-brush.r { right: .5vw; animation-delay: -2s; }
 .wash-game .wg-brush svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 .8vh .6vh rgba(20,60,90,.2)); }
 .wash-game .wg-spin { animation: wgspin 1.6s linear infinite; }
@@ -135,17 +135,20 @@ body.night .spot::after { filter: drop-shadow(0 0 1vh #ffd93d); }
 
 /* Lägga ved */
 .wood-game { touch-action: none; }
-.wood-game .wd-shed { position: absolute; z-index: 1; transition: filter .2s; }
-.wood-game .wd-shed svg { display: block; overflow: visible; }
-.wood-game .wd-shed.want { filter: drop-shadow(0 0 2.5vh #fff6a8); }
+.wood-game .wd-shed { position: absolute; z-index: 1; }
+.wood-game .wd-shed svg { position: absolute; left: 0; top: 0; display: block; overflow: visible; }
+/* Skenet när man håller i ett vedträ: en färdig bild bakom boden som tonas in. Att räkna om skenet i varje bildruta hackar på en surfplatta. */
+.wood-game .wd-glow { position: absolute; inset: 0; filter: drop-shadow(0 0 2.5vh #fff6a8); opacity: 0; transition: opacity .2s; will-change: opacity; }
+.wood-game .wd-shed.want .wd-glow { opacity: 1; }
 .wood-game .wd-slot { position: absolute; border-radius: 50%; border: .5vh dashed rgba(255, 226, 180, .38); box-sizing: border-box; z-index: 1; transition: border-color .3s; }
 .wood-game .wd-slot.next { border-color: rgba(255, 255, 255, .95); animation: wdnext 1s ease-in-out infinite alternate; }
 .wood-game .wd-slot.full { border-color: transparent; animation: none; }
 @keyframes wdnext { to { scale: 1.08; } }
 .wood-game .wd-log { position: absolute; z-index: 3; touch-action: none; cursor: grab; filter: drop-shadow(0 .8vh .5vh rgba(0,0,0,.25)); animation: wdin .4s cubic-bezier(.3,1.5,.5,1) both; }
 .wood-game .wd-log svg { width: 100%; height: 100%; display: block; }
-.wood-game .wd-log.drag { scale: 1.15; z-index: 20 !important; cursor: grabbing; }
-.wood-game .wd-log.snap { transition: left .2s ease-out, top .2s ease-out, rotate .2s; }
+.wood-game .wd-log.drag { scale: 1.15; cursor: grabbing; }
+.wood-game .wd-log.snap { transition: left .2s ease-out, top .2s ease-out, rotate .2s, scale .2s; }
+.wood-game .wd-log.fall { transition: left .2s ease-out, top var(--t) cubic-bezier(.5, 0, 1, .7), scale .2s; } /* släppt i luften */
 .wood-game .wd-log.stacked { filter: drop-shadow(0 .3vh .2vh rgba(0,0,0,.25)); }
 @keyframes wdin { from { scale: .2; opacity: 0; } }
 .woods .spot.in-woods { position: absolute; left: 34vh; bottom: 18vh; height: 17vh !important; z-index: 3; }
@@ -179,8 +182,11 @@ body.night .spot::after { filter: drop-shadow(0 0 1vh #ffd93d); }
 .shadow-game .sh-shadow svg, .shadow-game .sh-animal svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .shadow-game .sh-shadow { z-index: 2; filter: brightness(0); opacity: .74; }
 .shadow-game .sh-shadow.full { opacity: 0; transition: opacity .3s; }
+.shadow-game .sh-shadow .gglow { display: none; } /* spökkattens skugga är skarp: inget sken och ingen genomskinlig kropp */
+.shadow-game .sh-shadow .gfade { fill: #000; stroke: #000; }
+.shadow-game .sh-shadow .gcat .tail { opacity: 1; }
 .shadow-game .sh-animal { z-index: 3; touch-action: none; cursor: grab; filter: drop-shadow(0 1vh .6vh rgba(0,0,0,.2)); animation: wdin .4s cubic-bezier(.3,1.5,.5,1) both; }
-.shadow-game .sh-animal.drag { scale: 1.15; z-index: 20 !important; }
+.shadow-game .sh-animal.drag { scale: 1.15; }
 .shadow-game .sh-animal.snap { transition: left .2s ease-out, top .2s ease-out; }
 .shadow-game .sh-animal.home { filter: drop-shadow(0 .4vh .3vh rgba(0,0,0,.2)); }
 
