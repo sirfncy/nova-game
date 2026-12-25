@@ -7,10 +7,12 @@ export function unlock() {
       bus = ac.createGain();
       bus.connect(ac.destination);
     }
-    if (ac.state !== 'running') ac.resume();
+    if (ac.state !== 'running') ac.resume().catch(() => {});
   } catch (e) {}
 }
 export const audio = () => ac;
+// ljudmotorn är i gång även när det är tyst, så i viloläget (rest.js) stängs den av. unlock startar den igen
+export function halt() { try { ac && ac.suspend().catch(() => {}); } catch (e) {} }
 // ljudeffekterna dämpas så länge rösten pratar, så att orden hörs
 export function duck(on) { if (bus) bus.gain.setTargetAtTime(on ? .45 : 1, ac.currentTime, on ? .02 : .15); }
 export function tone(freq, { at = 0, dur = 0.25, type = 'sine', vol = 0.22, to = null } = {}) {

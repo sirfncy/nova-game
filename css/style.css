@@ -240,6 +240,15 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
   #rotate .phone { font-size: 22vw; animation: turn 2s ease-in-out infinite; }
 }
 @keyframes turn { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+/* Viloläget (js/rest.js): skärmen mörknar, månen sover en stund och sedan är det helt mörkt. Allt i spelet står still. */
+#rest { position: fixed; inset: 0; z-index: 2147483000; background: #0c0c0e; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .35s ease, visibility 0s .35s; }
+#rest.dim { opacity: 1; visibility: visible; transition: opacity 6s ease-in; }
+#rest.dark { pointer-events: auto; }
+#rest svg { width: 36vh; height: 36vh; opacity: 0; }
+#rest.dim svg { animation: restmoon 26s 3s both; }
+@keyframes restmoon { 0%, 100% { opacity: 0; } 16%, 70% { opacity: .62; } }
+.rest *, .rest *::before, .rest *::after { animation-play-state: paused !important; }
+.rest #rest * { animation-play-state: running !important; }
 
 
 /* ============ Utomhus ============ */

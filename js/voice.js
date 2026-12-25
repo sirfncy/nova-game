@@ -44,12 +44,12 @@ export function play(text, onend, fail, wait) {
   return true;
 }
 
-// Tysta det som spelas (och det som är på väg)
-export function hush() {
+// Tysta det som spelas (och det som är på väg). I viloläget utan uttoning, annars hörs slutet av den när ljudmotorn startar igen
+export function hush(fade = .04) {
   turn++;
   next = null;
   until = 0;
-  stop();
+  stop(fade);
   duck(false);
 }
 
@@ -74,12 +74,12 @@ function start(ac, { buf, from }, onend) {
   src.start(ac.currentTime + (cut ? .05 : 0), from);
   until = performance.now() + (buf.duration - from) * 1000 + 500;
 }
-function stop() {
+function stop(fade = .04) {
   if (!now) return;
   const { src, g, ac } = now, t = ac.currentTime;
   now = null;
-  g.gain.setValueAtTime(1, t);
-  g.gain.linearRampToValueAtTime(0, t + .04);
+  g.gain.setValueAtTime(fade ? 1 : 0, t);
+  if (fade) g.gain.linearRampToValueAtTime(0, t + fade);
   src.stop(t + .05);
 }
 // var ljudet börjar: komprimeringen lägger en tiondels tystnad först i klippet

@@ -1,3 +1,4 @@
+import './rest.js'; // först: spelets klockor går genom den
 import { HOUSES } from './data.js';
 
 import * as art from './art.js';
@@ -1986,10 +1987,13 @@ back.addEventListener('tap', () => {
 });
 
 // Starta om pågående spel om skärmen vrids
-let rt;
+const size = () => innerWidth + 'x' + innerHeight;
+let rt, laid = size();
 addEventListener('resize', () => {
   clearTimeout(rt);
   rt = setTimeout(() => {
+    if (size() === laid) return; // samma mått som förut (t.ex. när iPaden låsts upp): då ska spelet inte börja om
+    laid = size();
     if (streetPos != null && !world.hidden) { const p = streetPos; scroller.scrollLeft = p * street.offsetWidth - innerWidth / 2; streetPos = p; }
     sizeLayers();
     if (state === 'game') startGame(curLevel);

@@ -33,8 +33,16 @@ export function under(t) {
   return c.map((v, i) => Math.round(Math.min(1, Math.max(0, (y + (d[i] - y) / 1.25 - .4 * v) / .6)) * 255));
 }
 
+let shown = TOP.day, dark = false;
 export function setTop(t, ms = 420, wait = 0) {
+  shown = t;
+  if (!dark) paint(t, ms, 'ease', wait);
+}
+// Viloläget (rest.js): svart överkant så länge skärmen är mörk, sedan tillbaka till den färg som gäller.
+// ms och ease ska vara samma som för #rest i style.css, annars syns överkanten medan det mörknar.
+export function darkTop(on, ms, ease) { dark = on; paint(on ? '#000000' : shown, ms, ease, 0); }
+function paint(t, ms, ease, wait) {
   const s = document.documentElement.style;
-  s.transition = `background-color ${ms}ms ease ${wait}ms`;
+  s.transition = `background-color ${ms}ms ${ease} ${wait}ms`;
   s.backgroundColor = `rgb(${under(t)})`;
 }
